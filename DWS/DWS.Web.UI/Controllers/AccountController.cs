@@ -142,12 +142,21 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Checks the email and password against ASP.NET Core Identity.
+        // Rejects inactive accounts before Identity creates an authentication cookie.
+        // The same message is used for unknown, inactive and incorrect credentials.
+        var account = await _userManager.FindByEmailAsync(model.Email.Trim());
+        if (account == null || !account.IsActive)
+        {
+            ModelState.AddModelError(string.Empty, "Invalid email or password.");
+            return View(model);
+        }
+
+        // Checks the password and applies Identity lockout protection.
         var result = await _signInManager.PasswordSignInAsync(
-            model.Email,
+            account,
             model.Password,
             model.RememberMe,
-            lockoutOnFailure: false);
+            lockoutOnFailure: true);
 
         if (result.Succeeded)
         {
