@@ -360,7 +360,7 @@
 
                 <div class="navbar-search d-none d-md-block">
                     <form asp-controller="Admin" asp-action="Users" method="get">
-                        <input type="search" name="searchTerm" value="@Context.Request.Query["searchTerm"]"
+                        <input type="search" name="searchTerm" value="@(Context.Request.Query["searchTerm"].ToString())"
                                class="form-control" placeholder="Search users..." aria-label="Search users" />
                     </form>
                 </div>
@@ -376,7 +376,7 @@
 
                 <a asp-controller="Admin" asp-action="MyProfile" class="text-decoration-none text-dark d-flex align-items-center gap-2">
                     <div class="profile-avatar">
-                        @((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())
+                        @(string.IsNullOrWhiteSpace(User.Identity?.Name) ? "A" : User.Identity!.Name!.Substring(0, 1).ToUpperInvariant())
                     </div>
                     <div class="d-none d-sm-block">
                         <div class="fw-semibold">@User.Identity?.Name</div>
