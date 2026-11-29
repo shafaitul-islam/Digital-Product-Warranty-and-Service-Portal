@@ -1,24 +1,25 @@
 using Microsoft.AspNetCore.Mvc;
 
+// Sample API controller created with the ASP.NET Core template.
 namespace DWS.API.Controllers
 {
-    [ApiController]
-    [Route("[controller]")]
-    public class WeatherForecastController : ControllerBase
+    // Enables common API features such as model checks.\n    [ApiController]
+    // Uses the controller name as the API route.\n    [Route("[controller]")]
+    // Returns sample weather data for testing the API.\n    public class WeatherForecastController : ControllerBase
     {
-        private static readonly string[] Summaries =
+        // Sample weather labels used in the response.\n        private static readonly string[] Summaries =
         [
             "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
         ];
 
-        [HttpGet(Name = "GetWeatherForecast")]
+        // Handles GET requests and returns five sample forecasts.\n        [HttpGet(Name = "GetWeatherForecast")]
         public IEnumerable<WeatherForecast> Get()
         {
-            return Enumerable.Range(1, 5).Select(index => new WeatherForecast
+            // Builds one forecast for each of the next five days.\n            return Enumerable.Range(1, 5).Select(index => new WeatherForecast
             {
                 Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                TemperatureC = Random.Shared.Next(-20, 55),
-                Summary = Summaries[Random.Shared.Next(Summaries.Length)]
+                // Picks a sample temperature in Celsius.\n                TemperatureC = Random.Shared.Next(-20, 55),
+                // Picks one sample weather label.\n                Summary = Summaries[Random.Shared.Next(Summaries.Length)]
             })
             .ToArray();
         }
