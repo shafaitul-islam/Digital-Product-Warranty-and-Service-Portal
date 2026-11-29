@@ -149,6 +149,7 @@
                         <th>Price</th>
                         <th>Status</th>
                         <th>Created</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
 
@@ -231,6 +232,16 @@
                                         @product.CreatedAt.ToString("dd MMM yyyy")
                                     </span>
                                 </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-action="EditProduct" asp-route-id="@product.ProductId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        <form asp-action="DeleteProduct" method="post" onsubmit="return confirm('Delete this product? Products with registrations cannot be deleted.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@product.ProductId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
 
                             </tr>
                         }
@@ -238,7 +249,7 @@
                     else
                     {
                         <tr class="empty-product-row">
-                            <td colspan="7">
+                            <td colspan="8">
                                 <div class="products-empty-state">
                                     <div class="empty-icon">
                                         <i class="bi bi-box-seam"></i>
