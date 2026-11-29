@@ -4,7 +4,7 @@
     ViewData["LandingPage"] = true;
 }
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
-<main class="dws-landing">
+<div class="dws-landing">
 <section class="dws-hero"><div class="dws-container dws-hero-grid">
 <div class="dws-hero-copy">
 <span class="dws-eyebrow"><i></i> DIGITAL PRODUCT CARE, MADE SIMPLE</span>
@@ -46,5 +46,5 @@
 <section class="dws-about-section" id="about"><div class="dws-container dws-about-panel"><div><span>YOUR PRODUCT CARE WORKSPACE</span><h2>Less paperwork.<br /><em>More peace of mind.</em></h2><p>DWS brings product registration, warranty information and service tracking into one convenient portal.</p></div><div class="dws-about-action">
 @if(User.Identity?.IsAuthenticated==true){if(User.IsInRole("Admin")){<a asp-controller="Admin" asp-action="Dashboard" class="dws-button dws-button-light">Open dashboard →</a>}else if(User.IsInRole("Customer")){<a asp-controller="Customer" asp-action="Index" class="dws-button dws-button-light">Open my portal →</a>}else if(User.IsInRole("Service Staff")){<a asp-controller="ServiceStaff" asp-action="Dashboard" class="dws-button dws-button-light">Open staff workspace →</a>}}else{<a asp-controller="Account" asp-action="Register" class="dws-button dws-button-light">Get started →</a>}
 <small>Your DWS workspace is available after sign in.</small></div></div></section>
-</main>
+</div>
 <footer class="dws-footer"><div class="dws-container dws-footer-main"><a asp-controller="Home" asp-action="Index" class="dws-footer-brand"><span>✓</span><strong>DWS<small>Digital Warranty & Service</small></strong></a><p>One place for product records, warranty details and service updates.</p><div class="dws-footer-links"><a asp-controller="Home" asp-action="Index">Home</a><a asp-controller="Home" asp-action="Index" asp-fragment="features">Features</a><a asp-controller="Home" asp-action="Privacy">Privacy</a><a asp-controller="Account" asp-action="Login">Sign in</a></div></div><div class="dws-container dws-footer-bottom"><span>© @DateTime.Now.Year Digital Warranty & Service Portal</span><span>Designed for easier product care.</span></div></footer>
