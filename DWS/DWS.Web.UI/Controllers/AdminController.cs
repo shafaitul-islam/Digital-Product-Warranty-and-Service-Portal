@@ -421,6 +421,82 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(BrandsCategories));
         }
 
+
+        // GET: Admin/EditBrand
+        [HttpGet]
+        public async Task<IActionResult> EditBrand(int id)
+        {
+            var brand = (await _brandFacade.GetAllAsync())
+                .FirstOrDefault(item => item.BrandId == id);
+
+            if (brand == null)
+            {
+                return NotFound();
+            }
+
+            return View(new CreateBrandViewModel
+            {
+                Name = brand.Name,
+                Description = brand.Description,
+                IsActive = brand.IsActive
+            });
+        }
+
+        // POST: Admin/EditBrand
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditBrand(int id, CreateBrandViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var updated = await _brandFacade.UpdateAsync(new Brand
+            {
+                BrandId = id,
+                Name = model.Name.Trim(),
+                Description = model.Description?.Trim(),
+                IsActive = model.IsActive
+            });
+
+            if (!updated)
+            {
+                ModelState.AddModelError(nameof(model.Name),
+                    "The brand could not be updated. Check that the name is unique.");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Brand updated successfully.";
+            return RedirectToAction(nameof(BrandsCategories));
+        }
+
+        // POST: Admin/ToggleBrandStatus
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleBrandStatus(int id)
+        {
+            var brand = (await _brandFacade.GetAllAsync())
+                .FirstOrDefault(item => item.BrandId == id);
+
+            if (brand == null)
+            {
+                return NotFound();
+            }
+
+            var updated = await _brandFacade.SetActiveAsync(id, !brand.IsActive);
+            if (!updated)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] = !brand.IsActive
+                ? "Brand activated successfully."
+                : "Brand deactivated successfully.";
+
+            return RedirectToAction(nameof(BrandsCategories));
+        }
+
         // GET: Admin/Users
         // Displays users and their assigned roles.
         public async Task<IActionResult> Users()
