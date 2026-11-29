@@ -539,14 +539,27 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/Users
         // Displays users and their assigned roles.
-        public async Task<IActionResult> Users()
+        public async Task<IActionResult> Users(string? searchTerm)
         {
-            var users = await _userManager.Users
-                .AsNoTracking()
+            var userQuery = _userManager.Users.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var term = searchTerm.Trim();
+                userQuery = userQuery.Where(user =>
+                    user.FullName.Contains(term) ||
+                    (user.Email != null && user.Email.Contains(term)) ||
+                    (user.PhoneNumber != null && user.PhoneNumber.Contains(term)));
+            }
+
+            var users = await userQuery
                 .OrderByDescending(user => user.CreatedAt)
                 .ToListAsync();
 
-            var viewModel = new AdminUsersViewModel();
+            var viewModel = new AdminUsersViewModel
+            {
+                SearchTerm = searchTerm
+            };
 
             foreach (var user in users)
             {
@@ -666,7 +679,17 @@ namespace DWS.Web.UI.Controllers
             }
 
             user.IsActive = !user.IsActive;
-            await _userManager.UpdateAsync(user);
+            var updateResult = await _userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                TempData["ErrorMessage"] = "The user account status could not be updated.";
+                return RedirectToAction(nameof(Users));
+            }
+
+            if (!user.IsActive)
+            {
+                await _userManager.UpdateSecurityStampAsync(user);
+            }
 
             TempData["SuccessMessage"] = user.IsActive
                 ? "User activated successfully."
@@ -967,7 +990,7 @@ namespace DWS.Web.UI.Controllers
                 var staff = await _userManager.FindByIdAsync(
                     model.AssignedStaffId.Value.ToString());
 
-                if (staff == null ||
+                if (staff == null || !staff.IsActive ||
                     !await _userManager.IsInRoleAsync(staff, UserRoles.ServiceStaff))
                 {
                     ModelState.AddModelError(nameof(model.AssignedStaffId),
@@ -976,11 +999,13 @@ namespace DWS.Web.UI.Controllers
                 }
             }
 
-            if (model.Status == ServiceRequestStatus.Assigned &&
-                !model.AssignedStaffId.HasValue)
+            if (model.Status is ServiceRequestStatus.Assigned
+                or ServiceRequestStatus.InProgress
+                or ServiceRequestStatus.Completed
+                && !model.AssignedStaffId.HasValue)
             {
                 ModelState.AddModelError(nameof(model.AssignedStaffId),
-                    "Assign a staff member before setting the status to Assigned.");
+                    "Assign an active service staff member before moving this request to Assigned, In Progress or Completed.");
                 return View(model);
             }
 
@@ -1312,6 +1337,135 @@ namespace DWS.Web.UI.Controllers
                 IsActive = currentUser.IsActive,
                 CreatedAt = currentUser.CreatedAt
             });
+        }
+
+        // GET: Admin/EditProfile
+        [HttpGet]
+        public async Task<IActionResult> EditProfile()
+        {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null)
+            {
+                return Challenge();
+            }
+
+            return View(new AdminProfileEditViewModel
+            {
+                FullName = currentUser.FullName,
+                PhoneNumber = currentUser.PhoneNumber
+            });
+        }
+
+        // POST: Admin/EditProfile
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(AdminProfileEditViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null)
+            {
+                return Challenge();
+            }
+
+            currentUser.FullName = model.FullName.Trim();
+            currentUser.PhoneNumber = model.PhoneNumber?.Trim();
+
+            var result = await _userManager.UpdateAsync(currentUser);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Profile updated successfully.";
+            return RedirectToAction(nameof(MyProfile));
+        }
+
+        // GET: Admin/ChangePassword
+        [HttpGet]
+        public IActionResult ChangePassword()
+        {
+            return View(new AdminChangePasswordViewModel());
+        }
+
+        // POST: Admin/ChangePassword
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(AdminChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null)
+            {
+                return Challenge();
+            }
+
+            var result = await _userManager.ChangePasswordAsync(
+                currentUser, model.CurrentPassword, model.NewPassword);
+
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+
+                return View(model);
+            }
+
+            await _signInManager.RefreshSignInAsync(currentUser);
+            TempData["SuccessMessage"] = "Password changed successfully.";
+            return RedirectToAction(nameof(MyProfile));
+        }
+
+        // GET: Admin/Notifications
+        // Displays only notifications belonging to the signed-in administrator.
+        [HttpGet]
+        public async Task<IActionResult> Notifications()
+        {
+            var userId = int.Parse(_userManager.GetUserId(User)!);
+            var notifications = await _context.Notifications
+                .AsNoTracking()
+                .Where(notification => notification.UserId == userId)
+                .OrderByDescending(notification => notification.CreatedAt)
+                .Take(100)
+                .ToListAsync();
+
+            return View(notifications);
+        }
+
+        // POST: Admin/MarkNotificationRead
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkNotificationRead(int id)
+        {
+            var userId = int.Parse(_userManager.GetUserId(User)!);
+            var notification = await _context.Notifications
+                .FirstOrDefaultAsync(item =>
+                    item.NotificationId == id && item.UserId == userId);
+
+            if (notification == null)
+            {
+                return NotFound();
+            }
+
+            notification.IsRead = true;
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Notification marked as read.";
+            return RedirectToAction(nameof(Notifications));
         }
 
         // GET: Admin/Settings
