@@ -3,7 +3,6 @@ using DWS.DataAccess.Context;
 using DWS.DataAccess.DependencyInjection;
 using DWS.Entities.Models;
 using DWS.Facade.DependencyInjection;
-using DWS.Framework.Configurations;
 using DWS.Web.UI.Seeders;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication;
@@ -21,11 +20,6 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 // Registers the database context, repositories, and Unit of Work.
 builder.Services.AddDataAccessServices(connectionString);
-
-// Binds EmailSettings to the configuration section.
-// In Development, Gmail credentials are loaded from User Secrets.
-builder.Services.Configure<EmailSettings>(
-    builder.Configuration.GetSection("EmailSettings"));
 
 // Registers application facade services such as email and brand operations.
 builder.Services.AddFacadeServices();
