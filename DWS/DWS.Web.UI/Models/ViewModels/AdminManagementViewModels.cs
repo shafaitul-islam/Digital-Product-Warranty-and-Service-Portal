@@ -72,6 +72,8 @@ public class WarrantyFormViewModel
 
     [Required]
     [DataType(DataType.Date)]
+    [Range(typeof(DateTime), "2000-01-01", "2100-12-31",
+        ErrorMessage = "Enter a valid warranty start date.")]
     public DateTime StartDate { get; set; } = DateTime.Today;
 
     [Required]
@@ -194,7 +196,7 @@ public class AdminChangePasswordViewModel
     public string CurrentPassword { get; set; } = string.Empty;
 
     [Required, MinLength(8), DataType(DataType.Password)]
-    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$",
+    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
         ErrorMessage = "Password must contain uppercase, lowercase and a digit.")]
     public string NewPassword { get; set; } = string.Empty;
 
