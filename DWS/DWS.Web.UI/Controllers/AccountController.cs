@@ -152,8 +152,26 @@ public class AccountController : Controller
                 return LocalRedirect(returnUrl);
             }
 
-            // Redirects to the home page when no return URL is provided.
-            return RedirectToAction("Index", "Home");
+            // Sends each signed-in user to the workspace for their role.
+            if (await _userManager.IsInRoleAsync(account, UserRoles.Admin))
+            {
+                return RedirectToAction("Dashboard", "Admin");
+            }
+
+            if (await _userManager.IsInRoleAsync(account, UserRoles.Customer))
+            {
+                return RedirectToAction("Index", "Customer");
+            }
+
+            if (await _userManager.IsInRoleAsync(account, UserRoles.ServiceStaff))
+            {
+                return RedirectToAction("Dashboard", "ServiceStaff");
+            }
+
+            // Unknown or unassigned roles are not given a privileged destination.
+            await _signInManager.SignOutAsync();
+            ModelState.AddModelError(string.Empty, "Your account does not have an application role. Contact the administrator.");
+            return View(model);
         }
 
         // Displays an error when the login information is incorrect.
