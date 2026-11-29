@@ -16,4 +16,13 @@ public interface IBrandFacade
     Task<bool> CreateAsync(
         Brand brand,
         CancellationToken cancellationToken = default);
+
+    Task<bool> UpdateAsync(
+        Brand brand,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> SetActiveAsync(
+        int brandId,
+        bool isActive,
+        CancellationToken cancellationToken = default);
 }
