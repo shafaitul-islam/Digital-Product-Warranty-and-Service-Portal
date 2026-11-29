@@ -57,46 +57,10 @@ builder.Services
     // Enables Identity token generation for password reset operations.
     .AddDefaultTokenProviders();
 
-// Configures the authentication cookie.
+// Configures the authentication cookie while keeping Identity's default
+// security-stamp validation event intact.
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    // Revalidates account activation on every request so a disabled account
-    // cannot continue using an already-issued authentication cookie.
-    options.Events.OnValidatePrincipal = async context =>
-    {
-        var userManager = context.HttpContext.RequestServices
-            .GetRequiredService<UserManager<ApplicationUser>>();
-
-        var principal = context.Principal;
-        var user = principal == null
-            ? null
-            : await userManager.GetUserAsync(principal);
-
-        if (user == null || !user.IsActive)
-        {
-            context.RejectPrincipal();
-            await context.HttpContext.SignOutAsync(
-                Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme);
-            return;
-        }
-
-        // Refresh role authorization against the database rather than trusting
-        // role claims that may have become stale after an administrator change.
-        var currentRoles = await userManager.GetRolesAsync(user);
-        var principalRoles = principal!.FindAll(
-                System.Security.Claims.ClaimTypes.Role)
-            .Select(claim => claim.Value)
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
-
-        if (principalRoles.Any(role => !currentRoles.Contains(role)))
-        {
-            context.RejectPrincipal();
-            await context.HttpContext.SignOutAsync(
-                Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme);
-        }
-    };
-
     // Redirects unauthenticated users to the Login page.
     options.LoginPath = "/Account/Login";
 
@@ -129,8 +93,51 @@ app.UseHttpsRedirection();
 // Enables routing.
 app.UseRouting();
 
-// Checks the user's authentication cookie.
+// Checks the user's authentication cookie. Identity's built-in cookie
+// validation and security-stamp checks remain enabled.
 app.UseAuthentication();
+
+// Rejects disabled accounts and stale role claims before authorization runs.
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var userManager = context.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+        var principal = context.User;
+        var user = await userManager.GetUserAsync(principal);
+
+        var rejectAuthentication = user == null || !user.IsActive;
+
+        if (!rejectAuthentication && user != null)
+        {
+            var currentRoles = await userManager.GetRolesAsync(user);
+            var principalRoles = principal.FindAll(
+                    System.Security.Claims.ClaimTypes.Role)
+                .Select(claim => claim.Value)
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(role => role, StringComparer.Ordinal)
+                .ToArray();
+
+            var databaseRoles = currentRoles
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(role => role, StringComparer.Ordinal)
+                .ToArray();
+
+            rejectAuthentication = !principalRoles.SequenceEqual(databaseRoles);
+        }
+
+        if (rejectAuthentication)
+        {
+            await context.SignOutAsync(
+                Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme);
+            context.User = new System.Security.Claims.ClaimsPrincipal(
+                new System.Security.Claims.ClaimsIdentity());
+        }
+    }
+
+    await next();
+});
 
 // Applies authorization rules after authentication.
 app.UseAuthorization();
