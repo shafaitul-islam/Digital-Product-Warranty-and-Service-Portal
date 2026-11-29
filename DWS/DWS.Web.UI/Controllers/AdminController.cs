@@ -999,9 +999,9 @@ namespace DWS.Web.UI.Controllers
                 }
             }
 
-            if (model.Status is ServiceRequestStatus.Assigned
+            if ((model.Status is ServiceRequestStatus.Assigned
                 or ServiceRequestStatus.InProgress
-                or ServiceRequestStatus.Completed
+                or ServiceRequestStatus.Completed)
                 && !model.AssignedStaffId.HasValue)
             {
                 ModelState.AddModelError(nameof(model.AssignedStaffId),
@@ -1337,6 +1337,49 @@ namespace DWS.Web.UI.Controllers
                 IsActive = currentUser.IsActive,
                 CreatedAt = currentUser.CreatedAt
             });
+        }
+
+        // GET: Admin/ExportReport
+        // Downloads current operational totals as a CSV report.
+        [HttpGet]
+        public async Task<IActionResult> ExportReport()
+        {
+            var today = DateTime.UtcNow.Date;
+            var reportRows = new[]
+            {
+                ("Metric", "Value"),
+                ("Report Generated (UTC)", DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss")),
+                ("Total Users", (await _context.Users.CountAsync()).ToString()),
+                ("Active Users", (await _context.Users.CountAsync(user => user.IsActive)).ToString()),
+                ("Total Products", (await _context.Products.CountAsync()).ToString()),
+                ("Active Products", (await _context.Products.CountAsync(product => product.IsActive)).ToString()),
+                ("Total Registrations", (await _context.ProductRegistrations.CountAsync()).ToString()),
+                ("Pending Registrations", (await _context.ProductRegistrations.CountAsync(item => item.Status == RegistrationStatus.Pending)).ToString()),
+                ("Approved Registrations", (await _context.ProductRegistrations.CountAsync(item => item.Status == RegistrationStatus.Approved)).ToString()),
+                ("Rejected Registrations", (await _context.ProductRegistrations.CountAsync(item => item.Status == RegistrationStatus.Rejected)).ToString()),
+                ("Total Warranties", (await _context.Warranties.CountAsync()).ToString()),
+                ("Active Warranties", (await _context.Warranties.CountAsync(item => item.IsActive && item.StartDate <= today && item.EndDate >= today)).ToString()),
+                ("Expired Warranties", (await _context.Warranties.CountAsync(item => item.EndDate < today)).ToString()),
+                ("Total Service Requests", (await _context.ServiceRequests.CountAsync()).ToString()),
+                ("Pending Service Requests", (await _context.ServiceRequests.CountAsync(item => item.Status == ServiceRequestStatus.Pending)).ToString()),
+                ("Completed Service Requests", (await _context.ServiceRequests.CountAsync(item => item.Status == ServiceRequestStatus.Completed)).ToString())
+            };
+
+            var csv = new StringBuilder();
+            foreach (var row in reportRows)
+            {
+                csv.Append('"').Append(row.Item1.Replace("\"", "\"\""))
+                    .Append("\",\"")
+                    .Append(row.Item2.Replace("\"", "\"\""))
+                    .AppendLine("\"");
+            }
+
+            var bytes = System.Text.Encoding.UTF8.GetPreamble()
+                .Concat(System.Text.Encoding.UTF8.GetBytes(csv.ToString()))
+                .ToArray();
+
+            return File(bytes, "text/csv; charset=utf-8",
+                $"dws-admin-report-{DateTime.UtcNow:yyyyMMdd-HHmmss}.csv");
         }
 
         // GET: Admin/EditProfile
