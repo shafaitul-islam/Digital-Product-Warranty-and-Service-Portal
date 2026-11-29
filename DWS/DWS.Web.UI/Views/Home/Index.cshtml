@@ -1,8 +1,50 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Digital Warranty & Service Portal";
+    ViewData["FullWidthPage"] = true;
+    ViewData["LandingPage"] = true;
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<main class="dws-landing">
+<section class="dws-hero"><div class="dws-container dws-hero-grid">
+<div class="dws-hero-copy">
+<span class="dws-eyebrow"><i></i> DIGITAL PRODUCT CARE, MADE SIMPLE</span>
+<h1>Protect what you own.<br /><span>Service with confidence.</span></h1>
+<p class="dws-hero-description">Keep your products, warranty information and service requests together in one secure place. DWS makes it easier to stay informed throughout your product's service life.</p>
+<div class="dws-hero-actions">
+@if(User.Identity?.IsAuthenticated==true){
+ if(User.IsInRole("Admin")){<a asp-controller="Admin" asp-action="Dashboard" class="dws-button dws-button-primary">Go to dashboard →</a>}
+ else if(User.IsInRole("Customer")){<a asp-controller="Customer" asp-action="Index" class="dws-button dws-button-primary">Go to my portal →</a>}
+ else if(User.IsInRole("Service Staff")){<a asp-controller="ServiceStaff" asp-action="Dashboard" class="dws-button dws-button-primary">Open staff workspace →</a>}
+}else{<a asp-controller="Account" asp-action="Register" class="dws-button dws-button-primary">Create your account →</a><a asp-controller="Account" asp-action="Login" class="dws-button dws-button-secondary">Sign in</a>}
 </div>
+<div class="dws-hero-trust"><span>✓</span> One place for product records, warranty details and service updates.</div>
+</div>
+<div class="dws-hero-visual" aria-label="Digital product warranty passport illustration">
+<div class="dws-orbit dws-orbit-one"></div><div class="dws-orbit dws-orbit-two"></div>
+<div class="dws-passport-card">
+<div class="dws-passport-top"><div class="dws-passport-brand"><span class="dws-mini-shield">✓</span><span>DWS<small>PRODUCT PASSPORT</small></span></div><span class="dws-menu-dots">•••</span></div>
+<div class="dws-product-illustration"><div class="dws-product-halo"></div><svg viewBox="0 0 220 160" role="img" aria-label="Laptop illustration"><rect x="61" y="18" width="98" height="112" rx="9" fill="#edf4ef" stroke="#567a64" stroke-width="3"/><rect x="69" y="27" width="82" height="91" rx="4" fill="#d9e9dc"/><path d="M46 132h128l14 10c3 2 1 7-3 7H35c-4 0-6-5-3-7l14-10Z" fill="#8fb49a" stroke="#567a64" stroke-width="3" stroke-linejoin="round"/><path d="M91 140h38" stroke="#567a64" stroke-width="3" stroke-linecap="round"/><path d="M110 49c-11 0-19 5-19 5v18c0 14 9 22 19 27 10-5 19-13 19-27V54s-8-5-19-5Z" fill="#2d8058"/><path d="m101 71 6 6 12-13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="dws-product-info"><div><small>PRODUCT STATUS</small><strong>Registered product</strong></div><span class="dws-status"><i></i> Protected</span></div><div class="dws-divider"></div>
+<div class="dws-warranty-line"><span class="dws-warranty-icon">✓</span><div><small>WARRANTY RECORD</small><strong>Easy to find. Easy to follow.</strong></div><b>↗</b></div>
+</div>
+<div class="dws-floating-note dws-note-top"><span>✓</span><div><strong>Digital records</strong><small>All in one place</small></div></div>
+<div class="dws-floating-note dws-note-bottom"><span>↗</span><div><strong>Service updates</strong><small>Track your requests</small></div></div>
+</div></div></section>
+<section class="dws-benefits"><div class="dws-container dws-benefit-grid"><div><span>01</span><p><strong>Product records</strong><small>Keep details organised</small></p></div><div><span>02</span><p><strong>Warranty visibility</strong><small>Know your coverage</small></p></div><div><span>03</span><p><strong>Service tracking</strong><small>Follow every update</small></p></div></div></section>
+<section class="dws-section" id="features"><div class="dws-container"><div class="dws-section-heading"><span>THE DWS EXPERIENCE</span><h2>Everything you need to manage product care</h2><p>Simple tools that help you keep track of your products from registration to service.</p></div>
+<div class="dws-feature-grid">
+<article class="dws-feature-card"><span class="dws-feature-icon">▦</span><h3>Product registration</h3><p>Save product details and purchase information in your account for easier access later.</p></article>
+<article class="dws-feature-card"><span class="dws-feature-icon">✓</span><h3>Warranty records</h3><p>Find your warranty period and status without searching through paper documents.</p></article>
+<article class="dws-feature-card"><span class="dws-feature-icon">⌕</span><h3>Service requests</h3><p>Submit product issues and follow the progress of your service requests.</p></article>
+<article class="dws-feature-card"><span class="dws-feature-icon">≡</span><h3>Service history</h3><p>Keep service activity and status updates connected to the relevant product record.</p></article>
+</div></div></section>
+<section class="dws-section dws-steps" id="how-it-works"><div class="dws-container"><div class="dws-section-heading"><span>HOW IT WORKS</span><h2>Three steps to stay organised</h2><p>Get started with your product information and manage the next steps from your portal.</p></div><div class="dws-steps-grid">
+<article><span>01</span><h3>Create your account</h3><p>Sign up to access your own product and warranty workspace.</p></article>
+<article><span>02</span><h3>Register your product</h3><p>Add product details and submit the information for review.</p></article>
+<article><span>03</span><h3>Manage service</h3><p>View warranty information and follow service request updates.</p></article>
+</div></div></section>
+<section class="dws-about-section" id="about"><div class="dws-container dws-about-panel"><div><span>YOUR PRODUCT CARE WORKSPACE</span><h2>Less paperwork.<br /><em>More peace of mind.</em></h2><p>DWS brings product registration, warranty information and service tracking into one convenient portal.</p></div><div class="dws-about-action">
+@if(User.Identity?.IsAuthenticated==true){if(User.IsInRole("Admin")){<a asp-controller="Admin" asp-action="Dashboard" class="dws-button dws-button-light">Open dashboard →</a>}else if(User.IsInRole("Customer")){<a asp-controller="Customer" asp-action="Index" class="dws-button dws-button-light">Open my portal →</a>}else if(User.IsInRole("Service Staff")){<a asp-controller="ServiceStaff" asp-action="Dashboard" class="dws-button dws-button-light">Open staff workspace →</a>}}else{<a asp-controller="Account" asp-action="Register" class="dws-button dws-button-light">Get started →</a>}
+<small>Your DWS workspace is available after sign in.</small></div></div></section>
+</main>
+<footer class="dws-footer"><div class="dws-container dws-footer-main"><a asp-controller="Home" asp-action="Index" class="dws-footer-brand"><span>✓</span><strong>DWS<small>Digital Warranty & Service</small></strong></a><p>One place for product records, warranty details and service updates.</p><div class="dws-footer-links"><a asp-controller="Home" asp-action="Index">Home</a><a asp-controller="Home" asp-action="Index" asp-fragment="features">Features</a><a asp-controller="Home" asp-action="Privacy">Privacy</a><a asp-controller="Account" asp-action="Login">Sign in</a></div></div><div class="dws-container dws-footer-bottom"><span>© @DateTime.Now.Year Digital Warranty & Service Portal</span><span>Designed for easier product care.</span></div></footer>
