@@ -1,3 +1,4 @@
+.dws-full-width-shell,.dws-full-width-main{width:100%;max-width:none;margin:0;padding:0}
 :root{--dws-green-950:#153d32;--dws-green-900:#1c4b39;--dws-green-800:#246349;--dws-green-700:#32845f;--dws-green-100:#eaf5ee;--dws-ink:#183b2f;--dws-muted:#687d70}
 body.dws-home-body{margin:0;background:#fff;color:var(--dws-ink)}
 .dws-global-navbar{margin:0!important;padding:0;min-height:76px;background:rgba(255,255,255,.97);border-bottom:1px solid #dae8dd;box-shadow:0 4px 20px rgba(26,61,42,.035);position:relative;z-index:20}
