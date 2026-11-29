@@ -179,13 +179,22 @@
 
                                 <!-- Request Actions -->
                                 <td>
-                                    <a asp-controller="Admin"
-                                       asp-action="Details"
-                                       asp-route-id="@request.ServiceRequestId"
-                                       class="view-details-btn">
-                                        <i class="bi bi-eye"></i>
-                                        View Details
-                                    </a>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-controller="Admin"
+                                           asp-action="Details"
+                                           asp-route-id="@request.ServiceRequestId"
+                                           class="view-details-btn">
+                                            <i class="bi bi-eye"></i>
+                                            View Details
+                                        </a>
+                                        <a asp-controller="Admin"
+                                           asp-action="UpdateServiceRequest"
+                                           asp-route-id="@request.ServiceRequestId"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square"></i>
+                                            Manage
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         }
