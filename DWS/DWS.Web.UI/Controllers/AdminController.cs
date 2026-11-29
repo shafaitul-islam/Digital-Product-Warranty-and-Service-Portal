@@ -1183,6 +1183,32 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(BrandsCategories));
         }
 
+        // GET: Admin/Settings
+        // Displays connection health and the configured application role names.
+        public async Task<IActionResult> Settings()
+        {
+            bool databaseConnected;
+
+            try
+            {
+                databaseConnected = await _context.Database.CanConnectAsync();
+            }
+            catch
+            {
+                databaseConnected = false;
+            }
+
+            ViewBag.DatabaseConnected = databaseConnected;
+            ViewBag.ApplicationRoles = new[]
+            {
+                UserRoles.Admin,
+                UserRoles.Customer,
+                UserRoles.ServiceStaff
+            };
+
+            return View();
+        }
+
         // GET: Admin/Reports
         // Provides live operational totals from the database.
         public async Task<IActionResult> Reports()
