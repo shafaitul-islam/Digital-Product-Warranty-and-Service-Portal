@@ -156,3 +156,23 @@ public class AdminReportsViewModel
     public int PendingServiceRequests { get; set; }
     public int CompletedServiceRequests { get; set; }
 }
+
+public class CreateStaffViewModel
+{
+    [Required, StringLength(120)]
+    public string FullName { get; set; } = string.Empty;
+
+    [Required, EmailAddress, StringLength(256)]
+    public string Email { get; set; } = string.Empty;
+
+    [Phone, StringLength(30)]
+    public string? PhoneNumber { get; set; }
+
+    [Required, MinLength(8)]
+    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
+        ErrorMessage = "Password must contain uppercase, lowercase and a digit.")]
+    public string Password { get; set; } = string.Empty;
+
+    [Required, Compare(nameof(Password))]
+    public string ConfirmPassword { get; set; } = string.Empty;
+}
