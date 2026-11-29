@@ -161,7 +161,7 @@
 }
 
 .auth-brand-title span {
-    color: #8ce1d1;
+    color: #bfdbfe;
 }
 
 .auth-brand-description {
@@ -269,7 +269,7 @@
 
 .auth-title {
     margin: 19px 0 9px;
-    color: #142b3a;
+    color: #172b4d;
     font-size: 34px;
     line-height: 1.2;
     font-weight: 760;
@@ -309,7 +309,7 @@
 .auth-label {
     display: block;
     margin: 0;
-    color: #263e4c;
+    color: #263f65;
     font-size: 13px;
     font-weight: 700;
 }
@@ -325,7 +325,7 @@
     left: 15px;
     z-index: 2;
     display: inline-flex;
-    color: #8297a1;
+    color: #8495ad;
     pointer-events: none;
 }
 
@@ -381,7 +381,7 @@
     display: grid;
     place-items: center;
     padding: 0;
-    color: #8297a1;
+    color: #8495ad;
     background: transparent;
     border: 0;
     border-radius: 8px;
@@ -528,7 +528,7 @@
     display: grid;
     place-items: center;
     color: #2563eb;
-    background: #eaf6f3;
+    background: #eff6ff;
     border-radius: 10px;
 }
 
