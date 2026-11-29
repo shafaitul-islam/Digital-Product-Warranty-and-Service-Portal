@@ -1,23 +1,24 @@
+// Creates the settings and services for the API.
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Adds the services that API controllers need.
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+// Allows the API to use controller classes.\nbuilder.Services.AddControllers();
+// Adds OpenAPI support to describe and test API routes.
 builder.Services.AddOpenApi();
 
-var app = builder.Build();
+// Builds the API with the services above.\nvar app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// Sets the steps used to handle each web request.
+// Shows the OpenAPI page only while developing.\nif (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// Sends web traffic through a secure HTTPS connection.\napp.UseHttpsRedirection();
 
-app.UseAuthorization();
+// Checks access rules before a request reaches a controller.\napp.UseAuthorization();
 
-app.MapControllers();
+// Connects API routes to their controller actions.\napp.MapControllers();
 
-app.Run();
+// Starts the API server.\napp.Run();
