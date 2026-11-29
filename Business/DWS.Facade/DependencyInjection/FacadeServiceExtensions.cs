@@ -12,7 +12,6 @@ public static class FacadeServiceExtensions
     public static IServiceCollection AddFacadeServices(
         this IServiceCollection services)
     {
-        services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IBrandFacade, BrandFacade>();
 
         return services;
