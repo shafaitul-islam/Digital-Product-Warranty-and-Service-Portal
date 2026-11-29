@@ -38,38 +38,6 @@
 }
 
 /* =========================================================
-   2. DARK THEME - GLOBAL COLOR PALETTE
-   ========================================================= */
-
-[data-theme="dark"] {
-    color-scheme: dark;
-    /* Main backgrounds */
-    --page-bg: #111827;
-    --surface-bg: #1f2937;
-    --surface-secondary: #273449;
-    --surface-hover: #334155;
-    /* Text colors */
-    --text-primary: #f1f5f9;
-    --text-secondary: #c0cad8;
-    --text-muted: #94a3b8;
-    /* Borders and shadows */
-    --border-color: #374151;
-    --card-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
-    /* Brand colors */
-    --primary-color: #60a5fa;
-    --primary-dark: #2563eb;
-    /* Status colors */
-    --success-color: #34d399;
-    --warning-color: #fbbf24;
-    --danger-color: #f87171;
-    /* Additional component colors */
-    --input-bg: #273449;
-    --input-border: #475569;
-    --table-header-bg: #273449;
-    --overlay-bg: rgba(0, 0, 0, 0.65);
-}
-
-/* =========================================================
    3. GLOBAL PAGE STYLES
    ========================================================= */
 
@@ -232,17 +200,6 @@ select,
 textarea,
 .form-control,
 .form-select {
-    background-color: var(--input-bg);
-    color: var(--text-primary);
-    border-color: var(--input-border);
-}
-
-/* Keeps input text readable in dark mode. */
-[data-theme="dark"] input,
-[data-theme="dark"] select,
-[data-theme="dark"] textarea,
-[data-theme="dark"] .form-control,
-[data-theme="dark"] .form-select {
     background-color: var(--input-bg);
     color: var(--text-primary);
     border-color: var(--input-border);
@@ -412,30 +369,6 @@ a {
 }
 
 /* =========================================================
-   14. THEME TOGGLE BUTTON
-   ========================================================= */
-
-.dws-theme-toggle,
-[data-theme-toggle] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    border: 1px solid var(--border-color);
-    background-color: var(--surface-secondary);
-    color: var(--text-primary);
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-    /* Theme toggle hover state. */
-    .dws-theme-toggle:hover,
-    [data-theme-toggle]:hover {
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-    }
-
-/* =========================================================
    15. BOOTSTRAP COMPONENTS
    ========================================================= */
 
@@ -484,51 +417,6 @@ footer,
 .dws-global-footer {
     color: var(--text-secondary);
     border-color: var(--border-color);
-}
-
-/* =========================================================
-   17. DARK THEME SPECIFIC OVERRIDES
-   ========================================================= */
-
-/* Keeps Bootstrap controls readable in dark mode. */
-[data-theme="dark"] .navbar,
-[data-theme="dark"] .card,
-[data-theme="dark"] .modal-content,
-[data-theme="dark"] .dropdown-menu,
-[data-theme="dark"] .list-group-item,
-[data-theme="dark"] .accordion-item {
-    background-color: var(--surface-bg);
-    color: var(--text-primary);
-    border-color: var(--border-color);
-}
-
-    /* Dark theme navigation text. */
-    [data-theme="dark"] .navbar-brand,
-    [data-theme="dark"] .navbar .nav-link,
-    [data-theme="dark"] .dropdown-item {
-        color: var(--text-primary);
-    }
-
-/* Dark theme table backgrounds. */
-[data-theme="dark"] .table {
-    --bs-table-bg: var(--surface-bg);
-    --bs-table-color: var(--text-primary);
-    --bs-table-border-color: var(--border-color);
-    --bs-table-striped-bg: var(--surface-secondary);
-    --bs-table-hover-bg: var(--surface-hover);
-}
-
-/* Dark theme form controls. */
-[data-theme="dark"] .form-control,
-[data-theme="dark"] .form-select {
-    background-color: var(--input-bg);
-    color: var(--text-primary);
-    border-color: var(--input-border);
-}
-
-/* Dark theme checkbox and radio labels. */
-[data-theme="dark"] .form-check-label {
-    color: var(--text-primary);
 }
 
 /* =========================================================
