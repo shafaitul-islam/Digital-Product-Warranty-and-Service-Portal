@@ -1,0 +1,82 @@
+@model DWS.Web.UI.Models.ViewModels.AdminRegistrationsViewModel
+@{
+    ViewData["Title"] = "Product Registrations";
+    Layout = "_AdminLayout";
+}
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div><h2 class="fw-bold mb-1">Product Registrations</h2><p class="text-muted mb-0">Review customer submissions before issuing warranties.</p></div>
+        <a asp-action="Dashboard" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Dashboard</a>
+    </div>
+    @if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
+    @if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3"><strong>All Registrations</strong><span class="badge bg-primary ms-2">@Model.Registrations.Count</span></div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Customer</th><th>Product</th><th>Serial No.</th><th>Purchase</th><th>Submitted</th><th>Status</th><th>Invoice</th><th>Review</th></tr></thead>
+                <tbody>
+                @if (Model.Registrations.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-5">No product registrations found.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Registrations)
+                    {
+                        <tr>
+                            <td><div class="fw-semibold">@item.CustomerName</div><small class="text-muted">@item.CustomerEmail</small></td>
+                            <td><div class="fw-semibold">@item.ProductName</div><small class="text-muted">@item.ModelNumber</small></td>
+                            <td><code>@item.SerialNumber</code></td>
+                            <td>@item.PurchaseDate.ToString("dd MMM yyyy")</td>
+                            <td>@item.RegistrationDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td><span class="badge @(item.Status == "Approved" ? "bg-success" : item.Status == "Rejected" ? "bg-danger" : "bg-warning text-dark")">@item.Status</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.InvoiceImagePath))
+                                {
+                                    <a href="@item.InvoiceImagePath" target="_blank" rel="noopener">View invoice</a>
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                            <td>
+                                @if (item.Status == "Pending")
+                                {
+                                    <div class="d-flex flex-column gap-2">
+                                        <form asp-action="ApproveRegistration" method="post" onsubmit="return confirm('Approve this registration?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.ProductRegistrationId" />
+                                            <button type="submit" class="btn btn-sm btn-success w-100">Approve</button>
+                                        </form>
+                                        <form asp-action="RejectRegistration" method="post" onsubmit="return confirm('Reject this registration?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.ProductRegistrationId" />
+                                            <input class="form-control form-control-sm mb-1" name="remarks" maxlength="1000" placeholder="Rejection reason" required />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">Reject</button>
+                                        </form>
+                                    </div>
+                                }
+                                else if (item.Status == "Approved" && !item.HasWarranty)
+                                {
+                                    <a asp-action="CreateWarranty" asp-route-registrationId="@item.ProductRegistrationId" class="btn btn-sm btn-primary">Create warranty</a>
+                                }
+                                else if (item.HasWarranty)
+                                {
+                                    <span class="text-success small">Warranty issued</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Reviewed</span>
+                                }
+                            </td>
+                        </tr>
+                        @if (!string.IsNullOrWhiteSpace(item.AdminRemarks))
+                        {
+                            <tr class="table-light"><td colspan="8" class="small text-muted">Admin remarks: @item.AdminRemarks</td></tr>
+                        }
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
