@@ -1250,6 +1250,30 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(BrandsCategories));
         }
 
+        // GET: Admin/MyProfile
+        // Displays the currently signed-in administrator's profile details.
+        public async Task<IActionResult> MyProfile()
+        {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null)
+            {
+                return Challenge();
+            }
+
+            var roles = await _userManager.GetRolesAsync(currentUser);
+
+            return View(new AdminUserItemViewModel
+            {
+                UserId = currentUser.Id,
+                FullName = currentUser.FullName,
+                Email = currentUser.Email ?? string.Empty,
+                PhoneNumber = currentUser.PhoneNumber ?? string.Empty,
+                Roles = string.Join(", ", roles),
+                IsActive = currentUser.IsActive,
+                CreatedAt = currentUser.CreatedAt
+            });
+        }
+
         // GET: Admin/Settings
         // Displays connection health and the configured application role names.
         public async Task<IActionResult> Settings()
