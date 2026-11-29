@@ -1039,11 +1039,15 @@ namespace DWS.Web.UI.Controllers
             if (model.AssignedStaffId.HasValue)
             {
                 request.AssignedStaffId = model.AssignedStaffId;
-                request.AssignedById = int.TryParse(
-                    _userManager.GetUserId(User), out var adminId) ? adminId : null;
-                request.AssignedAt ??= DateTime.UtcNow;
+
+                if (previousStaffId != model.AssignedStaffId)
+                {
+                    request.AssignedById = int.TryParse(
+                        _userManager.GetUserId(User), out var adminId) ? adminId : null;
+                    request.AssignedAt = DateTime.UtcNow;
+                }
             }
-            else if (!model.AssignedStaffId.HasValue)
+            else
             {
                 request.AssignedStaffId = null;
                 request.AssignedById = null;
