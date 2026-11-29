@@ -40,7 +40,7 @@
                 }
                 <div class="d-flex justify-content-end gap-2">
                     <a asp-action="Registrations" class="btn btn-outline-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-primary" disabled="@(Model.Registrations.Count == 0)">Create Warranty</button>
+                    <button type="submit" class="btn btn-primary" disabled="@(Model.Registrations.Count == 0 ? "disabled" : null)">Create Warranty</button>
                 </div>
             </form>
         </div>
