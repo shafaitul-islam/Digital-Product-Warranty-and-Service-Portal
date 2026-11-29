@@ -794,6 +794,12 @@ namespace DWS.Web.UI.Controllers
                 return RedirectToAction(nameof(Registrations));
             }
 
+            if (remarks.Trim().Length > 1000)
+            {
+                TempData["ErrorMessage"] = "The rejection reason cannot exceed 1000 characters.";
+                return RedirectToAction(nameof(Registrations));
+            }
+
             registration.Status = RegistrationStatus.Rejected;
             registration.ReviewedById = int.TryParse(
                 _userManager.GetUserId(User), out var adminId) ? adminId : null;
