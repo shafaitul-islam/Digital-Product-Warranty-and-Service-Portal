@@ -2,6 +2,8 @@
 using DWS.Entities.Enums;
 using DWS.Entities.Models;
 using DWS.Facade.Interfaces;
+using DWS.Framework.Constants;
+using Microsoft.AspNetCore.Identity;
 using DWS.Web.UI.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -20,14 +22,17 @@ namespace DWS.Web.UI.Controllers
 
         // Business service for brand operations.
         private readonly IBrandFacade _brandFacade;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        // Injects the database context and brand business service.
+        // Injects database, brand business, and Identity user services.
         public AdminController(
             ApplicationDbContext context,
-            IBrandFacade brandFacade)
+            IBrandFacade brandFacade,
+            UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _brandFacade = brandFacade;
+            _userManager = userManager;
         }
 
         // Displays the Admin Dashboard.
@@ -414,6 +419,725 @@ namespace DWS.Web.UI.Controllers
                 "Brand created successfully.";
 
             return RedirectToAction(nameof(BrandsCategories));
+        }
+
+        // GET: Admin/Users
+        // Displays users and their assigned roles.
+        public async Task<IActionResult> Users()
+        {
+            var users = await _userManager.Users
+                .AsNoTracking()
+                .OrderByDescending(user => user.CreatedAt)
+                .ToListAsync();
+
+            var viewModel = new AdminUsersViewModel();
+
+            foreach (var user in users)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+
+                viewModel.Users.Add(new AdminUserItemViewModel
+                {
+                    UserId = user.Id,
+                    FullName = user.FullName,
+                    Email = user.Email ?? string.Empty,
+                    PhoneNumber = user.PhoneNumber ?? string.Empty,
+                    Roles = string.Join(", ", roles),
+                    IsActive = user.IsActive,
+                    CreatedAt = user.CreatedAt
+                });
+            }
+
+            return View(viewModel);
+        }
+
+        // POST: Admin/ToggleUserStatus
+        // Activates or deactivates a user without deleting account history.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleUserStatus(int id)
+        {
+            var currentUserId = _userManager.GetUserId(User);
+            if (int.TryParse(currentUserId, out var signedInUserId)
+                && signedInUserId == id)
+            {
+                TempData["ErrorMessage"] = "You cannot deactivate your own account.";
+                return RedirectToAction(nameof(Users));
+            }
+
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            if (user.IsActive && roles.Contains(UserRoles.Admin))
+            {
+                var admins = await _userManager.GetUsersInRoleAsync(UserRoles.Admin);
+                if (admins.Count(admin => admin.IsActive) <= 1)
+                {
+                    TempData["ErrorMessage"] = "The last active administrator cannot be deactivated.";
+                    return RedirectToAction(nameof(Users));
+                }
+            }
+
+            user.IsActive = !user.IsActive;
+            await _userManager.UpdateAsync(user);
+
+            TempData["SuccessMessage"] = user.IsActive
+                ? "User activated successfully."
+                : "User deactivated successfully.";
+
+            return RedirectToAction(nameof(Users));
+        }
+
+        // GET: Admin/Registrations
+        // Displays product registrations waiting for review and their current status.
+        public async Task<IActionResult> Registrations()
+        {
+            var registrations = await _context.ProductRegistrations
+                .AsNoTracking()
+                .Include(registration => registration.Customer)
+                .Include(registration => registration.Product)
+                .OrderByDescending(registration => registration.RegistrationDate)
+                .Select(registration => new AdminRegistrationItemViewModel
+                {
+                    ProductRegistrationId = registration.ProductRegistrationId,
+                    CustomerName = registration.Customer.FullName,
+                    CustomerEmail = registration.Customer.Email ?? string.Empty,
+                    ProductName = registration.Product.Name,
+                    ModelNumber = registration.Product.ModelNumber,
+                    SerialNumber = registration.SerialNumber,
+                    PurchaseDate = registration.PurchaseDate,
+                    RegistrationDate = registration.RegistrationDate,
+                    Status = registration.Status.ToString(),
+                    InvoiceImagePath = registration.InvoiceImagePath,
+                    AdminRemarks = registration.AdminRemarks,
+                    HasWarranty = _context.Warranties.Any(warranty =>
+                        warranty.ProductRegistrationId == registration.ProductRegistrationId)
+                })
+                .ToListAsync();
+
+            return View(new AdminRegistrationsViewModel
+            {
+                Registrations = registrations
+            });
+        }
+
+        // POST: Admin/ApproveRegistration
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveRegistration(int id)
+        {
+            var registration = await _context.ProductRegistrations
+                .FirstOrDefaultAsync(item => item.ProductRegistrationId == id);
+
+            if (registration == null)
+            {
+                return NotFound();
+            }
+
+            if (registration.Status != RegistrationStatus.Pending)
+            {
+                TempData["ErrorMessage"] = "Only pending registrations can be approved.";
+                return RedirectToAction(nameof(Registrations));
+            }
+
+            registration.Status = RegistrationStatus.Approved;
+            registration.ReviewedById = int.TryParse(
+                _userManager.GetUserId(User), out var adminId) ? adminId : null;
+            registration.ReviewedAt = DateTime.UtcNow;
+            registration.AdminRemarks = "Registration approved.";
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Product registration approved. You can now create its warranty.";
+            return RedirectToAction(nameof(Registrations));
+        }
+
+        // POST: Admin/RejectRegistration
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectRegistration(int id, string? remarks)
+        {
+            var registration = await _context.ProductRegistrations
+                .FirstOrDefaultAsync(item => item.ProductRegistrationId == id);
+
+            if (registration == null)
+            {
+                return NotFound();
+            }
+
+            if (registration.Status != RegistrationStatus.Pending)
+            {
+                TempData["ErrorMessage"] = "Only pending registrations can be rejected.";
+                return RedirectToAction(nameof(Registrations));
+            }
+
+            if (string.IsNullOrWhiteSpace(remarks))
+            {
+                TempData["ErrorMessage"] = "A rejection reason is required.";
+                return RedirectToAction(nameof(Registrations));
+            }
+
+            registration.Status = RegistrationStatus.Rejected;
+            registration.ReviewedById = int.TryParse(
+                _userManager.GetUserId(User), out var adminId) ? adminId : null;
+            registration.ReviewedAt = DateTime.UtcNow;
+            registration.AdminRemarks = remarks.Trim();
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Product registration rejected.";
+            return RedirectToAction(nameof(Registrations));
+        }
+
+        // GET: Admin/Warranties
+        // Lists all warranties with customer and product information.
+        public async Task<IActionResult> Warranties()
+        {
+            var warranties = await _context.Warranties
+                .AsNoTracking()
+                .Include(warranty => warranty.ProductRegistration)
+                    .ThenInclude(registration => registration.Customer)
+                .Include(warranty => warranty.ProductRegistration)
+                    .ThenInclude(registration => registration.Product)
+                .OrderByDescending(warranty => warranty.CreatedAt)
+                .Select(warranty => new AdminWarrantyItemViewModel
+                {
+                    WarrantyId = warranty.WarrantyId,
+                    CustomerName = warranty.ProductRegistration.Customer.FullName,
+                    CustomerEmail = warranty.ProductRegistration.Customer.Email ?? string.Empty,
+                    ProductName = warranty.ProductRegistration.Product.Name,
+                    SerialNumber = warranty.ProductRegistration.SerialNumber,
+                    StartDate = warranty.StartDate,
+                    EndDate = warranty.EndDate,
+                    DurationInMonths = warranty.DurationInMonths,
+                    QrCodeToken = warranty.QrCodeToken,
+                    IsActive = warranty.IsActive
+                })
+                .ToListAsync();
+
+            return View(new AdminWarrantiesViewModel { Warranties = warranties });
+        }
+
+        // GET: Admin/CreateWarranty
+        // Only approved registrations without a warranty are eligible.
+        [HttpGet]
+        public async Task<IActionResult> CreateWarranty(int? registrationId)
+        {
+            var model = new WarrantyFormViewModel
+            {
+                ProductRegistrationId = registrationId ?? 0,
+                StartDate = DateTime.Today,
+                DurationInMonths = 12,
+                Registrations = await GetWarrantyRegistrationOptionsAsync()
+            };
+
+            return View(model);
+        }
+
+        // POST: Admin/CreateWarranty
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateWarranty(WarrantyFormViewModel model)
+        {
+            model.Registrations = await GetWarrantyRegistrationOptionsAsync();
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var registration = await _context.ProductRegistrations
+                .FirstOrDefaultAsync(item =>
+                    item.ProductRegistrationId == model.ProductRegistrationId);
+
+            if (registration == null || registration.Status != RegistrationStatus.Approved)
+            {
+                ModelState.AddModelError(nameof(model.ProductRegistrationId),
+                    "A warranty can only be created for an approved registration.");
+                return View(model);
+            }
+
+            var warrantyExists = await _context.Warranties.AnyAsync(item =>
+                item.ProductRegistrationId == model.ProductRegistrationId);
+
+            if (warrantyExists)
+            {
+                ModelState.AddModelError(nameof(model.ProductRegistrationId),
+                    "A warranty already exists for this registration.");
+                return View(model);
+            }
+
+            var startDate = model.StartDate.Date;
+            var endDate = startDate.AddMonths(model.DurationInMonths).AddDays(-1);
+
+            var warranty = new Warranty
+            {
+                ProductRegistrationId = model.ProductRegistrationId,
+                StartDate = startDate,
+                EndDate = endDate,
+                DurationInMonths = model.DurationInMonths,
+                QrCodeToken = Guid.NewGuid().ToString("N"),
+                IsActive = model.IsActive,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Warranties.Add(warranty);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Warranty created successfully.";
+            return RedirectToAction(nameof(Warranties));
+        }
+
+        private async Task<List<SelectListItem>> GetWarrantyRegistrationOptionsAsync()
+        {
+            return await _context.ProductRegistrations
+                .AsNoTracking()
+                .Where(registration =>
+                    registration.Status == RegistrationStatus.Approved &&
+                    !_context.Warranties.Any(warranty =>
+                        warranty.ProductRegistrationId == registration.ProductRegistrationId))
+                .OrderByDescending(registration => registration.RegistrationDate)
+                .Select(registration => new SelectListItem
+                {
+                    Value = registration.ProductRegistrationId.ToString(),
+                    Text = registration.SerialNumber + " - " +
+                           registration.Product.Name + " - " +
+                           registration.Customer.FullName
+                })
+                .ToListAsync();
+        }
+
+        // POST: Admin/ToggleWarrantyStatus
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleWarrantyStatus(int id)
+        {
+            var warranty = await _context.Warranties.FindAsync(id);
+            if (warranty == null)
+            {
+                return NotFound();
+            }
+
+            warranty.IsActive = !warranty.IsActive;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = warranty.IsActive
+                ? "Warranty activated successfully."
+                : "Warranty deactivated successfully.";
+
+            return RedirectToAction(nameof(Warranties));
+        }
+
+        // GET: Admin/UpdateServiceRequest
+        [HttpGet]
+        public async Task<IActionResult> UpdateServiceRequest(int id)
+        {
+            var request = await _context.ServiceRequests
+                .FirstOrDefaultAsync(item => item.ServiceRequestId == id);
+
+            if (request == null)
+            {
+                return NotFound();
+            }
+
+            var model = new UpdateServiceRequestViewModel
+            {
+                ServiceRequestId = request.ServiceRequestId,
+                Status = request.Status,
+                AssignedStaffId = request.AssignedStaffId,
+                AdminRemarks = request.AdminRemarks,
+                StaffNotes = request.StaffNotes,
+                StaffMembers = await GetStaffOptionsAsync()
+            };
+
+            return View(model);
+        }
+
+        // POST: Admin/UpdateServiceRequest
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateServiceRequest(UpdateServiceRequestViewModel model)
+        {
+            model.StaffMembers = await GetStaffOptionsAsync();
+
+            if (!ModelState.IsValid ||
+                !Enum.IsDefined(typeof(ServiceRequestStatus), model.Status))
+            {
+                return View(model);
+            }
+
+            var request = await _context.ServiceRequests
+                .FirstOrDefaultAsync(item =>
+                    item.ServiceRequestId == model.ServiceRequestId);
+
+            if (request == null)
+            {
+                return NotFound();
+            }
+
+            if (model.AssignedStaffId.HasValue)
+            {
+                var staff = await _userManager.FindByIdAsync(
+                    model.AssignedStaffId.Value.ToString());
+
+                if (staff == null ||
+                    !await _userManager.IsInRoleAsync(staff, UserRoles.ServiceStaff))
+                {
+                    ModelState.AddModelError(nameof(model.AssignedStaffId),
+                        "Select a valid service staff member.");
+                    return View(model);
+                }
+            }
+
+            if (model.Status == ServiceRequestStatus.Assigned &&
+                !model.AssignedStaffId.HasValue)
+            {
+                ModelState.AddModelError(nameof(model.AssignedStaffId),
+                    "Assign a staff member before setting the status to Assigned.");
+                return View(model);
+            }
+
+            var previousStatus = request.Status;
+            request.Status = model.Status;
+            request.AdminRemarks = model.AdminRemarks?.Trim();
+            request.StaffNotes = model.StaffNotes?.Trim();
+
+            if (model.AssignedStaffId.HasValue)
+            {
+                request.AssignedStaffId = model.AssignedStaffId;
+                request.AssignedById = int.TryParse(
+                    _userManager.GetUserId(User), out var adminId) ? adminId : null;
+                request.AssignedAt ??= DateTime.UtcNow;
+            }
+            else if (model.Status == ServiceRequestStatus.Pending)
+            {
+                request.AssignedStaffId = null;
+                request.AssignedById = null;
+                request.AssignedAt = null;
+            }
+
+            request.CompletedAt = model.Status == ServiceRequestStatus.Completed
+                ? request.CompletedAt ?? DateTime.UtcNow
+                : null;
+
+            if (previousStatus != request.Status)
+            {
+                _context.ServiceHistories.Add(new ServiceHistory
+                {
+                    ServiceRequestId = request.ServiceRequestId,
+                    PreviousStatus = previousStatus,
+                    NewStatus = request.Status,
+                    UpdatedById = int.TryParse(
+                        _userManager.GetUserId(User), out var updatedById)
+                        ? updatedById
+                        : null,
+                    Remarks = request.AdminRemarks,
+                    UpdatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Service request updated successfully.";
+            return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+        }
+
+        private async Task<List<SelectListItem>> GetStaffOptionsAsync()
+        {
+            var staffMembers = await _userManager.GetUsersInRoleAsync(UserRoles.ServiceStaff);
+
+            return staffMembers
+                .Where(staff => staff.IsActive)
+                .OrderBy(staff => staff.FullName)
+                .Select(staff => new SelectListItem
+                {
+                    Value = staff.Id.ToString(),
+                    Text = staff.FullName + " (" + staff.Email + ")"
+                })
+                .ToList();
+        }
+
+        // GET: Admin/EditProduct
+        [HttpGet]
+        public async Task<IActionResult> EditProduct(int id)
+        {
+            var product = await _context.Products.FindAsync(id);
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            var model = new EditProductViewModel
+            {
+                ProductId = product.ProductId,
+                Name = product.Name,
+                ModelNumber = product.ModelNumber,
+                Description = product.Description,
+                BrandId = product.BrandId,
+                CategoryId = product.CategoryId,
+                Price = product.Price,
+                IsActive = product.IsActive
+            };
+
+            await PopulateProductOptionsAsync(model);
+            return View(model);
+        }
+
+        // POST: Admin/EditProduct
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProduct(EditProductViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                await PopulateProductOptionsAsync(model);
+                return View(model);
+            }
+
+            var product = await _context.Products.FindAsync(model.ProductId);
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            var validBrand = await _context.Brands.AnyAsync(item =>
+                item.BrandId == model.BrandId && item.IsActive);
+            var validCategory = await _context.Categories.AnyAsync(item =>
+                item.CategoryId == model.CategoryId && item.IsActive);
+
+            if (!validBrand || !validCategory)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "Select an active brand and category.");
+                await PopulateProductOptionsAsync(model);
+                return View(model);
+            }
+
+            product.Name = model.Name.Trim();
+            product.ModelNumber = model.ModelNumber.Trim();
+            product.Description = model.Description?.Trim();
+            product.BrandId = model.BrandId;
+            product.CategoryId = model.CategoryId;
+            product.Price = model.Price;
+            product.IsActive = model.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Product updated successfully.";
+            return RedirectToAction(nameof(Products));
+        }
+
+        private async Task PopulateProductOptionsAsync(EditProductViewModel model)
+        {
+            model.Brands = await _context.Brands
+                .AsNoTracking()
+                .Where(item => item.IsActive || item.BrandId == model.BrandId)
+                .OrderBy(item => item.Name)
+                .Select(item => new SelectListItem
+                {
+                    Value = item.BrandId.ToString(),
+                    Text = item.Name,
+                    Selected = item.BrandId == model.BrandId
+                })
+                .ToListAsync();
+
+            model.Categories = await _context.Categories
+                .AsNoTracking()
+                .Where(item => item.IsActive || item.CategoryId == model.CategoryId)
+                .OrderBy(item => item.Name)
+                .Select(item => new SelectListItem
+                {
+                    Value = item.CategoryId.ToString(),
+                    Text = item.Name,
+                    Selected = item.CategoryId == model.CategoryId
+                })
+                .ToListAsync();
+        }
+
+        // POST: Admin/DeleteProduct
+        // Prevents deleting products that already have customer registrations.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteProduct(int id)
+        {
+            var product = await _context.Products.FindAsync(id);
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            var hasRegistrations = await _context.ProductRegistrations
+                .AnyAsync(registration => registration.ProductId == id);
+
+            if (hasRegistrations)
+            {
+                TempData["ErrorMessage"] =
+                    "This product has customer registrations and cannot be deleted. Deactivate it instead.";
+                return RedirectToAction(nameof(Products));
+            }
+
+            _context.Products.Remove(product);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Product deleted successfully.";
+            return RedirectToAction(nameof(Products));
+        }
+
+        // GET: Admin/CreateCategory
+        [HttpGet]
+        public IActionResult CreateCategory()
+        {
+            return View(new CategoryFormViewModel());
+        }
+
+        // POST: Admin/CreateCategory
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateCategory(CategoryFormViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var name = model.Name.Trim();
+            var exists = await _context.Categories.AnyAsync(category =>
+                category.Name.ToLower() == name.ToLower());
+
+            if (exists)
+            {
+                ModelState.AddModelError(nameof(model.Name),
+                    "A category with this name already exists.");
+                return View(model);
+            }
+
+            _context.Categories.Add(new Category
+            {
+                Name = name,
+                Description = model.Description?.Trim(),
+                IsActive = model.IsActive,
+                CreatedAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Category created successfully.";
+            return RedirectToAction(nameof(BrandsCategories));
+        }
+
+        // GET: Admin/EditCategory
+        [HttpGet]
+        public async Task<IActionResult> EditCategory(int id)
+        {
+            var category = await _context.Categories.FindAsync(id);
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            return View(new CategoryFormViewModel
+            {
+                CategoryId = category.CategoryId,
+                Name = category.Name,
+                Description = category.Description,
+                IsActive = category.IsActive
+            });
+        }
+
+        // POST: Admin/EditCategory
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditCategory(CategoryFormViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var category = await _context.Categories.FindAsync(model.CategoryId);
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            var name = model.Name.Trim();
+            var duplicate = await _context.Categories.AnyAsync(item =>
+                item.CategoryId != model.CategoryId &&
+                item.Name.ToLower() == name.ToLower());
+
+            if (duplicate)
+            {
+                ModelState.AddModelError(nameof(model.Name),
+                    "A category with this name already exists.");
+                return View(model);
+            }
+
+            category.Name = name;
+            category.Description = model.Description?.Trim();
+            category.IsActive = model.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Category updated successfully.";
+            return RedirectToAction(nameof(BrandsCategories));
+        }
+
+        // POST: Admin/ToggleCategoryStatus
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleCategoryStatus(int id)
+        {
+            var category = await _context.Categories.FindAsync(id);
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            category.IsActive = !category.IsActive;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = category.IsActive
+                ? "Category activated successfully."
+                : "Category deactivated successfully.";
+
+            return RedirectToAction(nameof(BrandsCategories));
+        }
+
+        // GET: Admin/Reports
+        // Provides live operational totals from the database.
+        public async Task<IActionResult> Reports()
+        {
+            var today = DateTime.UtcNow.Date;
+            var model = new AdminReportsViewModel
+            {
+                TotalUsers = await _context.Users.CountAsync(),
+                ActiveUsers = await _context.Users.CountAsync(user => user.IsActive),
+                TotalProducts = await _context.Products.CountAsync(),
+                ActiveProducts = await _context.Products.CountAsync(product => product.IsActive),
+                TotalRegistrations = await _context.ProductRegistrations.CountAsync(),
+                PendingRegistrations = await _context.ProductRegistrations.CountAsync(
+                    item => item.Status == RegistrationStatus.Pending),
+                ApprovedRegistrations = await _context.ProductRegistrations.CountAsync(
+                    item => item.Status == RegistrationStatus.Approved),
+                RejectedRegistrations = await _context.ProductRegistrations.CountAsync(
+                    item => item.Status == RegistrationStatus.Rejected),
+                TotalWarranties = await _context.Warranties.CountAsync(),
+                ActiveWarranties = await _context.Warranties.CountAsync(
+                    item => item.IsActive && item.StartDate <= today && item.EndDate >= today),
+                ExpiredWarranties = await _context.Warranties.CountAsync(
+                    item => item.EndDate < today),
+                TotalServiceRequests = await _context.ServiceRequests.CountAsync(),
+                PendingServiceRequests = await _context.ServiceRequests.CountAsync(
+                    item => item.Status == ServiceRequestStatus.Pending),
+                CompletedServiceRequests = await _context.ServiceRequests.CountAsync(
+                    item => item.Status == ServiceRequestStatus.Completed)
+            };
+
+            return View(model);
         }
     }
 }
