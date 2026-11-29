@@ -527,6 +527,73 @@ namespace DWS.Web.UI.Controllers
             return View(viewModel);
         }
 
+        // GET: Admin/CreateStaff
+        [HttpGet]
+        public IActionResult CreateStaff()
+        {
+            return View(new CreateStaffViewModel());
+        }
+
+        // POST: Admin/CreateStaff
+        // Creates an Identity account and assigns the Service Staff role.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateStaff(CreateStaffViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var email = model.Email.Trim();
+            var existingUser = await _userManager.FindByEmailAsync(email);
+            if (existingUser != null)
+            {
+                ModelState.AddModelError(nameof(model.Email),
+                    "An account with this email address already exists.");
+                return View(model);
+            }
+
+            var staff = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                FullName = model.FullName.Trim(),
+                PhoneNumber = model.PhoneNumber?.Trim(),
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var createResult = await _userManager.CreateAsync(staff, model.Password);
+            if (!createResult.Succeeded)
+            {
+                foreach (var error in createResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+
+                return View(model);
+            }
+
+            var roleResult = await _userManager.AddToRoleAsync(
+                staff, UserRoles.ServiceStaff);
+
+            if (!roleResult.Succeeded)
+            {
+                await _userManager.DeleteAsync(staff);
+
+                foreach (var error in roleResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Service staff account created successfully.";
+            return RedirectToAction(nameof(Users));
+        }
+
         // POST: Admin/ToggleUserStatus
         // Activates or deactivates a user without deleting account history.
         [HttpPost]
