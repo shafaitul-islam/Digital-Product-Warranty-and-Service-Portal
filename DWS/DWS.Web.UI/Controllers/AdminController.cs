@@ -18,10 +18,16 @@ namespace DWS.Web.UI.Controllers
         // Database context used to access application data.
         private readonly ApplicationDbContext _context;
 
-        // Constructor injection of ApplicationDbContext.
-        public AdminController(ApplicationDbContext context)
+        // Business service for brand operations.
+        private readonly IBrandFacade _brandFacade;
+
+        // Injects the database context and brand business service.
+        public AdminController(
+            ApplicationDbContext context,
+            IBrandFacade brandFacade)
         {
             _context = context;
+            _brandFacade = brandFacade;
         }
 
         // Displays the Admin Dashboard.
