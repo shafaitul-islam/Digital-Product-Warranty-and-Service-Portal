@@ -1,0 +1,27 @@
+@model DWS.Web.UI.Models.ViewModels.AdminUserItemViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "_AdminLayout";
+}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm mx-auto" style="max-width:760px">
+        <div class="card-body p-4 p-lg-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold" style="width:64px;height:64px;font-size:24px">
+                    @(string.IsNullOrWhiteSpace(Model.FullName) ? "A" : Model.FullName.Substring(0, 1).ToUpperInvariant())
+                </div>
+                <div><h2 class="fw-bold mb-1">My Profile</h2><div class="text-muted">Signed-in account information</div></div>
+            </div>
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-muted">User ID</dt><dd class="col-sm-8">#@Model.UserId</dd>
+                <dt class="col-sm-4 text-muted">Full name</dt><dd class="col-sm-8">@Model.FullName</dd>
+                <dt class="col-sm-4 text-muted">Email</dt><dd class="col-sm-8">@Model.Email</dd>
+                <dt class="col-sm-4 text-muted">Phone</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "Not provided" : Model.PhoneNumber)</dd>
+                <dt class="col-sm-4 text-muted">Role(s)</dt><dd class="col-sm-8">@Model.Roles</dd>
+                <dt class="col-sm-4 text-muted">Account status</dt><dd class="col-sm-8"><span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">@(Model.IsActive ? "Active" : "Inactive")</span></dd>
+                <dt class="col-sm-4 text-muted">Created</dt><dd class="col-sm-8">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</dd>
+            </dl>
+            <div class="alert alert-info small mt-4 mb-0">Profile editing and password changes are not included in this page yet. Use the account recovery flow for password resets.</div>
+        </div>
+    </div>
+</div>
