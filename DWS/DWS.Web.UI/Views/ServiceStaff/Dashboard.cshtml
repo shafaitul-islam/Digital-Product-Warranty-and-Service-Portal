@@ -1,0 +1,54 @@
+@model DWS.Web.UI.Models.ViewModels.ServiceStaffDashboardViewModel
+@{
+    ViewData["Title"] = "Service Staff Workspace";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="text-success fw-semibold small text-uppercase">Service team workspace</span>
+            <h1 class="h3 fw-bold mt-2 mb-1">Welcome, @Model.StaffName</h1>
+            <p class="text-secondary mb-0">Review the service requests assigned to you.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Public home</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><div class="small text-secondary">Total assigned</div><div class="fs-3 fw-bold">@Model.TotalAssigned</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><div class="small text-secondary">Assigned</div><div class="fs-3 fw-bold text-primary">@Model.AwaitingWork</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><div class="small text-secondary">In progress</div><div class="fs-3 fw-bold text-warning">@Model.InProgress</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><div class="small text-secondary">Completed</div><div class="fs-3 fw-bold text-success">@Model.Completed</div></div></div></div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <strong>My assigned service requests</strong>
+            <span class="badge text-bg-success">@Model.Requests.Count request(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Request</th><th>Product</th><th>Customer</th><th>Submitted</th><th>Status</th></tr></thead>
+                <tbody>
+                @if (Model.Requests.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-secondary py-5">No service requests have been assigned to you yet.</td></tr>
+                }
+                else
+                {
+                    @foreach (var request in Model.Requests)
+                    {
+                        <tr>
+                            <td><strong>#@request.ServiceRequestId</strong><div class="small text-secondary">@request.IssueTitle</div></td>
+                            <td>@request.ProductName<div class="small text-secondary">@request.ModelNumber · @request.SerialNumber</div></td>
+                            <td>@request.CustomerName</td>
+                            <td>@request.RequestDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td><span class="badge text-bg-light border">@request.Status</span></td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="small text-secondary mt-3">For status changes or reassignment, contact an administrator. This workspace currently displays your assigned work only.</p>
+</div>
