@@ -176,3 +176,27 @@ public class CreateStaffViewModel
     [Required, Compare(nameof(Password))]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
+
+
+public class AdminProfileEditViewModel
+{
+    [Required, StringLength(120)]
+    public string FullName { get; set; } = string.Empty;
+
+    [Phone, StringLength(30)]
+    public string? PhoneNumber { get; set; }
+}
+
+public class AdminChangePasswordViewModel
+{
+    [Required, DataType(DataType.Password)]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [Required, MinLength(8), DataType(DataType.Password)]
+    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$",
+        ErrorMessage = "Password must contain uppercase, lowercase and a digit.")]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required, DataType(DataType.Password), Compare(nameof(NewPassword))]
+    public string ConfirmPassword { get; set; } = string.Empty;
+}
