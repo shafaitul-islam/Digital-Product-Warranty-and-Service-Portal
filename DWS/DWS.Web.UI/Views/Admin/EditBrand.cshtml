@@ -10,6 +10,7 @@
             <p class="text-muted mb-4">Update brand details and availability.</p>
             <form asp-action="EditBrand" method="post">
                 @Html.AntiForgeryToken()
+                <input asp-for="BrandId" type="hidden" />
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
                 <div class="mb-3">
                     <label asp-for="Name" class="form-label">Brand name</label>
