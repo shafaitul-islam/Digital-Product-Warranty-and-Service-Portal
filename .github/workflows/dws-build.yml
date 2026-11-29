@@ -1,0 +1,29 @@
+name: DWS Build
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Restore and build solution
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore solution
+        run: dotnet restore DWS/DWS.slnx
+
+      - name: Build solution
+        run: dotnet build DWS/DWS.slnx --configuration Release --no-restore
