@@ -5,6 +5,7 @@ namespace DWS.Web.UI.Models.ViewModels;
 
 public class AdminUsersViewModel
 {
+    public string? SearchTerm { get; set; }
     public List<AdminUserItemViewModel> Users { get; set; } = new();
 }
 
