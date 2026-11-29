@@ -26,10 +26,16 @@
 
 </head>
 
-<body>
+@{
+    var isAuthPage = ViewData["AuthPage"] as bool? == true;
+}
 
-    <!-- Main application header containing the navigation bar. -->
-    <header>
+<body class="@(isAuthPage ? "auth-layout" : "")">
+
+    @if (!isAuthPage)
+    {
+        <!-- Main application header containing the navigation bar. -->
+        <header>
 
         <!-- Provides the shared navigation bar for application pages. -->
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3 dws-global-navbar">
@@ -88,20 +94,23 @@
                 </div>
             </div>
         </nav>
-    </header>
+        </header>
+    }
 
     <!-- Main page container. -->
-    <div class="container">
+    <div class="@(isAuthPage ? "auth-shell" : "container")">
 
         <!-- Displays the content of the current MVC view. -->
-        <main role="main" class="pb-3">
+        <main role="main" class="@(isAuthPage ? "auth-main" : "pb-3")">
             @RenderBody()
         </main>
 
     </div>
 
-    <!-- Shared application footer. -->
-    <footer class="border-top footer text-muted dws-global-footer">
+    @if (!isAuthPage)
+    {
+        <!-- Shared application footer. -->
+        <footer class="border-top footer text-muted dws-global-footer">
 
         <div class="container">
 
@@ -116,7 +125,8 @@
             </a>
 
         </div>
-    </footer>
+        </footer>
+    }
 
     <!-- Loads jQuery for scripts that depend on it. -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
