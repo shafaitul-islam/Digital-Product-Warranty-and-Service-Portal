@@ -755,6 +755,13 @@ namespace DWS.Web.UI.Controllers
                 _userManager.GetUserId(User), out var adminId) ? adminId : null;
             registration.ReviewedAt = DateTime.UtcNow;
             registration.AdminRemarks = "Registration approved.";
+            _context.Notifications.Add(new Notification
+            {
+                UserId = registration.CustomerId,
+                Title = "Product registration approved",
+                Message = $"Your registration for serial number {registration.SerialNumber} has been approved.",
+                CreatedAt = DateTime.UtcNow
+            });
 
             await _context.SaveChangesAsync();
 
@@ -792,6 +799,13 @@ namespace DWS.Web.UI.Controllers
                 _userManager.GetUserId(User), out var adminId) ? adminId : null;
             registration.ReviewedAt = DateTime.UtcNow;
             registration.AdminRemarks = remarks.Trim();
+            _context.Notifications.Add(new Notification
+            {
+                UserId = registration.CustomerId,
+                Title = "Product registration rejected",
+                Message = $"Your registration for serial number {registration.SerialNumber} was rejected. Reason: {registration.AdminRemarks}",
+                CreatedAt = DateTime.UtcNow
+            });
 
             await _context.SaveChangesAsync();
 
@@ -892,6 +906,13 @@ namespace DWS.Web.UI.Controllers
             };
 
             _context.Warranties.Add(warranty);
+            _context.Notifications.Add(new Notification
+            {
+                UserId = registration.CustomerId,
+                Title = "Warranty issued",
+                Message = $"A {model.DurationInMonths}-month warranty has been issued for serial number {registration.SerialNumber}.",
+                CreatedAt = DateTime.UtcNow
+            });
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Warranty created successfully.";
@@ -1010,6 +1031,7 @@ namespace DWS.Web.UI.Controllers
             }
 
             var previousStatus = request.Status;
+            var previousStaffId = request.AssignedStaffId;
             request.Status = model.Status;
             request.AdminRemarks = model.AdminRemarks?.Trim();
             request.StaffNotes = model.StaffNotes?.Trim();
@@ -1021,7 +1043,7 @@ namespace DWS.Web.UI.Controllers
                     _userManager.GetUserId(User), out var adminId) ? adminId : null;
                 request.AssignedAt ??= DateTime.UtcNow;
             }
-            else if (model.Status == ServiceRequestStatus.Pending)
+            else if (!model.AssignedStaffId.HasValue)
             {
                 request.AssignedStaffId = null;
                 request.AssignedById = null;
@@ -1032,7 +1054,8 @@ namespace DWS.Web.UI.Controllers
                 ? request.CompletedAt ?? DateTime.UtcNow
                 : null;
 
-            if (previousStatus != request.Status)
+            var assignmentChanged = previousStaffId != request.AssignedStaffId;
+            if (previousStatus != request.Status || assignmentChanged)
             {
                 _context.ServiceHistories.Add(new ServiceHistory
                 {
@@ -1046,6 +1069,33 @@ namespace DWS.Web.UI.Controllers
                     Remarks = request.AdminRemarks,
                     UpdatedAt = DateTime.UtcNow
                 });
+
+                var registration = await _context.ProductRegistrations
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(item =>
+                        item.ProductRegistrationId == request.ProductRegistrationId);
+
+                if (registration != null)
+                {
+                    _context.Notifications.Add(new Notification
+                    {
+                        UserId = registration.CustomerId,
+                        Title = "Service request updated",
+                        Message = $"Your service request #{request.ServiceRequestId} is now {request.Status}.",
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+
+                if (assignmentChanged && request.AssignedStaffId.HasValue)
+                {
+                    _context.Notifications.Add(new Notification
+                    {
+                        UserId = request.AssignedStaffId.Value,
+                        Title = "New service request assigned",
+                        Message = $"Service request #{request.ServiceRequestId} has been assigned to you.",
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
             }
 
             await _context.SaveChangesAsync();
