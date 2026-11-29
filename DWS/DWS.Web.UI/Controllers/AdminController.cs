@@ -1,4 +1,6 @@
 ﻿using DWS.DataAccess.Context;
+using Microsoft.AspNetCore.Authorization;
+using System.Text;
 using DWS.Entities.Enums;
 using DWS.Entities.Models;
 using DWS.Facade.Interfaces;
@@ -15,6 +17,7 @@ using System.Threading.Tasks;
 namespace DWS.Web.UI.Controllers
 {
     // Handles all admin dashboard and management operations.
+    [Authorize(Roles = UserRoles.Admin)]
     public class AdminController : Controller
     {
         // Database context used to access application data.
@@ -23,16 +26,19 @@ namespace DWS.Web.UI.Controllers
         // Business service for brand operations.
         private readonly IBrandFacade _brandFacade;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
 
         // Injects database, brand business, and Identity user services.
         public AdminController(
             ApplicationDbContext context,
             IBrandFacade brandFacade,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager)
         {
             _context = context;
             _brandFacade = brandFacade;
             _userManager = userManager;
+            _signInManager = signInManager;
         }
 
         // Displays the Admin Dashboard.
