@@ -48,8 +48,7 @@ builder.Services
     })
     // Stores Identity users and roles in the application's SQL Server database.
     .AddEntityFrameworkStores<ApplicationDbContext>()
-    // Enables Identity token generation for password reset operations.
-    .AddDefaultTokenProviders();
+    ;
 
 // Configures the authentication cookie while keeping Identity's default
 // security-stamp validation event intact.
