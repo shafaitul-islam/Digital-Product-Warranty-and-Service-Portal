@@ -6,6 +6,7 @@ using DWS.Facade.DependencyInjection;
 using DWS.Framework.Configurations;
 using DWS.Web.UI.Seeders;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
 
 // Creates the application builder.
 var builder = WebApplication.CreateBuilder(args);
