@@ -61,4 +61,66 @@ public sealed class BrandFacade : IBrandFacade
 
         return true;
     }
+
+    public async Task<bool> UpdateAsync(
+        Brand brand,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(brand);
+
+        var normalizedName = brand.Name?.Trim();
+        if (string.IsNullOrWhiteSpace(normalizedName))
+        {
+            return false;
+        }
+
+        var repository = _unitOfWork.Repository<Brand>();
+        var existing = await repository.GetByIdAsync(
+            brand.BrandId, cancellationToken);
+
+        if (existing == null)
+        {
+            return false;
+        }
+
+        var allBrands = await repository.GetAllAsync(cancellationToken);
+        var duplicate = allBrands.Any(item =>
+            item.BrandId != brand.BrandId &&
+            string.Equals(item.Name.Trim(), normalizedName,
+                StringComparison.OrdinalIgnoreCase));
+
+        if (duplicate)
+        {
+            return false;
+        }
+
+        existing.Name = normalizedName;
+        existing.Description = brand.Description?.Trim();
+        existing.IsActive = brand.IsActive;
+        repository.Update(existing);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> SetActiveAsync(
+        int brandId,
+        bool isActive,
+        CancellationToken cancellationToken = default)
+    {
+        var repository = _unitOfWork.Repository<Brand>();
+        var existing = await repository.GetByIdAsync(
+            brandId, cancellationToken);
+
+        if (existing == null)
+        {
+            return false;
+        }
+
+        existing.IsActive = isActive;
+        repository.Update(existing);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
 }
