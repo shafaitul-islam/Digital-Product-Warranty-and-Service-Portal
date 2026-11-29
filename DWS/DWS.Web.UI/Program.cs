@@ -1,3 +1,4 @@
+// Purpose: Sets up the web app, services, security and request pipeline.
 
 using DWS.DataAccess.Context;
 using DWS.DataAccess.DependencyInjection;

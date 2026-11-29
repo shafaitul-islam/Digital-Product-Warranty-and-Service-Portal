@@ -1,3 +1,4 @@
+// Purpose: Shows the service requests assigned to the signed-in staff member.
 using DWS.DataAccess.Context;
 using DWS.Entities.Models;
 using DWS.Entities.Enums;
@@ -11,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace DWS.Web.UI.Controllers;
 
 [Authorize(Roles = UserRoles.ServiceStaff)]
+// Defines the ServiceStaffController type.
 public class ServiceStaffController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -25,6 +27,7 @@ public class ServiceStaffController : Controller
     }
 
     [HttpGet]
+    // Gets or shows dashboard.
     public async Task<IActionResult> Dashboard()
     {
         var userIdValue = _userManager.GetUserId(User);

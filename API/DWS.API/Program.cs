@@ -1,3 +1,4 @@
+// Purpose: Starts the API and sets up its services and request pipeline.
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

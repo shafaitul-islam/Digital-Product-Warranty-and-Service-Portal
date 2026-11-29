@@ -1,3 +1,4 @@
+@* Purpose: Shows the form to add a service staff account. *@
 @model DWS.Web.UI.Models.ViewModels.CreateStaffViewModel
 @{
     ViewData["Title"] = "Create Service Staff";
@@ -8,6 +9,7 @@
         <div class="card-body p-4 p-lg-5">
             <h2 class="fw-bold mb-1">Create Service Staff</h2>
             <p class="text-muted mb-4">Create an account with the Service Staff role.</p>
+            @* Sends the entered data to the controller for validation and saving. *@
             <form asp-action="CreateStaff" method="post">
                 @Html.AntiForgeryToken()
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
@@ -24,4 +26,5 @@
         </div>
     </div>
 </div>
+@* Loads page scripts and form validation. *@
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

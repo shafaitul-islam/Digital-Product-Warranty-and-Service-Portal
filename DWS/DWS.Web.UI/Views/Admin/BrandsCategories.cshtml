@@ -1,3 +1,4 @@
+@* Purpose: Shows brand and category lists with links to manage them. *@
 ﻿@model DWS.Web.UI.Models.ViewModels.AdminBrandsCategoriesViewModel
 
 @{
@@ -396,6 +397,7 @@
         </div>
 
         <div class="bc-table-wrapper">
+            @* Shows the records returned by the controller. *@
             <table class="bc-table">
                 <thead>
                     <tr>
@@ -432,6 +434,7 @@
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
                                         <a asp-action="EditBrand" asp-route-id="@brand.BrandId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        @* Sends the form data to the matching controller action. *@
                                         <form asp-action="ToggleBrandStatus" method="post" onsubmit="return confirm('Change this brand status?');">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@brand.BrandId" />
@@ -481,6 +484,7 @@
         </div>
 
         <div class="bc-table-wrapper">
+            @* Shows the records returned by the controller. *@
             <table class="bc-table">
                 <thead>
                     <tr>
@@ -517,6 +521,7 @@
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
                                         <a asp-action="EditCategory" asp-route-id="@category.CategoryId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        @* Sends the form data to the matching controller action. *@
                                         <form asp-action="ToggleCategoryStatus" method="post" onsubmit="return confirm('Change this category status?');">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@category.CategoryId" />

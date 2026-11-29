@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Handles customer registration, sign-in, sign-out and access messages.
+
 using DWS.Entities.Models;
 using DWS.Framework.Constants;
 using DWS.Web.UI.Models.ViewModels;
@@ -29,6 +30,7 @@ public class AccountController : Controller
     // Displays the customer registration form.
     [HttpGet]
     [AllowAnonymous]
+    // Creates or saves register.
     public IActionResult Register()
     {
         return View();
@@ -38,6 +40,7 @@ public class AccountController : Controller
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
+    // Creates or saves register.
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         // Checks whether the submitted form data is valid.
@@ -102,6 +105,7 @@ public class AccountController : Controller
     // Displays the login form.
     [HttpGet]
     [AllowAnonymous]
+    // Checks the sign-in details and starts a user session.
     public IActionResult Login(string? returnUrl = null)
     {
         // Keeps the requested destination after successful login.
@@ -114,6 +118,7 @@ public class AccountController : Controller
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
+    // Checks the sign-in details and starts a user session.
     public async Task<IActionResult> Login(
         LoginViewModel model,
         string? returnUrl = null)
@@ -185,6 +190,7 @@ public class AccountController : Controller
     // Signs out the currently authenticated user.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    // Ends the current user session.
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();
@@ -195,6 +201,7 @@ public class AccountController : Controller
     // Displays the access-denied page.
     [HttpGet]
     [AllowAnonymous]
+    // Handles the access denied operation.
     public IActionResult AccessDenied()
     {
         return View();

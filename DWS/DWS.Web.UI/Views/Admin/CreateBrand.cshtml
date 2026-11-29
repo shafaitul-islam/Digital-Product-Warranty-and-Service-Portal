@@ -1,3 +1,4 @@
+@* Purpose: Shows the form to add a new product brand. *@
 ﻿@model DWS.Web.UI.Models.ViewModels.CreateBrandViewModel
 
 @{
@@ -145,6 +146,8 @@
             <p>Add a new manufacturer or product brand to your warranty portal.</p>
         </div>
 
+        @* Sends the entered data to the controller for validation and saving. *@
+
         <form asp-controller="Admin"
               asp-action="CreateBrand"
               method="post">
@@ -227,6 +230,8 @@
     </div>
 
 </div>
+
+@* Loads page scripts and form validation. *@
 
 @section Scripts {
     @{

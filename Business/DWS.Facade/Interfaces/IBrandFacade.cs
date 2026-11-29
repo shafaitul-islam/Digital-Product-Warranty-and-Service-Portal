@@ -1,3 +1,4 @@
+// Purpose: Defines the methods that a business service must provide.
 using DWS.Entities.Models;
 
 namespace DWS.Facade.Interfaces;

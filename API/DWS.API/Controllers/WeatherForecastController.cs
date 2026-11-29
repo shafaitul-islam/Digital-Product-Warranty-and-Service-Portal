@@ -1,9 +1,11 @@
+// Purpose: Handles API requests and returns the requested data.
 using Microsoft.AspNetCore.Mvc;
 
 namespace DWS.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
+    // Defines the WeatherForecastController type.
     public class WeatherForecastController : ControllerBase
     {
         private static readonly string[] Summaries =
@@ -12,6 +14,7 @@ namespace DWS.API.Controllers
         ];
 
         [HttpGet(Name = "GetWeatherForecast")]
+        // Gets or shows get.
         public IEnumerable<WeatherForecast> Get()
         {
             return Enumerable.Range(1, 5).Select(index => new WeatherForecast

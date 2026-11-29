@@ -1,3 +1,4 @@
+// Purpose: Applies brand rules and saves brand data through Unit of Work.
 using DWS.DataAccess.Interfaces;
 using DWS.Entities.Models;
 using DWS.Facade.Interfaces;
@@ -16,6 +17,7 @@ public sealed class BrandFacade : IBrandFacade
         _unitOfWork = unitOfWork;
     }
 
+    // Gets get all async.
     public async Task<IReadOnlyList<Brand>> GetAllAsync(
         CancellationToken cancellationToken = default)
     {
@@ -27,6 +29,7 @@ public sealed class BrandFacade : IBrandFacade
             .ToList();
     }
 
+    // Creates or saves create async.
     public async Task<bool> CreateAsync(
         Brand brand,
         CancellationToken cancellationToken = default)
@@ -62,6 +65,7 @@ public sealed class BrandFacade : IBrandFacade
         return true;
     }
 
+    // Updates update async.
     public async Task<bool> UpdateAsync(
         Brand brand,
         CancellationToken cancellationToken = default)
@@ -103,6 +107,7 @@ public sealed class BrandFacade : IBrandFacade
         return true;
     }
 
+    // Updates set active async.
     public async Task<bool> SetActiveAsync(
         int brandId,
         bool isActive,

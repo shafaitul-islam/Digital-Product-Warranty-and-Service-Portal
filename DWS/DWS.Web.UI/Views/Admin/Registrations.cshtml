@@ -1,3 +1,4 @@
+@* Purpose: Shows customer product registrations for admin review. *@
 @model DWS.Web.UI.Models.ViewModels.AdminRegistrationsViewModel
 @{
     ViewData["Title"] = "Product Registrations";
@@ -13,6 +14,7 @@
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3"><strong>All Registrations</strong><span class="badge bg-primary ms-2">@Model.Registrations.Count</span></div>
         <div class="table-responsive">
+            @* Shows the records returned by the controller. *@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light"><tr><th>Customer</th><th>Product</th><th>Serial No.</th><th>Purchase</th><th>Submitted</th><th>Status</th><th>Invoice</th><th>Review</th></tr></thead>
                 <tbody>
@@ -42,11 +44,13 @@
                                 @if (item.Status == "Pending")
                                 {
                                     <div class="d-flex flex-column gap-2">
+                                        @* Sends the form data to the controller. *@
                                         <form asp-action="ApproveRegistration" method="post" onsubmit="return confirm('Approve this registration?');">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.ProductRegistrationId" />
                                             <button type="submit" class="btn btn-sm btn-success w-100">Approve</button>
                                         </form>
+                                        @* Sends the form data to the controller. *@
                                         <form asp-action="RejectRegistration" method="post" onsubmit="return confirm('Reject this registration?');">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.ProductRegistrationId" />

@@ -1,3 +1,4 @@
+@* Purpose: Shows the form to update an existing product category. *@
 @model DWS.Web.UI.Models.ViewModels.CategoryFormViewModel
 @{
     ViewData["Title"] = "Edit Category";
@@ -5,6 +6,7 @@
 }
 <div class="container py-4"><div class="card border-0 shadow-sm mx-auto" style="max-width:700px"><div class="card-body p-4 p-lg-5">
     <h2 class="fw-bold">Edit Category #@Model.CategoryId</h2><p class="text-muted mb-4">Update the category information.</p>
+    @* Sends the changed data to the controller for validation and saving. *@
     <form asp-action="EditCategory" method="post">
         @Html.AntiForgeryToken()
         <input asp-for="CategoryId" type="hidden" />
@@ -15,4 +17,5 @@
         <div class="d-flex justify-content-end gap-2"><a asp-action="BrandsCategories" class="btn btn-outline-secondary">Cancel</a><button class="btn btn-primary" type="submit">Update Category</button></div>
     </form>
 </div></div></div>
+@* Loads page scripts and form validation. *@
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

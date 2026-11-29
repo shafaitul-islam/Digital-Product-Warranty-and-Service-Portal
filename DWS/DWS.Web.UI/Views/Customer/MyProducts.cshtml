@@ -1,3 +1,4 @@
+@* Purpose: Shows the signed-in customer's registered products and warranty details. *@
 ﻿@{
     // Sets the page title displayed in the browser tab.
     ViewData["Title"] = "My Products";
@@ -686,6 +687,7 @@
                         </div>
 
                         <!-- Sends a POST request to the existing Logout action. -->
+                        @* Sends the form data to the controller. *@
                         <form asp-controller="Account"
                               asp-action="Logout"
                               method="post">
@@ -700,6 +702,7 @@
                 </header>
 
                 <!-- Introduces the purpose of the My Products module. -->
+                @* Shows this page section. *@
                 <section class="dws-page-banner">
 
                     <span>PRODUCT MANAGEMENT</span>
@@ -715,6 +718,7 @@
 
                 <!-- Displays summary information about customer products. -->
                 <!-- Placeholder values will be replaced with database values later. -->
+                @* Shows this page section. *@
                 <section class="dws-stats-grid">
 
                     <!-- Displays the total number of registered products. -->
@@ -780,6 +784,7 @@
                 </section>
 
                 <!-- Main panel containing the customer's registered products. -->
+                @* Shows this page section. *@
                 <section class="dws-products-panel">
 
                     <!-- Section heading and product registration action. -->

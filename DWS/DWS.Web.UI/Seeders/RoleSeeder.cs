@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Creates the app roles and can add the first admin from safe settings.
+
 using System;
 using System.Linq;
 using System.Threading.Tasks;

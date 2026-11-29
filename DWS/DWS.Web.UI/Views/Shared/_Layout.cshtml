@@ -1,3 +1,4 @@
+@* Purpose: Provides the public page layout, navigation and shared scripts. *@
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,6 +19,7 @@
     @if (!isAuthPage)
     {
         <header>
+            @* Shows the page navigation links. *@
             <nav class="navbar navbar-expand-lg dws-global-navbar">
                 <div class="container-fluid">
                     <a class="navbar-brand dws-navbar-brand" asp-controller="Home" asp-action="Index">
@@ -51,6 +53,7 @@
                                 {
                                     <a class="dws-nav-dashboard" asp-controller="ServiceStaff" asp-action="Dashboard">Staff workspace</a>
                                 }
+                                @* Sends the form data to the matching controller action. *@
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                                     <button type="submit" class="dws-nav-logout">Sign out</button>
                                 </form>
@@ -75,6 +78,7 @@
 
     @if (!isAuthPage && !isFullWidthPage)
     {
+        @* Shows shared links at the bottom of the page. *@
         <footer class="border-top footer text-muted dws-global-footer">
             <div class="container">
                 &copy; @DateTime.Now.Year - Digital Warranty & Service Portal -

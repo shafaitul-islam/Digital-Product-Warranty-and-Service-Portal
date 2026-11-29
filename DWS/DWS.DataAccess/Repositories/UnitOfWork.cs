@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Provides one place to access repositories and save database changes.
+
 using DWS.DataAccess.Context;
 using DWS.DataAccess.Interfaces;
 

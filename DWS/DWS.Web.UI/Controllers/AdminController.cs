@@ -1,4 +1,5 @@
-﻿using DWS.DataAccess.Context;
+﻿// Purpose: Handles admin pages and admin actions for users, products, brands, warranties and service requests.
+using DWS.DataAccess.Context;
 using Microsoft.AspNetCore.Authorization;
 using System.Text;
 using DWS.Entities.Enums;
@@ -18,6 +19,7 @@ namespace DWS.Web.UI.Controllers
 {
     // Handles all admin dashboard and management operations.
     [Authorize(Roles = UserRoles.Admin)]
+    // Defines the AdminController type.
     public class AdminController : Controller
     {
         // Database context used to access application data.
@@ -258,6 +260,7 @@ namespace DWS.Web.UI.Controllers
         // GET: Admin/CreateProduct
         // Displays the form for creating a new product.
         [HttpGet]
+        // Creates or saves create product.
         public async Task<IActionResult> CreateProduct()
         {
             var viewModel = new CreateProductViewModel
@@ -290,6 +293,7 @@ namespace DWS.Web.UI.Controllers
         // Saves a new product to the database.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Creates or saves create product.
         public async Task<IActionResult> CreateProduct(
             CreateProductViewModel model)
         {
@@ -412,6 +416,7 @@ namespace DWS.Web.UI.Controllers
         // GET: Admin/CreateBrand
         // Displays the form for creating a new brand.
         [HttpGet]
+        // Creates or saves create brand.
         public IActionResult CreateBrand()
         {
             var model = new CreateBrandViewModel
@@ -426,6 +431,7 @@ namespace DWS.Web.UI.Controllers
         // Saves a new brand to the database.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Creates or saves create brand.
         public async Task<IActionResult> CreateBrand(
             CreateBrandViewModel model)
         {
@@ -463,6 +469,7 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/EditBrand
         [HttpGet]
+        // Updates edit brand.
         public async Task<IActionResult> EditBrand(int id)
         {
             var brand = (await _brandFacade.GetAllAsync())
@@ -485,6 +492,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/EditBrand
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates edit brand.
         public async Task<IActionResult> EditBrand(CreateBrandViewModel model)
         {
             if (!ModelState.IsValid)
@@ -514,6 +522,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/ToggleBrandStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates toggle brand status.
         public async Task<IActionResult> ToggleBrandStatus(int id)
         {
             var brand = (await _brandFacade.GetAllAsync())
@@ -582,6 +591,7 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/CreateStaff
         [HttpGet]
+        // Creates or saves create staff.
         public IActionResult CreateStaff()
         {
             return View(new CreateStaffViewModel());
@@ -591,6 +601,7 @@ namespace DWS.Web.UI.Controllers
         // Creates an Identity account and assigns the Service Staff role.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Creates or saves create staff.
         public async Task<IActionResult> CreateStaff(CreateStaffViewModel model)
         {
             if (!ModelState.IsValid)
@@ -651,6 +662,7 @@ namespace DWS.Web.UI.Controllers
         // Activates or deactivates a user without deleting account history.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates toggle user status.
         public async Task<IActionResult> ToggleUserStatus(int id)
         {
             var currentUserId = _userManager.GetUserId(User);
@@ -734,6 +746,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/ApproveRegistration
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates approve registration.
         public async Task<IActionResult> ApproveRegistration(int id)
         {
             var registration = await _context.ProductRegistrations
@@ -772,6 +785,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/RejectRegistration
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates reject registration.
         public async Task<IActionResult> RejectRegistration(int id, string? remarks)
         {
             var registration = await _context.ProductRegistrations
@@ -851,6 +865,7 @@ namespace DWS.Web.UI.Controllers
         // GET: Admin/CreateWarranty
         // Only approved registrations without a warranty are eligible.
         [HttpGet]
+        // Creates or saves create warranty.
         public async Task<IActionResult> CreateWarranty(int? registrationId)
         {
             var model = new WarrantyFormViewModel
@@ -867,6 +882,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/CreateWarranty
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Creates or saves create warranty.
         public async Task<IActionResult> CreateWarranty(WarrantyFormViewModel model)
         {
             model.Registrations = await GetWarrantyRegistrationOptionsAsync();
@@ -925,6 +941,7 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(Warranties));
         }
 
+        // Gets or shows get warranty registration options async.
         private async Task<List<SelectListItem>> GetWarrantyRegistrationOptionsAsync()
         {
             return await _context.ProductRegistrations
@@ -947,6 +964,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/ToggleWarrantyStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates toggle warranty status.
         public async Task<IActionResult> ToggleWarrantyStatus(int id)
         {
             var warranty = await _context.Warranties.FindAsync(id);
@@ -967,6 +985,7 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/UpdateServiceRequest
         [HttpGet]
+        // Updates update service request.
         public async Task<IActionResult> UpdateServiceRequest(int id)
         {
             var request = await _context.ServiceRequests
@@ -993,6 +1012,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/UpdateServiceRequest
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates update service request.
         public async Task<IActionResult> UpdateServiceRequest(UpdateServiceRequestViewModel model)
         {
             model.StaffMembers = await GetStaffOptionsAsync();
@@ -1114,6 +1134,7 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
         }
 
+        // Gets or shows get staff options async.
         private async Task<List<SelectListItem>> GetStaffOptionsAsync()
         {
             var staffMembers = await _userManager.GetUsersInRoleAsync(UserRoles.ServiceStaff);
@@ -1131,6 +1152,7 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/EditProduct
         [HttpGet]
+        // Updates edit product.
         public async Task<IActionResult> EditProduct(int id)
         {
             var product = await _context.Products.FindAsync(id);
@@ -1158,6 +1180,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/EditProduct
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates edit product.
         public async Task<IActionResult> EditProduct(EditProductViewModel model)
         {
             if (!ModelState.IsValid)
@@ -1199,6 +1222,7 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(Products));
         }
 
+        // Handles the populate product options async operation.
         private async Task PopulateProductOptionsAsync(EditProductViewModel model)
         {
             model.Brands = await _context.Brands
@@ -1230,6 +1254,7 @@ namespace DWS.Web.UI.Controllers
         // Prevents deleting products that already have customer registrations.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Removes delete product.
         public async Task<IActionResult> DeleteProduct(int id)
         {
             var product = await _context.Products.FindAsync(id);
@@ -1257,6 +1282,7 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/CreateCategory
         [HttpGet]
+        // Creates or saves create category.
         public IActionResult CreateCategory()
         {
             return View(new CategoryFormViewModel());
@@ -1265,6 +1291,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/CreateCategory
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Creates or saves create category.
         public async Task<IActionResult> CreateCategory(CategoryFormViewModel model)
         {
             if (!ModelState.IsValid)
@@ -1299,6 +1326,7 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/EditCategory
         [HttpGet]
+        // Updates edit category.
         public async Task<IActionResult> EditCategory(int id)
         {
             var category = await _context.Categories.FindAsync(id);
@@ -1319,6 +1347,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/EditCategory
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates edit category.
         public async Task<IActionResult> EditCategory(CategoryFormViewModel model)
         {
             if (!ModelState.IsValid)
@@ -1357,6 +1386,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/ToggleCategoryStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates toggle category status.
         public async Task<IActionResult> ToggleCategoryStatus(int id)
         {
             var category = await _context.Categories.FindAsync(id);
@@ -1402,6 +1432,7 @@ namespace DWS.Web.UI.Controllers
         // GET: Admin/ExportReport
         // Downloads current operational totals as a CSV report.
         [HttpGet]
+        // Handles the export report operation.
         public async Task<IActionResult> ExportReport()
         {
             var today = DateTime.UtcNow.Date;
@@ -1444,6 +1475,7 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/EditProfile
         [HttpGet]
+        // Updates edit profile.
         public async Task<IActionResult> EditProfile()
         {
             var currentUser = await _userManager.GetUserAsync(User);
@@ -1462,6 +1494,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/EditProfile
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates edit profile.
         public async Task<IActionResult> EditProfile(AdminProfileEditViewModel model)
         {
             if (!ModelState.IsValid)
@@ -1495,6 +1528,7 @@ namespace DWS.Web.UI.Controllers
 
         // GET: Admin/ChangePassword
         [HttpGet]
+        // Updates change password.
         public IActionResult ChangePassword()
         {
             return View(new AdminChangePasswordViewModel());
@@ -1503,6 +1537,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/ChangePassword
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates change password.
         public async Task<IActionResult> ChangePassword(AdminChangePasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -1537,6 +1572,7 @@ namespace DWS.Web.UI.Controllers
         // GET: Admin/Notifications
         // Displays only notifications belonging to the signed-in administrator.
         [HttpGet]
+        // Handles the notifications operation.
         public async Task<IActionResult> Notifications()
         {
             var userId = int.Parse(_userManager.GetUserId(User)!);
@@ -1553,6 +1589,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/MarkNotificationRead
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // Updates mark notification read.
         public async Task<IActionResult> MarkNotificationRead(int id)
         {
             var userId = int.Parse(_userManager.GetUserId(User)!);

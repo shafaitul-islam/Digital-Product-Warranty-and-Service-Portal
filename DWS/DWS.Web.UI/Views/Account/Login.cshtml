@@ -1,3 +1,4 @@
+@* Purpose: Shows the sign-in form for existing users. *@
 @model DWS.Web.UI.Models.ViewModels.LoginViewModel
 
 @{
@@ -9,6 +10,8 @@
 
 <div class="auth-page">
     <div class="auth-card">
+
+        @* Shows the brand panel section. *@
 
         <section class="auth-brand-panel" aria-label="About Digital Warranty and Service Portal">
             <div class="brand-top">
@@ -56,6 +59,8 @@
             </div>
         </section>
 
+        @* Shows the form panel section. *@
+
         <section class="auth-form-panel">
             <div class="auth-form-content">
                 <div class="form-intro">
@@ -65,6 +70,8 @@
                 </div>
 
                 <div asp-validation-summary="ModelOnly" class="auth-validation-summary" role="alert"></div>
+
+                @* Sends the form data to the matching controller action. *@
 
                 <form asp-controller="Account" asp-action="Login" method="post" class="auth-form">
                     <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
@@ -130,6 +137,8 @@
         </section>
     </div>
 </div>
+
+@* Loads page scripts and form validation. *@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

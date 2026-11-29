@@ -1,3 +1,4 @@
+@* Purpose: Shows the form used to create a customer account. *@
 ﻿@model DWS.Web.UI.Models.ViewModels.RegisterViewModel
 
 @{
@@ -215,6 +216,7 @@
                 </div>
 
                 <!-- Sends registration information to AccountController. -->
+                @* Sends the form data to the matching controller action. *@
                 <form asp-controller="Account"
                       asp-action="Register"
                       method="post">
@@ -317,6 +319,8 @@
         </div>
     </div>
 </div>
+
+@* Loads page scripts and form validation. *@
 
 @section Scripts {
     <!-- Loads client-side validation scripts. -->

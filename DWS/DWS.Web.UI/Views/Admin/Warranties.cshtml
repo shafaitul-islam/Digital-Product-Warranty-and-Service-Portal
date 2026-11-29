@@ -1,3 +1,4 @@
+@* Purpose: Shows issued product warranties and their status. *@
 @model DWS.Web.UI.Models.ViewModels.AdminWarrantiesViewModel
 @{
     ViewData["Title"] = "Warranty Management";
@@ -14,6 +15,7 @@
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3"><strong>Issued Warranties</strong><span class="badge bg-primary ms-2">@Model.Warranties.Count</span></div>
         <div class="table-responsive">
+            @* Shows the records returned by the controller. *@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light"><tr><th>Customer</th><th>Product / Serial</th><th>Period</th><th>Duration</th><th>QR Token</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
@@ -38,6 +40,7 @@
                                 else { <span class="badge bg-success">Active</span> }
                             </td>
                             <td>
+                                @* Sends the form data to the controller. *@
                                 <form asp-action="ToggleWarrantyStatus" method="post" onsubmit="return confirm('Change warranty status?');">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@item.WarrantyId" />

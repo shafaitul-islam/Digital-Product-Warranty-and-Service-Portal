@@ -1,3 +1,4 @@
+# Purpose: Build workflow that restores and builds the DWS solution.
 name: DWS Build
 
 on:
@@ -9,10 +10,12 @@ on:
     branches:
       - main
 
+# Runs the build steps on each push or pull request.
 jobs:
   build:
     name: Restore and build solution
     runs-on: ubuntu-latest
+    # Restores the packages, then builds the solution.
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

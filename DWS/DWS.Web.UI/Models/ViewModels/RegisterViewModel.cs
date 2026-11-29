@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Holds form data sent from a page to its controller.
+
 using System.ComponentModel.DataAnnotations;
 
 namespace DWS.Web.UI.Models.ViewModels;
@@ -10,16 +11,19 @@ public class RegisterViewModel
     [Required(ErrorMessage = "Full name is required.")]
     [StringLength(100, ErrorMessage = "Full name cannot exceed 100 characters.")]
     [Display(Name = "Full Name")]
+    // Stores the full name.
     public string FullName { get; set; } = string.Empty;
 
     // Stores the customer's email address.
     [Required(ErrorMessage = "Email address is required.")]
     [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+    // Stores the email.
     public string Email { get; set; } = string.Empty;
 
     // Stores the customer's phone number.
     [Phone(ErrorMessage = "Enter a valid phone number.")]
     [Display(Name = "Phone Number")]
+    // Stores the phone number.
     public string? PhoneNumber { get; set; }
 
     // Stores the password chosen by the customer.
@@ -27,6 +31,7 @@ public class RegisterViewModel
     [StringLength(100, MinimumLength = 8,
         ErrorMessage = "Password must be at least 8 characters long.")]
     [DataType(DataType.Password)]
+    // Stores the password.
     public string Password { get; set; } = string.Empty;
 
     // Confirms that the customer entered the intended password.
@@ -35,5 +40,6 @@ public class RegisterViewModel
     [Compare(nameof(Password),
         ErrorMessage = "Password and confirm password do not match.")]
     [Display(Name = "Confirm Password")]
+    // Stores the confirm password.
     public string ConfirmPassword { get; set; } = string.Empty;
 }

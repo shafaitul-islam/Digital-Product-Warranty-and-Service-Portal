@@ -1,3 +1,4 @@
+@* Purpose: Shows alerts sent to the signed-in admin account. *@
 @model IEnumerable<DWS.Entities.Models.Notification>
 @{
     ViewData["Title"] = "Notifications";
@@ -43,6 +44,7 @@
                             </div>
                             @if (!notification.IsRead)
                             {
+                                @* Sends the form data to the controller. *@
                                 <form asp-action="MarkNotificationRead" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@notification.NotificationId" />

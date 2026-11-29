@@ -1,3 +1,4 @@
+@* Purpose: Shows the form to update the signed-in admin profile. *@
 @model DWS.Web.UI.Models.ViewModels.AdminProfileEditViewModel
 @{
     ViewData["Title"] = "Edit Profile";
@@ -8,6 +9,7 @@
         <div class="card-body p-4 p-lg-5">
             <h2 class="fw-bold mb-1">Edit Profile</h2>
             <p class="text-muted mb-4">Update your display name and contact number.</p>
+            @* Sends the changed data to the controller for validation and saving. *@
             <form asp-action="EditProfile" method="post">
                 @Html.AntiForgeryToken()
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
@@ -29,4 +31,5 @@
         </div>
     </div>
 </div>
+@* Loads page scripts and form validation. *@
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,3 +1,4 @@
+@* Purpose: Shows the requests assigned to the signed-in service staff member. *@
 @model DWS.Web.UI.Models.ViewModels.ServiceStaffDashboardViewModel
 @{
     ViewData["Title"] = "Service Staff Workspace";
@@ -26,6 +27,7 @@
             <span class="badge text-bg-success">@Model.Requests.Count request(s)</span>
         </div>
         <div class="table-responsive">
+            @* Shows the records returned by the controller. *@
             <table class="table align-middle mb-0">
                 <thead class="table-light"><tr><th>Request</th><th>Product</th><th>Customer</th><th>Submitted</th><th>Status</th></tr></thead>
                 <tbody>
