@@ -436,6 +436,7 @@ namespace DWS.Web.UI.Controllers
 
             return View(new CreateBrandViewModel
             {
+                BrandId = brand.BrandId,
                 Name = brand.Name,
                 Description = brand.Description,
                 IsActive = brand.IsActive
@@ -445,7 +446,7 @@ namespace DWS.Web.UI.Controllers
         // POST: Admin/EditBrand
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditBrand(int id, CreateBrandViewModel model)
+        public async Task<IActionResult> EditBrand(CreateBrandViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -454,7 +455,7 @@ namespace DWS.Web.UI.Controllers
 
             var updated = await _brandFacade.UpdateAsync(new Brand
             {
-                BrandId = id,
+                BrandId = model.BrandId,
                 Name = model.Name.Trim(),
                 Description = model.Description?.Trim(),
                 IsActive = model.IsActive
