@@ -2,8 +2,7 @@
 using DWS.DataAccess.Context;
 using DWS.DataAccess.DependencyInjection;
 using DWS.Entities.Models;
-using DWS.Facade.Interfaces;
-using DWS.Facade.Services;
+using DWS.Facade.DependencyInjection;
 using DWS.Framework.Configurations;
 using DWS.Web.UI.Seeders;
 using Microsoft.AspNetCore.Identity;
@@ -27,9 +26,8 @@ builder.Services.AddDataAccessServices(connectionString);
 builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("EmailSettings"));
 
-// Registers the email service for dependency injection.
-// Scoped lifetime creates one service instance per HTTP request.
-builder.Services.AddScoped<IEmailService, EmailService>();
+// Registers application facade services such as email and brand operations.
+builder.Services.AddFacadeServices();
 
 // Configures ASP.NET Core Identity with ApplicationUser and integer-based roles.
 builder.Services
