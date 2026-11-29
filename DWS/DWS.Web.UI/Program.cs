@@ -59,6 +59,43 @@ builder.Services
 // Configures the authentication cookie.
 builder.Services.ConfigureApplicationCookie(options =>
 {
+    // Revalidates account activation on every request so a disabled account
+    // cannot continue using an already-issued authentication cookie.
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        var userManager = context.HttpContext.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var principal = context.Principal;
+        var user = principal == null
+            ? null
+            : await userManager.GetUserAsync(principal);
+
+        if (user == null || !user.IsActive)
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(
+                Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme);
+            return;
+        }
+
+        // Refresh role authorization against the database rather than trusting
+        // role claims that may have become stale after an administrator change.
+        var currentRoles = await userManager.GetRolesAsync(user);
+        var principalRoles = principal!.FindAll(
+                System.Security.Claims.ClaimTypes.Role)
+            .Select(claim => claim.Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        if (principalRoles.Any(role => !currentRoles.Contains(role)))
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(
+                Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme);
+        }
+    };
+
     // Redirects unauthenticated users to the Login page.
     options.LoginPath = "/Account/Login";
 
