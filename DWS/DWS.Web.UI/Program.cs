@@ -43,12 +43,11 @@ builder.Services
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 
-        // Email confirmation is not required until an email service is configured.
+        // Email confirmation is not required for the current application workflow.
         options.SignIn.RequireConfirmedEmail = false;
     })
     // Stores Identity users and roles in the application's SQL Server database.
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    ;
+    .AddEntityFrameworkStores<ApplicationDbContext>();
 
 // Configures the authentication cookie while keeping Identity's default
 // security-stamp validation event intact.
