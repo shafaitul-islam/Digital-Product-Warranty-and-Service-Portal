@@ -359,27 +359,30 @@
                 </button>
 
                 <div class="navbar-search d-none d-md-block">
-                    <input type="text"
-                           class="form-control"
-                           placeholder="Search..." />
+                    <form asp-controller="Admin" asp-action="Users" method="get">
+                        <input type="search" name="searchTerm" value="@Context.Request.Query["searchTerm"]"
+                               class="form-control" placeholder="Search users..." aria-label="Search users" />
+                    </form>
                 </div>
 
             </div>
 
             <div class="admin-profile">
 
-                <button class="btn btn-light position-relative">
+                <a asp-controller="Admin" asp-action="Notifications"
+                   class="btn btn-light position-relative" title="Notifications" aria-label="Notifications">
                     <i class="bi bi-bell fs-5"></i>
-                </button>
+                </a>
 
-                <div class="profile-avatar">
-                    A
-                </div>
-
-                <div class="d-none d-sm-block">
-                    <div class="fw-semibold">Administrator</div>
-                    <small class="text-muted">Admin</small>
-                </div>
+                <a asp-controller="Admin" asp-action="MyProfile" class="text-decoration-none text-dark d-flex align-items-center gap-2">
+                    <div class="profile-avatar">
+                        @((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())
+                    </div>
+                    <div class="d-none d-sm-block">
+                        <div class="fw-semibold">@User.Identity?.Name</div>
+                        <small class="text-muted">Admin</small>
+                    </div>
+                </a>
 
             </div>
 
