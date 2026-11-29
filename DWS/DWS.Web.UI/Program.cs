@@ -43,6 +43,11 @@ builder.Services
         // Ensures each user has a unique email address.
         options.User.RequireUniqueEmail = true;
 
+        // Temporarily locks accounts after repeated failed password attempts.
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
         // Email confirmation is not required until an email service is configured.
         options.SignIn.RequireConfirmedEmail = false;
     })
