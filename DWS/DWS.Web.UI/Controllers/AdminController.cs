@@ -312,6 +312,39 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
+            var hasValidBrand = await _context.Brands.AnyAsync(brand =>
+                brand.BrandId == model.BrandId && brand.IsActive);
+            var hasValidCategory = await _context.Categories.AnyAsync(category =>
+                category.CategoryId == model.CategoryId && category.IsActive);
+
+            if (!hasValidBrand || !hasValidCategory)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "Please select an active brand and category.");
+
+                model.Brands = await _context.Brands
+                    .Where(brand => brand.IsActive)
+                    .OrderBy(brand => brand.Name)
+                    .Select(brand => new SelectListItem
+                    {
+                        Value = brand.BrandId.ToString(),
+                        Text = brand.Name
+                    })
+                    .ToListAsync();
+
+                model.Categories = await _context.Categories
+                    .Where(category => category.IsActive)
+                    .OrderBy(category => category.Name)
+                    .Select(category => new SelectListItem
+                    {
+                        Value = category.CategoryId.ToString(),
+                        Text = category.Name
+                    })
+                    .ToListAsync();
+
+                return View(model);
+            }
+
             var product = new Product
             {
                 Name = model.Name.Trim(),
