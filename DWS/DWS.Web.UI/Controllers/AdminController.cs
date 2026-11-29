@@ -1,6 +1,7 @@
 ﻿using DWS.DataAccess.Context;
 using DWS.Entities.Enums;
 using DWS.Entities.Models;
+using DWS.Facade.Interfaces;
 using DWS.Web.UI.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -323,13 +324,14 @@ namespace DWS.Web.UI.Controllers
         }
 
         // GET: Admin/BrandsCategories
-        // Displays all brands and categories.
+        // Loads brand data through the Facade and category data through EF Core.
         public async Task<IActionResult> BrandsCategories()
         {
+            var brands = await _brandFacade.GetAllAsync();
+
             var viewModel = new AdminBrandsCategoriesViewModel
             {
-                Brands = await _context.Brands
-                    .OrderBy(b => b.Name)
+                Brands = brands
                     .Select(b => new AdminBrandViewModel
                     {
                         BrandId = b.BrandId,
@@ -338,9 +340,10 @@ namespace DWS.Web.UI.Controllers
                         IsActive = b.IsActive,
                         CreatedAt = b.CreatedAt
                     })
-                    .ToListAsync(),
+                    .ToList(),
 
                 Categories = await _context.Categories
+                    .AsNoTracking()
                     .OrderBy(c => c.Name)
                     .Select(c => new AdminCategoryViewModel
                     {
@@ -381,32 +384,25 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
-            var brandName = model.Name.Trim();
-
-            // Check if the brand already exists.
-            bool brandExists = await _context.Brands
-                .AnyAsync(b => b.Name.ToLower() == brandName.ToLower());
-
-            if (brandExists)
-            {
-                ModelState.AddModelError(
-                    nameof(model.Name),
-                    "This brand already exists.");
-
-                return View(model);
-            }
-
             var brand = new Brand
             {
-                Name = brandName,
+                Name = model.Name.Trim(),
                 Description = model.Description?.Trim(),
                 IsActive = model.IsActive,
                 CreatedAt = DateTime.UtcNow
             };
 
-            _context.Brands.Add(brand);
+            // Delegates duplicate checking and persistence to the Brand Facade.
+            var created = await _brandFacade.CreateAsync(brand);
 
-            await _context.SaveChangesAsync();
+            if (!created)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Name),
+                    "A brand with this name already exists.");
+
+                return View(model);
+            }
 
             TempData["SuccessMessage"] =
                 "Brand created successfully.";
