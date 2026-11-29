@@ -26,20 +26,26 @@ namespace DWS.Web.UI.Controllers
         // Displays the Admin Dashboard.
         public async Task<IActionResult> Dashboard()
         {
+            // Gets today's date for the dashboard counts.
             var today = DateTime.UtcNow.Date;
 
+            // Holds the totals and chart data shown on the dashboard.
             var dashboardData = new AdminDashboardViewModel();
 
+            // Gets the total number of user accounts.
             dashboardData.TotalUsers = await _context.Users.CountAsync();
 
+            // Gets the total number of products.
             dashboardData.TotalProducts = await _context.Products.CountAsync();
 
+            // Counts warranties that are active today.
             dashboardData.ActiveWarranties = await _context.Warranties
                 .CountAsync(w =>
                     w.IsActive &&
                     w.StartDate <= today &&
                     w.EndDate >= today);
 
+            // Gets the total number of service requests.
             dashboardData.TotalRequests = await _context.ServiceRequests
                 .CountAsync();
 
@@ -52,6 +58,7 @@ namespace DWS.Web.UI.Controllers
             dashboardData.CompletedRequests = await _context.ServiceRequests
                 .CountAsync(s => s.Status == ServiceRequestStatus.Completed);
 
+            // Gets the five newest requests for the dashboard list.
             dashboardData.RecentServiceRequests = await _context.ServiceRequests
                 .OrderByDescending(s => s.RequestDate)
                 .Take(5)
@@ -65,6 +72,7 @@ namespace DWS.Web.UI.Controllers
                 })
                 .ToListAsync();
 
+            // Sets the start date for the last 12 months.
             var startDate = new DateTime(
                 today.Year,
                 today.Month,
@@ -75,6 +83,7 @@ namespace DWS.Web.UI.Controllers
                 today.Month,
                 1).AddMonths(1);
 
+            // Loads registration dates inside the chart date range.
             var registrationDates = await _context.ProductRegistrations
                 .Where(r =>
                     r.RegistrationDate >= startDate &&
@@ -82,12 +91,14 @@ namespace DWS.Web.UI.Controllers
                 .Select(r => r.RegistrationDate)
                 .ToListAsync();
 
+            // Counts how many products were registered in each month.
             var monthlyCounts = registrationDates
                 .GroupBy(r => new { r.Year, r.Month })
                 .ToDictionary(
                     g => (g.Key.Year, g.Key.Month),
                     g => g.Count());
 
+            // Builds one chart value for each of the 12 months.
             dashboardData.MonthlyWarrantyData = Enumerable.Range(0, 12)
                 .Select(i =>
                 {
@@ -111,6 +122,7 @@ namespace DWS.Web.UI.Controllers
         // Displays all products to the admin.
         public async Task<IActionResult> Products()
         {
+            // Loads products and prepares the values for the admin table.
             var products = await _context.Products
                 .OrderByDescending(p => p.CreatedAt)
                 .Select(p => new AdminProductViewModel
@@ -139,6 +151,7 @@ namespace DWS.Web.UI.Controllers
         // Displays all service requests to the admin.
         public async Task<IActionResult> ServiceRequests()
         {
+            // Loads service requests and prepares the values for the admin table.
             var serviceRequests = await _context.ServiceRequests
                 .OrderByDescending(s => s.RequestDate)
                 .Select(s => new ServiceRequestItemViewModel
@@ -173,6 +186,7 @@ namespace DWS.Web.UI.Controllers
         // Displays the details of a specific service request.
         public async Task<IActionResult> Details(int id)
         {
+            // Loads the request with its customer, product, and staff details.
             var request = await _context.ServiceRequests
                 .Include(s => s.ProductRegistration)
                     .ThenInclude(r => r.Customer)
@@ -181,6 +195,7 @@ namespace DWS.Web.UI.Controllers
                 .Include(s => s.AssignedStaff)
                 .FirstOrDefaultAsync(s => s.ServiceRequestId == id);
 
+            // Shows a 404 page when the request does not exist.
             if (request == null)
             {
                 return NotFound();
@@ -188,6 +203,7 @@ namespace DWS.Web.UI.Controllers
 
             var registration = request.ProductRegistration;
 
+            // Finds the warranty linked to this product registration.
             var warranty = await _context.Warranties
                 .FirstOrDefaultAsync(w =>
                     w.ProductRegistrationId ==
@@ -195,6 +211,7 @@ namespace DWS.Web.UI.Controllers
 
             var today = DateTime.UtcNow.Date;
 
+            // Prepares the data shown on the request details page.
             var viewModel = new ServiceRequestDetailsViewModel
             {
                 ServiceRequestId = request.ServiceRequestId,
@@ -242,6 +259,7 @@ namespace DWS.Web.UI.Controllers
         [HttpGet]
         public async Task<IActionResult> CreateProduct()
         {
+            // Loads active brands and categories for the form lists.
             var viewModel = new CreateProductViewModel
             {
                 Brands = await _context.Brands
@@ -275,8 +293,10 @@ namespace DWS.Web.UI.Controllers
         public async Task<IActionResult> CreateProduct(
             CreateProductViewModel model)
         {
+            // Checks the form before saving the new product.
             if (!ModelState.IsValid)
             {
+                // Reloads the lists if the form has errors.
                 model.Brands = await _context.Brands
                     .Where(b => b.IsActive)
                     .OrderBy(b => b.Name)
@@ -300,6 +320,7 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
+            // Creates a product record from the form values.
             var product = new Product
             {
                 Name = model.Name.Trim(),
@@ -312,8 +333,10 @@ namespace DWS.Web.UI.Controllers
                 CreatedAt = DateTime.UtcNow
             };
 
+            // Adds the new product to the database.
             _context.Products.Add(product);
 
+            // Saves the new product to the database.
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] =
@@ -326,6 +349,7 @@ namespace DWS.Web.UI.Controllers
         // Displays all brands and categories.
         public async Task<IActionResult> BrandsCategories()
         {
+            // Loads all brands and categories for the admin page.
             var viewModel = new AdminBrandsCategoriesViewModel
             {
                 Brands = await _context.Brands
@@ -361,6 +385,7 @@ namespace DWS.Web.UI.Controllers
         [HttpGet]
         public IActionResult CreateBrand()
         {
+            // Starts the form with the brand set as active.
             var model = new CreateBrandViewModel
             {
                 IsActive = true
@@ -381,9 +406,11 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
+            // Removes extra spaces from the brand name.
             var brandName = model.Name.Trim();
 
             // Check if the brand already exists.
+            // Checks whether a brand with this name already exists.
             bool brandExists = await _context.Brands
                 .AnyAsync(b => b.Name.ToLower() == brandName.ToLower());
 
@@ -396,6 +423,7 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
+            // Creates a brand record from the form values.
             var brand = new Brand
             {
                 Name = brandName,
@@ -404,6 +432,7 @@ namespace DWS.Web.UI.Controllers
                 CreatedAt = DateTime.UtcNow
             };
 
+            // Adds the new brand to the database.
             _context.Brands.Add(brand);
 
             await _context.SaveChangesAsync();
