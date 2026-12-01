@@ -51,6 +51,8 @@ public class CustomerController : Controller
             TotalProducts = await registrations.CountAsync(),
             PendingRegistrations = await registrations.CountAsync(
                 r => r.Status == RegistrationStatus.Pending),
+            ApprovedProducts = await registrations.CountAsync(
+                r => r.Status == RegistrationStatus.Approved),
             ActiveWarranties = await _context.Warranties.CountAsync(w =>
                 w.IsActive &&
                 w.StartDate <= today &&
