@@ -1,0 +1,56 @@
+﻿@using DWS.Web.UI.Models.ViewModels
+@model RegisterProductViewModel
+@{
+    ViewData["Title"] = "Register product";
+    Layout = "_CustomerLayout";
+}
+<section class="customer-page-heading">
+    <div>
+        <span class="eyebrow">NEW PRODUCT RECORD</span>
+        <h1>Register a product</h1>
+        <p>Enter the product and purchase details. Your registration will be sent for review.</p>
+    </div>
+</section>
+<section class="customer-form-panel">
+    <div class="customer-form-intro">
+        <h2>Product information</h2>
+        <p>Use the serial number printed on the product or its packaging.</p>
+    </div>
+    <form asp-controller="Customer" asp-action="RegisterProduct" method="post">
+        <div asp-validation-summary="ModelOnly" class="customer-form-summary"></div>
+        <div class="customer-form-field">
+            <label asp-for="ProductId"></label>
+            <select asp-for="ProductId" asp-items="Model.AvailableProducts" class="form-select">
+                <option value="0">Choose a product</option>
+            </select>
+            <span asp-validation-for="ProductId" class="customer-form-error"></span>
+            @if (Model.AvailableProducts.Count == 0)
+            {
+                <p class="customer-form-help">There are no active products available for registration right now. Please contact the administrator.</p>
+            }
+        </div>
+        <div class="customer-form-grid">
+            <div class="customer-form-field">
+                <label asp-for="SerialNumber"></label>
+                <input asp-for="SerialNumber" class="form-control" placeholder="Enter the serial number" />
+                <span asp-validation-for="SerialNumber" class="customer-form-error"></span>
+            </div>
+            <div class="customer-form-field">
+                <label asp-for="PurchaseDate"></label>
+                <input asp-for="PurchaseDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="PurchaseDate" class="customer-form-error"></span>
+            </div>
+        </div>
+        <div class="customer-form-note">
+            <strong>What happens next?</strong>
+            <p>The administrator reviews your product information. Warranty details will appear after the registration is approved and a warranty is issued.</p>
+        </div>
+        <div class="customer-form-actions">
+            <a asp-controller="Customer" asp-action="MyProducts" class="customer-btn">Cancel</a>
+            <button type="submit" class="customer-btn customer-btn-primary" disabled="@(Model.AvailableProducts.Count == 0)">Submit registration</button>
+        </div>
+    </form>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
