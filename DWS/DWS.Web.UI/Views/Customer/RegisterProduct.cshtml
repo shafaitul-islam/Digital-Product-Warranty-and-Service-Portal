@@ -37,7 +37,7 @@
             </div>
             <div class="customer-form-field">
                 <label asp-for="PurchaseDate"></label>
-                <input asp-for="PurchaseDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <input asp-for="PurchaseDate" type="date" class="form-control" max="@(DateTime.Today.ToString("yyyy-MM-dd"))" />
                 <span asp-validation-for="PurchaseDate" class="customer-form-error"></span>
             </div>
         </div>
