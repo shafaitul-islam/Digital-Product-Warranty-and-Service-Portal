@@ -1,0 +1,66 @@
+﻿@using DWS.Web.UI.Models.ViewModels
+@model CustomerNotificationsViewModel
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "_CustomerLayout";
+}
+<section class="customer-page-heading">
+    <div>
+        <span class="eyebrow">ACCOUNT UPDATES</span>
+        <h1>Notifications</h1>
+        <p>Messages about product registrations, warranties and service requests.</p>
+    </div>
+    @if (Model.UnreadCount > 0)
+    {
+        <form asp-controller="Customer" asp-action="MarkAllNotificationsRead" method="post">
+            <button type="submit" class="customer-btn">Mark all as read</button>
+        </form>
+    }
+</section>
+
+<section class="customer-summary-grid customer-summary-grid-single">
+    <div class="customer-summary">
+        <span class="customer-summary-label">Unread notifications</span>
+        <strong class="customer-summary-value">@Model.UnreadCount</strong>
+        <small class="customer-summary-note">Messages that still need your attention</small>
+    </div>
+</section>
+
+<section class="customer-notification-list" aria-label="Notifications">
+    @if (Model.Notifications.Count == 0)
+    {
+        <div class="customer-panel">
+            <div class="customer-empty">
+                <div class="customer-empty-mark" aria-hidden="true">○</div>
+                <h3>No notifications yet</h3>
+                <p>When the team sends an update about your account, it will appear here.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var notification in Model.Notifications)
+        {
+            <article class="customer-notification @(notification.IsRead ? "" : "unread")">
+                <div class="customer-notification-copy">
+                    <strong>@notification.Title</strong>
+                    <p>@notification.Message</p>
+                    <time datetime="@notification.CreatedAt.ToString("O")">@notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</time>
+                </div>
+                <div class="customer-notification-actions">
+                    @if (notification.IsRead)
+                    {
+                        <span class="customer-status customer-status-active">Read</span>
+                    }
+                    else
+                    {
+                        <form asp-controller="Customer" asp-action="MarkNotificationRead" method="post">
+                            <input type="hidden" name="id" value="@notification.NotificationId" />
+                            <button type="submit" class="customer-btn customer-btn-small">Mark as read</button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    }
+</section>
