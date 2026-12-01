@@ -47,3 +47,465 @@ body.dws-home-body{margin:0;background:#fff;color:var(--dws-ink)}
 @media(max-width:760px){.dws-global-navbar .container-fluid,.dws-container{width:min(100% - 34px,1160px)}.dws-navbar-links{align-items:stretch;gap:3px;padding-top:10px}.dws-navbar-links .nav-link{padding:9px 0!important}.dws-navbar-actions{margin:8px 0 14px;padding-top:11px;border-top:1px solid #edf2ed}.dws-hero{padding:58px 0 52px}.dws-hero-grid{grid-template-columns:1fr;gap:25px}.dws-hero h1{font-size:clamp(36px,8vw,48px)}.dws-hero-description{font-size:14px}.dws-hero-visual{min-height:370px}.dws-orbit-one{width:350px;height:350px}.dws-orbit-two{width:290px;height:290px}.dws-note-top{right:0}.dws-note-bottom{left:0}.dws-benefit-grid{grid-template-columns:1fr;gap:16px}.dws-benefit-grid>div{justify-content:flex-start}.dws-section{padding:65px 0}.dws-section-heading{margin-bottom:32px}.dws-steps-grid{grid-template-columns:1fr}.dws-about-section{padding:50px 0}.dws-about-panel{align-items:flex-start;flex-direction:column;gap:25px;padding:34px 27px}.dws-footer-main{grid-template-columns:1fr;gap:18px}.dws-footer-main>p,.dws-footer-links{grid-column:auto;grid-row:auto}.dws-footer-links{justify-content:flex-start}}
 /* Improve spacing on small phones. */
 @media(max-width:480px){.dws-feature-grid{grid-template-columns:1fr}.dws-feature-card{min-height:0}.dws-hero-actions{align-items:stretch;flex-direction:column}.dws-button{width:100%}.dws-hero-visual{min-height:330px}.dws-passport-card{width:min(100%,340px);padding:17px}.dws-product-illustration{height:158px}.dws-product-illustration svg{height:140px}.dws-floating-note{padding:9px 11px}.dws-footer-bottom{flex-direction:column;gap:7px}}
+
+
+/* Product UI refinement: keep the landing page clear and useful. */
+.dws-global-navbar {
+    min-height: 68px;
+    border-bottom: 1px solid #e1e7df;
+    box-shadow: none;
+    background: #ffffff;
+}
+
+.dws-global-navbar .container-fluid,
+.dws-container {
+    width: min(100% - 48px, 1120px);
+}
+
+.dws-navbar-brand {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -.25px;
+}
+
+.dws-navbar-mark {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    background: #2f6747;
+    box-shadow: none;
+}
+
+.dws-navbar-links {
+    gap: 23px;
+}
+
+.dws-navbar-links .nav-link {
+    color: #526257;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dws-nav-signin,
+.dws-nav-primary,
+.dws-nav-dashboard {
+    min-height: 37px;
+    padding: 0 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    box-shadow: none;
+}
+
+.dws-nav-primary,
+.dws-nav-dashboard {
+    background: #2f6747;
+}
+
+.dws-nav-primary:hover,
+.dws-nav-dashboard:hover {
+    background: #244f36;
+    box-shadow: none;
+    transform: none;
+}
+
+.dws-nav-signin {
+    border-color: #d5dfd5;
+    color: #365c43;
+}
+
+.dws-hero {
+    padding: 72px 0 66px;
+    background: #f4f6f2;
+    border-bottom: 1px solid #e3e9e1;
+}
+
+.dws-hero:before,
+.dws-orbit,
+.dws-floating-note {
+    display: none !important;
+}
+
+.dws-hero-grid {
+    grid-template-columns: 1.04fr .96fr;
+    gap: 48px;
+}
+
+.dws-eyebrow,
+.dws-section-heading > span {
+    color: #477b58;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .12em;
+}
+
+.dws-hero h1 {
+    margin: 18px 0 17px;
+    color: #1e3428;
+    font-size: clamp(38px, 4vw, 52px);
+    line-height: 1.12;
+    font-weight: 720;
+    letter-spacing: -1.8px;
+}
+
+.dws-hero h1 span {
+    color: #477b58;
+}
+
+.dws-hero-description {
+    max-width: 500px;
+    color: #647368;
+    font-size: 15px;
+    line-height: 1.75;
+}
+
+.dws-hero-actions {
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.dws-button {
+    min-height: 43px;
+    padding: 0 17px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    box-shadow: none;
+}
+
+.dws-button-primary {
+    background: #2f6747;
+    box-shadow: none;
+}
+
+.dws-button-primary:hover {
+    color: #fff;
+    background: #244f36;
+    transform: none;
+    box-shadow: none;
+}
+
+.dws-button-secondary {
+    color: #345b40;
+    border-color: #d2ddd1;
+}
+
+.dws-button-secondary:hover {
+    color: #244f36;
+    background: #edf3eb;
+    transform: none;
+}
+
+.dws-hero-trust {
+    margin-top: 21px;
+    color: #718075;
+    font-size: 12px;
+}
+
+.dws-hero-trust span {
+    width: 19px;
+    height: 19px;
+    color: #376a49;
+    background: #e5eee3;
+}
+
+.dws-hero-visual {
+    min-height: 365px;
+}
+
+.dws-passport-card {
+    width: min(100%, 370px);
+    padding: 19px;
+    border: 1px solid #dce5da;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(31, 55, 38, .07);
+    transform: none;
+}
+
+.dws-mini-shield {
+    border-radius: 7px;
+    background: #2f6747;
+}
+
+.dws-product-illustration {
+    height: 174px;
+    background: #f1f5ef;
+    border-radius: 8px;
+}
+
+.dws-product-halo {
+    display: none;
+}
+
+.dws-product-info strong,
+.dws-warranty-line strong {
+    font-size: 12px;
+}
+
+.dws-status {
+    border-radius: 5px;
+    color: #396c4b;
+    background: #edf3eb;
+}
+
+.dws-warranty-icon {
+    border-radius: 7px;
+    color: #477b58;
+    background: #edf3eb;
+}
+
+.dws-benefits {
+    padding: 20px 0;
+    border-top: 0;
+    border-bottom: 1px solid #e3e9e1;
+}
+
+.dws-benefit-grid {
+    gap: 24px;
+}
+
+.dws-benefit-grid > div {
+    justify-content: flex-start;
+}
+
+.dws-benefit-grid > div > span {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    color: #477b58;
+    background: #edf3eb;
+}
+
+.dws-benefit-grid strong {
+    color: #31463a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dws-benefit-grid small {
+    color: #78867c;
+    font-size: 11px;
+}
+
+.dws-section {
+    padding: 74px 0;
+}
+
+.dws-section-heading {
+    max-width: 620px;
+    margin-bottom: 35px;
+}
+
+.dws-section-heading h2 {
+    margin: 11px 0 10px;
+    color: #203329;
+    font-size: clamp(25px, 2.8vw, 34px);
+    font-weight: 680;
+    letter-spacing: -1px;
+}
+
+.dws-section-heading p {
+    color: #68786d;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.dws-feature-grid {
+    gap: 14px;
+}
+
+.dws-feature-card {
+    min-height: 205px;
+    padding: 22px 19px;
+    border: 1px solid #dfe6dc;
+    border-radius: 10px;
+    box-shadow: none;
+    transition: border-color .18s ease, background-color .18s ease;
+}
+
+.dws-feature-card:hover {
+    border-color: #aebfac;
+    background: #fcfdfb;
+    transform: none;
+    box-shadow: none;
+}
+
+.dws-feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    color: #477b58;
+    background: #edf3eb;
+    font-size: 19px;
+}
+
+.dws-feature-card h3 {
+    margin: 17px 0 8px;
+    color: #2b4032;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dws-feature-card p {
+    color: #68786d;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.dws-steps {
+    background: #f4f6f2;
+    border-top: 1px solid #e3e9e1;
+    border-bottom: 1px solid #e3e9e1;
+}
+
+.dws-steps-grid {
+    gap: 16px;
+}
+
+.dws-steps-grid article {
+    padding: 23px;
+    border: 1px solid #dfe6dc;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.dws-steps-grid article > span {
+    width: 35px;
+    height: 35px;
+    border-radius: 7px;
+    color: #477b58;
+    background: #edf3eb;
+}
+
+.dws-steps-grid h3 {
+    margin: 17px 0 7px;
+    color: #2b4032;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dws-steps-grid p {
+    color: #68786d;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.dws-about-section {
+    padding: 62px 0;
+}
+
+.dws-about-panel {
+    padding: 39px 43px;
+    border: 1px solid #254e37;
+    border-radius: 12px;
+    background: #1f4b37;
+    background-image: none;
+}
+
+.dws-about-panel > div:first-child > span {
+    color: #c9ddc8;
+    font-size: 10px;
+    letter-spacing: .12em;
+}
+
+.dws-about-panel h2 {
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 680;
+    letter-spacing: -1px;
+}
+
+.dws-about-panel h2 em {
+    color: #d5e5d1;
+}
+
+.dws-about-panel p {
+    color: #e0ebe1;
+    font-size: 13px;
+}
+
+.dws-button-light {
+    min-height: 42px;
+    border-radius: 7px;
+    box-shadow: none;
+}
+
+.dws-about-action small {
+    font-size: 11px;
+}
+
+.dws-footer {
+    background: #173b2d;
+}
+
+.dws-footer-main {
+    grid-template-columns: 1fr 1.1fr 1fr;
+    padding-top: 28px;
+    padding-bottom: 25px;
+}
+
+.dws-footer-brand > span {
+    width: 33px;
+    height: 33px;
+    border-radius: 7px;
+}
+
+.dws-footer-main > p,
+.dws-footer-links a {
+    font-size: 12px;
+}
+
+.dws-footer-bottom {
+    font-size: 11px;
+}
+
+@media(max-width: 1000px) {
+    .dws-hero-grid {
+        gap: 28px;
+    }
+
+    .dws-hero h1 {
+        font-size: clamp(36px, 4vw, 44px);
+    }
+}
+
+@media(max-width: 760px) {
+    .dws-hero {
+        padding: 52px 0 45px;
+    }
+
+    .dws-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .dws-hero-visual {
+        min-height: 300px;
+    }
+
+    .dws-benefit-grid {
+        gap: 14px;
+    }
+
+    .dws-section {
+        padding: 58px 0;
+    }
+
+    .dws-about-panel {
+        padding: 30px 25px;
+    }
+}
+
+@media(max-width: 480px) {
+    .dws-hero h1 {
+        font-size: 36px;
+        letter-spacing: -1.2px;
+    }
+
+    .dws-passport-card {
+        width: min(100%, 340px);
+    }
+
+    .dws-footer-bottom {
+        gap: 8px;
+    }
+}
