@@ -23,6 +23,14 @@
     max-width: 490px;
 }
 
+.register-form-content .auth-title {
+    color: #183b2f;
+}
+
+.register-form .auth-label {
+    color: #294a36;
+}
+
 .register-form .auth-subtitle {
     margin-bottom: 23px;
 }
@@ -33,6 +41,16 @@
 
 .register-form .auth-input {
     height: 51px;
+    color: #263b2e;
+    background: #f8faf8;
+    border-color: #dce8df;
+}
+
+.register-form .auth-input:focus {
+    color: #263b2e;
+    background: #ffffff;
+    border-color: #62a878;
+    box-shadow: 0 0 0 4px rgba(50, 132, 95, .13);
 }
 
 .register-password-grid {
