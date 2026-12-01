@@ -6,28 +6,28 @@ namespace DWS.Web.UI.Models.ViewModels
     // ViewModel for displaying products in the admin panel.
     public class AdminProductViewModel
     {
-        // Stores the product id.
+        // Stores the product ID.
         public int ProductId { get; set; }
 
-        // Stores the name.
+        // Stores the product name.
         public string Name { get; set; } = string.Empty;
 
-        // Stores the model number.
+        // Stores the product model number.
         public string ModelNumber { get; set; } = string.Empty;
 
-        // Stores the brand name.
+        // Shows the product brand.
         public string BrandName { get; set; } = string.Empty;
 
-        // Stores the category name.
+        // Shows the product category.
         public string CategoryName { get; set; } = string.Empty;
 
-        // Stores the price.
+        // Stores the product price.
         public decimal Price { get; set; }
 
-        // Stores the is active.
+        // Shows whether the product is active.
         public bool IsActive { get; set; }
 
-        // Stores the created at.
+        // Stores when the product was added.
         public DateTime CreatedAt { get; set; }
     }
 }
