@@ -1150,3 +1150,7 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.customer-panel-spaced {
+    margin-top: 14px;
+}
