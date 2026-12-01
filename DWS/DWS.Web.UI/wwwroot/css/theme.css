@@ -1,445 +1,432 @@
-﻿/* Legacy theme styles. The current app does not load this file because Dark Mode was removed. */
-
-/*
-    DWS Global Theme System
-    Provides consistent Light and Dark themes across the entire application.
-    Supports Authentication, Customer, Admin and Service Staff pages.
-*/
-
-/* =========================================================
-   1. LIGHT THEME - DEFAULT COLOR PALETTE
-   ========================================================= */
+/* Purpose: Keeps the public, account, customer and admin pages on one DWS theme. */
 
 :root {
     color-scheme: light;
-    /* Main backgrounds */
-    --page-bg: #f3f6fc;
-    --surface-bg: #ffffff;
-    --surface-secondary: #f8faff;
-    --surface-hover: #eef3fb;
-    /* Text colors */
-    --text-primary: #172b4d;
-    --text-secondary: #64748b;
-    --text-muted: #94a3b8;
-    /* Borders and shadows */
-    --border-color: #e5eaf2;
-    --card-shadow: 0 5px 20px rgba(25, 48, 86, 0.05);
-    /* Brand colors */
-    --primary-color: #3478ed;
-    --primary-dark: #204b91;
-    /* Status colors */
-    --success-color: #16a078;
-    --warning-color: #d88a25;
-    --danger-color: #dc4545;
-    /* Additional component colors */
-    --input-bg: #ffffff;
-    --input-border: #dce4ef;
-    --table-header-bg: #f5f8fd;
-    --overlay-bg: rgba(15, 23, 42, 0.45);
+    --dws-green-950: #153d32;
+    --dws-green-900: #1c4b39;
+    --dws-green-800: #246349;
+    --dws-green-700: #32845f;
+    --dws-green-100: #eaf5ee;
+    --dws-page: #f7faf7;
+    --dws-surface: #ffffff;
+    --dws-ink: #183b2f;
+    --dws-muted: #687d70;
+    --dws-border: #dfe9e1;
+    --bs-primary: #32845f;
+    --bs-primary-rgb: 50, 132, 95;
+    --bs-link-color: #32845f;
+    --bs-link-hover-color: #246349;
+    --bs-body-bg: #f7faf7;
+    --bs-body-color: #183b2f;
+    --bs-border-color: #dfe9e1;
 }
 
-/* =========================================================
-   3. GLOBAL PAGE STYLES
-   ========================================================= */
-
-/* Applies the selected theme to the entire document. */
 html {
     min-height: 100%;
-    background-color: var(--page-bg);
+    background: var(--dws-page);
 }
 
-body {
+body:not(.dws-home-body):not(.auth-layout) {
     min-height: 100vh;
-    background-color: var(--page-bg) !important;
-    color: var(--text-primary);
-    transition: background-color 0.25s ease, color 0.25s ease;
+    background: var(--dws-page);
+    color: var(--dws-ink);
+    font-family: "Segoe UI", Arial, sans-serif;
 }
 
-/* Keeps the main page containers consistent. */
-main,
-.container,
-.container-fluid {
-    color: inherit;
+body:not(.dws-home-body):not(.auth-layout) h1,
+body:not(.dws-home-body):not(.auth-layout) h2,
+body:not(.dws-home-body):not(.auth-layout) h3,
+body:not(.dws-home-body):not(.auth-layout) h4,
+body:not(.dws-home-body):not(.auth-layout) h5,
+body:not(.dws-home-body):not(.auth-layout) h6 {
+    color: var(--dws-ink);
 }
-
-/* =========================================================
-   4. GLOBAL CARDS AND CONTENT SURFACES
-   ========================================================= */
-
-/* Applies shared colors to common application panels. */
-.dws-sidebar,
-.dws-topbar,
-.dws-stat-card,
-.dws-products-panel,
-.dws-card,
-.dws-panel,
-.dws-sidebar-help,
-.card,
-.modal-content,
-.dropdown-menu,
-.list-group-item,
-.accordion-item,
-.popover,
-.toast {
-    background-color: var(--surface-bg);
-    color: var(--text-primary);
-    border-color: var(--border-color);
-    box-shadow: var(--card-shadow);
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-/* Updates common secondary content areas. */
-.dws-empty-state,
-.dws-table-container,
-.dws-form-container,
-.dws-profile-card {
-    background-color: var(--surface-secondary);
-    color: var(--text-primary);
-    border-color: var(--border-color);
-}
-
-/* =========================================================
-   5. GLOBAL TEXT AND HEADINGS
-   ========================================================= */
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-label,
-strong,
-.card-title {
-    color: var(--text-primary);
-}
-
-/* Secondary text elements. */
-.text-muted,
-.dws-topbar-description,
-.dws-account-info small,
-.dws-section-header p,
-.form-text {
-    color: var(--text-secondary) !important;
-}
-
-/* Placeholder text in inputs. */
-::placeholder {
-    color: var(--text-muted) !important;
-    opacity: 1;
-}
-
-/* =========================================================
-   6. SIDEBAR AND NAVIGATION
-   ========================================================= */
-
-/* Sidebar background and border. */
-.dws-sidebar {
-    background-color: var(--surface-bg);
-    border-color: var(--border-color);
-}
-
-/* Brand text and navigation labels. */
-.dws-brand,
-.dws-brand-name,
-.dws-menu-label {
-    color: var(--text-primary);
-}
-
-/* Navigation links. */
-.dws-nav-item {
-    color: var(--text-secondary);
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-    /* Navigation hover state. */
-    .dws-nav-item:hover {
-        background-color: var(--surface-hover);
-        color: var(--primary-color);
-    }
-
-    /* Active navigation retains its brand gradient. */
-    .dws-nav-item.active {
-        color: #ffffff;
-    }
-
-/* Sidebar assistance panel. */
-.dws-sidebar-help {
-    background-color: var(--surface-secondary);
-    border-color: var(--border-color);
-}
-
-/* =========================================================
-   7. TOPBAR AND ACCOUNT INFORMATION
-   ========================================================= */
-
-.dws-topbar {
-    background-color: var(--surface-bg);
-    border-color: var(--border-color);
-}
-
-.dws-account-info strong {
-    color: var(--text-primary);
-}
-
-.dws-account-info small {
-    color: var(--text-secondary);
-}
-
-/* Customer avatar remains visually distinct. */
-.dws-avatar {
-    background-color: var(--surface-hover);
-    color: var(--primary-color);
-}
-
-/* =========================================================
-   8. FORMS AND INPUT CONTROLS
-   ========================================================= */
-
-input,
-select,
-textarea,
-.form-control,
-.form-select {
-    background-color: var(--input-bg);
-    color: var(--text-primary);
-    border-color: var(--input-border);
-}
-
-/* Input focus appearance. */
-input:focus,
-select:focus,
-textarea:focus,
-.form-control:focus,
-.form-select:focus {
-    background-color: var(--input-bg);
-    color: var(--text-primary);
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 0.2rem rgba(52, 120, 237, 0.15);
-}
-
-/* Disabled form controls. */
-input:disabled,
-select:disabled,
-textarea:disabled,
-.form-control:disabled {
-    background-color: var(--surface-hover);
-    color: var(--text-muted);
-}
-
-/* =========================================================
-   9. TABLES
-   ========================================================= */
-
-table,
-.table {
-    color: var(--text-primary);
-    border-color: var(--border-color);
-}
-
-    /* Table header background. */
-    .table thead th,
-    .table thead td {
-        background-color: var(--table-header-bg);
-        color: var(--text-primary);
-        border-color: var(--border-color);
-    }
-
-    /* Table body cells. */
-    .table tbody td,
-    .table tbody th {
-        color: var(--text-primary);
-        border-color: var(--border-color);
-    }
-
-/* Table row hover. */
-.table-hover tbody tr:hover {
-    background-color: var(--surface-hover);
-    color: var(--text-primary);
-}
-
-/* Bootstrap striped tables. */
-.table-striped > tbody > tr:nth-of-type(odd) > * {
-    background-color: var(--surface-secondary);
-    color: var(--text-primary);
-}
-
-/* =========================================================
-   10. BUTTONS
-   ========================================================= */
-
-/* Primary buttons retain white text. */
-.btn-primary,
-.dws-primary-btn {
-    color: #ffffff;
-}
-
-/* Secondary buttons. */
-.btn-secondary,
-.btn-outline-secondary,
-.dws-logout {
-    border-color: var(--border-color);
-}
-
-/* Outline buttons adapt to the active theme. */
-.btn-outline-primary {
-    color: var(--primary-color);
-    border-color: var(--primary-color);
-}
-
-    /* Outline button hover. */
-    .btn-outline-primary:hover {
-        background-color: var(--primary-color);
-        color: #ffffff;
-    }
-
-/* =========================================================
-   11. ALERTS AND STATUS LABELS
-   ========================================================= */
-
-.alert {
-    border-color: var(--border-color);
-}
-
-/* Success alert. */
-.alert-success {
-    background-color: rgba(22, 160, 120, 0.12);
-    color: var(--success-color);
-}
-
-/* Warning alert. */
-.alert-warning {
-    background-color: rgba(216, 138, 37, 0.12);
-    color: var(--warning-color);
-}
-
-/* Danger alert. */
-.alert-danger {
-    background-color: rgba(220, 69, 69, 0.12);
-    color: var(--danger-color);
-}
-
-/* Information alert. */
-.alert-info {
-    background-color: rgba(52, 120, 237, 0.12);
-    color: var(--primary-color);
-}
-
-/* =========================================================
-   12. MODALS AND DROPDOWNS
-   ========================================================= */
-
-.modal-content {
-    background-color: var(--surface-bg);
-    color: var(--text-primary);
-    border-color: var(--border-color);
-}
-
-.modal-header,
-.modal-footer {
-    border-color: var(--border-color);
-}
-
-.dropdown-menu {
-    background-color: var(--surface-bg);
-    border-color: var(--border-color);
-}
-
-.dropdown-item {
-    color: var(--text-primary);
-}
-
-    .dropdown-item:hover,
-    .dropdown-item:focus {
-        background-color: var(--surface-hover);
-        color: var(--primary-color);
-    }
-
-/* =========================================================
-   13. LINKS
-   ========================================================= */
 
 a {
-    color: var(--primary-color);
+    color: var(--dws-green-700);
 }
 
-/* Prevents primary action links from losing white text. */
-.dws-primary-btn,
-.dws-nav-item.active {
+a:hover {
+    color: var(--dws-green-800);
+}
+
+.btn-primary,
+.btn-success {
     color: #ffffff;
+    background: linear-gradient(105deg, var(--dws-green-800), var(--dws-green-700));
+    border-color: var(--dws-green-700);
 }
 
-/* =========================================================
-   15. BOOTSTRAP COMPONENTS
-   ========================================================= */
-
-/* Bootstrap navigation bar. */
-.navbar,
-.navbar-light {
-    background-color: var(--surface-bg);
-    border-color: var(--border-color);
-}
-
-    .navbar-brand,
-    .navbar .nav-link {
-        color: var(--text-primary);
-    }
-
-/* Pagination. */
-.page-link {
-    background-color: var(--surface-bg);
-    color: var(--primary-color);
-    border-color: var(--border-color);
-}
-
-.page-item.active .page-link {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
+.btn-primary:hover,
+.btn-success:hover {
     color: #ffffff;
+    background: linear-gradient(105deg, var(--dws-green-900), var(--dws-green-800));
+    border-color: var(--dws-green-800);
 }
 
-/* Accordion components. */
-.accordion-button {
-    background-color: var(--surface-bg);
-    color: var(--text-primary);
+.btn-outline-primary {
+    color: var(--dws-green-800);
+    border-color: #9fc7aa;
 }
 
-.accordion-body {
-    background-color: var(--surface-bg);
-    color: var(--text-primary);
+.btn-outline-primary:hover {
+    color: #ffffff;
+    background: var(--dws-green-700);
+    border-color: var(--dws-green-700);
 }
 
-/* =========================================================
-   16. FOOTER
-   ========================================================= */
-
-footer,
-.dws-footer,
-.dws-global-footer {
-    color: var(--text-secondary);
-    border-color: var(--border-color);
+.text-primary {
+    color: var(--dws-green-700) !important;
 }
 
-/* =========================================================
-   18. GLOBAL TRANSITIONS
-   ========================================================= */
+.bg-primary,
+.badge.text-bg-primary {
+    background-color: var(--dws-green-700) !important;
+}
 
-body,
-.dws-sidebar,
-.dws-topbar,
-.dws-stat-card,
-.dws-products-panel,
-.dws-card,
-.dws-panel,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: #75af86;
+    box-shadow: 0 0 0 .2rem rgba(50, 132, 95, .14);
+}
+
+.form-check-input:checked {
+    background-color: var(--dws-green-700);
+    border-color: var(--dws-green-700);
+}
+
 .card,
 .modal-content,
-.dropdown-menu,
-.table,
-input,
-select,
-textarea,
-.form-control,
-.form-select,
-button {
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+.dropdown-menu {
+    border-color: var(--dws-border);
+}
+
+.table {
+    --bs-table-color: var(--dws-ink);
+    --bs-table-border-color: var(--dws-border);
+    --bs-table-striped-bg: #f7faf7;
+    --bs-table-hover-bg: #edf6ef;
+}
+
+.table thead th {
+    background: #f0f7f1;
+    color: #294a36;
+}
+
+/* Shared public pages. */
+.dws-global-footer {
+    background: #ffffff;
+    color: var(--dws-muted);
+    border-color: var(--dws-border) !important;
+}
+
+body:not(.dws-home-body):not(.auth-layout) > .container,
+body:not(.dws-home-body):not(.auth-layout) main.container {
+    color: var(--dws-ink);
+}
+
+body:not(.dws-home-body):not(.auth-layout) .card {
+    border: 1px solid var(--dws-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(30, 75, 48, .055);
+}
+
+/* Admin pages use the same forest-green brand colors as the landing page. */
+.dws-admin-theme {
+    background: var(--dws-page) !important;
+    color: var(--dws-ink) !important;
+}
+
+.dws-admin-theme .admin-sidebar {
+    background: linear-gradient(180deg, var(--dws-green-950), var(--dws-green-900) 65%, var(--dws-green-800)) !important;
+    color: #ffffff !important;
+    border-right: 1px solid #214f3d !important;
+    box-shadow: 8px 0 26px rgba(21, 61, 50, .08);
+}
+
+.dws-admin-theme .admin-sidebar .brand {
+    color: #ffffff !important;
+}
+
+.dws-admin-theme .admin-sidebar .brand-icon {
+    color: #eaf5ee !important;
+    background: rgba(185, 231, 199, .18) !important;
+    border: 1px solid rgba(185, 231, 199, .23);
+}
+
+.dws-admin-theme .admin-sidebar .sidebar-label {
+    color: #b9d8c3 !important;
+}
+
+.dws-admin-theme .admin-sidebar .sidebar-menu a,
+.dws-admin-theme .admin-sidebar .sidebar-logout {
+    color: #d9eadf !important;
+}
+
+.dws-admin-theme .admin-sidebar .sidebar-menu a:hover,
+.dws-admin-theme .admin-sidebar .sidebar-logout:hover {
+    color: #ffffff !important;
+    background: rgba(185, 231, 199, .13) !important;
+}
+
+.dws-admin-theme .admin-sidebar .sidebar-menu a.active {
+    color: #ffffff !important;
+    background: linear-gradient(105deg, #32845f, #4a9a70) !important;
+    box-shadow: 0 7px 18px rgba(8, 35, 24, .22) !important;
+}
+
+.dws-admin-theme .admin-navbar {
+    background: #ffffff !important;
+    border-bottom-color: var(--dws-border) !important;
+    box-shadow: 0 4px 20px rgba(26, 61, 42, .035);
+}
+
+.dws-admin-theme .admin-navbar .profile-avatar {
+    color: var(--dws-green-800) !important;
+    background: var(--dws-green-100) !important;
+}
+
+.dws-admin-theme .admin-navbar .text-dark {
+    color: var(--dws-ink) !important;
+}
+
+.dws-admin-theme .admin-content {
+    color: var(--dws-ink);
+    background: var(--dws-page);
+}
+
+.dws-admin-theme .admin-content h1,
+.dws-admin-theme .admin-content h2,
+.dws-admin-theme .admin-content h3,
+.dws-admin-theme .admin-content h4,
+.dws-admin-theme .admin-content h5,
+.dws-admin-theme .admin-content h6 {
+    color: var(--dws-ink) !important;
+}
+
+.dws-admin-theme .admin-content a:not(.btn) {
+    color: var(--dws-green-700);
+}
+
+.dws-admin-theme .admin-content .card,
+.dws-admin-theme .admin-content .modal-content {
+    background: #ffffff !important;
+    border-color: var(--dws-border) !important;
+    border-radius: 15px;
+    box-shadow: 0 8px 24px rgba(30, 75, 48, .055);
+}
+
+.dws-admin-theme .admin-content .card-header,
+.dws-admin-theme .admin-content .card-footer {
+    color: var(--dws-ink) !important;
+    background: #f0f7f1 !important;
+    border-color: var(--dws-border) !important;
+}
+
+.dws-admin-theme .admin-content .btn-primary,
+.dws-admin-theme .admin-content button.btn-primary,
+.dws-admin-theme .admin-content input[type="submit"].btn-primary {
+    color: #ffffff !important;
+    background: linear-gradient(105deg, #246349, #32845f) !important;
+    border-color: #32845f !important;
+}
+
+.dws-admin-theme .admin-content .btn-primary:hover,
+.dws-admin-theme .admin-content button.btn-primary:hover {
+    background: linear-gradient(105deg, #1c4b39, #246349) !important;
+}
+
+.dws-admin-theme .admin-content .btn-outline-primary {
+    color: #246349 !important;
+    border-color: #9fc7aa !important;
+}
+
+.dws-admin-theme .admin-content .btn-outline-primary:hover {
+    color: #ffffff !important;
+    background: #32845f !important;
+}
+
+.dws-admin-theme .admin-content .text-primary {
+    color: #32845f !important;
+}
+
+.dws-admin-theme .admin-content .bg-primary,
+.dws-admin-theme .admin-content .badge.text-bg-primary {
+    color: #ffffff !important;
+    background: #32845f !important;
+}
+
+.dws-admin-theme .admin-content .form-control:focus,
+.dws-admin-theme .admin-content .form-select:focus {
+    border-color: #75af86 !important;
+    box-shadow: 0 0 0 .2rem rgba(50, 132, 95, .14) !important;
+}
+
+.dws-admin-theme .admin-content .table {
+    --bs-table-color: #183b2f;
+    --bs-table-border-color: #dfe9e1;
+    --bs-table-striped-bg: #f7faf7;
+    --bs-table-hover-bg: #edf6ef;
+}
+
+.dws-admin-theme .admin-content .table thead th {
+    color: #294a36 !important;
+    background: #f0f7f1 !important;
+}
+
+/* Customer dashboard and product pages share the same green workspace theme. */
+.dws-customer-theme {
+    background: var(--dws-page) !important;
+    color: var(--dws-ink) !important;
+    font-family: "Segoe UI", Arial, sans-serif !important;
+}
+
+.dws-customer-theme .dws-dashboard {
+    background: var(--dws-page) !important;
+    color: var(--dws-ink) !important;
+}
+
+.dws-customer-theme .dws-sidebar,
+.dws-customer-theme .dws-topbar,
+.dws-customer-theme .dws-stat-card,
+.dws-customer-theme .dws-feature-card,
+.dws-customer-theme .dws-products-panel,
+.dws-customer-theme .dws-activity-panel {
+    background: #ffffff !important;
+    border-color: var(--dws-border) !important;
+    box-shadow: 0 8px 24px rgba(30, 75, 48, .055) !important;
+}
+
+.dws-customer-theme .dws-brand,
+.dws-customer-theme .dws-brand-name,
+.dws-customer-theme .dws-topbar h1,
+.dws-customer-theme .dws-stat-card h3,
+.dws-customer-theme .dws-feature-card h3,
+.dws-customer-theme .dws-section-header h2,
+.dws-customer-theme .dws-activity-header h2 {
+    color: var(--dws-ink) !important;
+}
+
+.dws-customer-theme .dws-brand-logo,
+.dws-customer-theme .dws-primary-btn {
+    color: #ffffff !important;
+    background: linear-gradient(105deg, #246349, #32845f) !important;
+}
+
+.dws-customer-theme .dws-nav-item {
+    color: #687d70 !important;
+}
+
+.dws-customer-theme .dws-nav-item:hover {
+    color: #246349 !important;
+    background: #edf6ef !important;
+}
+
+.dws-customer-theme .dws-nav-item.active {
+    color: #ffffff !important;
+    background: linear-gradient(105deg, #246349, #32845f) !important;
+    box-shadow: 0 6px 15px rgba(50, 132, 95, .18) !important;
+}
+
+.dws-customer-theme .dws-menu-label,
+.dws-customer-theme .dws-brand-subtitle,
+.dws-customer-theme .dws-account-info small,
+.dws-customer-theme .dws-topbar-description,
+.dws-customer-theme .dws-section-header p,
+.dws-customer-theme .dws-stat-card p,
+.dws-customer-theme .dws-feature-card p,
+.dws-customer-theme .dws-empty-state p {
+    color: #77897d !important;
+}
+
+.dws-customer-theme .dws-eyebrow,
+.dws-customer-theme .dws-section-heading span {
+    color: #32845f !important;
+}
+
+.dws-customer-theme .dws-avatar,
+.dws-customer-theme .dws-sidebar-help,
+.dws-customer-theme .dws-stat-icon,
+.dws-customer-theme .dws-empty-icon,
+.dws-customer-theme .dws-activity-badge,
+.dws-customer-theme .dws-feature-status {
+    color: #2d8055 !important;
+    background: #eaf5ee !important;
+}
+
+.dws-customer-theme .dws-hero,
+.dws-customer-theme .dws-page-banner {
+    color: #ffffff !important;
+    background:
+        radial-gradient(circle at 88% 10%, rgba(185, 231, 199, .18), transparent 20rem),
+        linear-gradient(120deg, #153d32, #246349 68%, #32845f) !important;
+    box-shadow: 0 12px 30px rgba(30, 75, 48, .13) !important;
+}
+
+.dws-customer-theme .dws-hero h2,
+.dws-customer-theme .dws-page-banner h2,
+.dws-customer-theme .dws-hero p,
+.dws-customer-theme .dws-page-banner p,
+.dws-customer-theme .dws-page-banner span,
+.dws-customer-theme .dws-hero-note {
+    color: #ffffff !important;
+}
+
+.dws-customer-theme .dws-hero .dws-hero-note {
+    color: #e3f1e6 !important;
+}
+
+.dws-customer-theme .dws-logout {
+    color: #52695a !important;
+    background: #ffffff !important;
+    border-color: var(--dws-border) !important;
+}
+
+.dws-customer-theme .dws-logout:hover {
+    color: #b54747 !important;
+    background: #fff7f7 !important;
+}
+
+.dws-customer-theme .dws-empty-state {
+    background: #f8fbf8 !important;
+    border-color: #cfe1d2 !important;
+}
+
+.dws-customer-theme .dws-footer {
+    color: #77897d !important;
+}
+
+.dws-customer-theme .btn-primary,
+.dws-customer-theme .btn-success {
+    color: #ffffff !important;
+    background: linear-gradient(105deg, #246349, #32845f) !important;
+    border-color: #32845f !important;
+}
+
+.dws-customer-theme .text-primary {
+    color: #32845f !important;
+}
+
+.dws-customer-theme input:focus,
+.dws-customer-theme select:focus,
+.dws-customer-theme textarea:focus,
+.dws-customer-theme .form-control:focus,
+.dws-customer-theme .form-select:focus {
+    border-color: #75af86 !important;
+    box-shadow: 0 0 0 .2rem rgba(50, 132, 95, .14) !important;
+}
+
+@media (max-width: 760px) {
+    .dws-admin-theme .admin-content {
+        padding: 20px 14px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dws-admin-theme .admin-content .card,
+    .dws-customer-theme .dws-stat-card,
+    .dws-customer-theme .dws-feature-card {
+        transition: box-shadow .2s ease, transform .2s ease;
+    }
 }
