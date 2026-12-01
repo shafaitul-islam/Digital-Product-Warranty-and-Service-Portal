@@ -247,7 +247,7 @@
                                 <div class="customer-activity-copy">
                                     <strong>@notification.Title</strong>
                                     <p>@notification.Message</p>
-                                    <time datetime="@notification.CreatedAt.ToString("O")">@notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</time>
+                                    <time datetime="@(notification.CreatedAt.ToString("O"))">@notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</time>
                                 </div>
                             </article>
                         }
