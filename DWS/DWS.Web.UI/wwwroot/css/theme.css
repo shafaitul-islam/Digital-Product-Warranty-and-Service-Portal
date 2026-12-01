@@ -1134,3 +1134,143 @@ textarea.form-control {
         animation-iteration-count: 1 !important;
     }
 }
+
+
+/* Page-specific accents used by the admin reports and catalog tables. */
+.dws-admin-theme .admin-content .dashboard-header h2,
+.dws-admin-theme .admin-content .products-page-header h2,
+.dws-admin-theme .admin-content .service-page-header h2,
+.dws-admin-theme .admin-content .bc-header h2 {
+    color: #203329 !important;
+    font-size: 1.65rem !important;
+    font-weight: 680 !important;
+    letter-spacing: -.035em;
+}
+
+.dws-admin-theme .admin-content .chart-bar {
+    background: #5d8966 !important;
+    border-radius: 3px 3px 0 0 !important;
+}
+
+.dws-admin-theme .admin-content .progress-track {
+    height: 7px;
+    background: #e8ede6 !important;
+    border-radius: 4px !important;
+}
+
+.dws-admin-theme .admin-content .progress-fill {
+    border-radius: 4px !important;
+}
+
+.dws-admin-theme .admin-content .progress-fill-blue {
+    background: #7892a0 !important;
+}
+
+.dws-admin-theme .admin-content .pending-fill {
+    background: #c39a55 !important;
+}
+
+.dws-admin-theme .admin-content .completed-fill {
+    background: #5d8966 !important;
+}
+
+.dws-admin-theme .admin-content .view-all-btn,
+.dws-admin-theme .admin-content .back-dashboard-btn,
+.dws-admin-theme .admin-content .view-details-btn {
+    color: #396c4b !important;
+    background: #fff !important;
+    border: 1px solid #aabda9 !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-content .view-all-btn:hover,
+.dws-admin-theme .admin-content .back-dashboard-btn:hover,
+.dws-admin-theme .admin-content .view-details-btn:hover {
+    color: #fff !important;
+    background: #2f6747 !important;
+    border-color: #2f6747 !important;
+}
+
+.dws-admin-theme .admin-content .request-id {
+    color: #396c4b !important;
+}
+
+.dws-admin-theme .admin-content .products-search-box {
+    border-color: #d6dfd6 !important;
+    border-radius: 7px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-content .products-search-box:focus-within {
+    border-color: #72977a !important;
+    box-shadow: 0 0 0 3px rgba(71, 123, 88, .12) !important;
+}
+
+.dws-admin-theme .admin-content .product-avatar {
+    border-radius: 7px !important;
+    color: #477b58 !important;
+    background: #edf3eb !important;
+}
+
+.dws-admin-theme .admin-content .category-chip {
+    border-radius: 5px !important;
+    background: #f1f4ef !important;
+    color: #536458 !important;
+}
+
+.dws-admin-theme .admin-content .product-status-badge,
+.dws-admin-theme .admin-content .request-status,
+.dws-admin-theme .admin-content .status-badge {
+    border-radius: 5px !important;
+    font-weight: 650 !important;
+}
+
+.dws-admin-theme .admin-content .product-status-badge.active,
+.dws-admin-theme .admin-content .request-status.completed,
+.dws-admin-theme .admin-content .status-badge.completed {
+    background: #edf3eb !important;
+    color: #396c4b !important;
+}
+
+.dws-admin-theme .admin-content .request-status.assigned,
+.dws-admin-theme .admin-content .status-badge.assigned {
+    background: #edf2ef !important;
+    color: #536c5b !important;
+}
+
+.dws-admin-theme .admin-content .request-status.in-progress,
+.dws-admin-theme .admin-content .status-badge.in-progress {
+    background: #edf3f5 !important;
+    color: #58798b !important;
+}
+
+.dws-admin-theme .admin-content .bc-stat-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.dws-admin-theme .admin-content .bc-table .bc-name {
+    color: #26372d !important;
+}
+
+.dws-customer-theme .dws-icon-blue {
+    color: #58798b !important;
+    background: #edf3f5 !important;
+}
+
+.dws-customer-theme .dws-icon-green {
+    color: #477b58 !important;
+    background: #edf3eb !important;
+}
+
+.dws-customer-theme .dws-icon-orange {
+    color: #98713b !important;
+    background: #f7f1e6 !important;
+}
+
+.dws-customer-theme .dws-icon-purple {
+    color: #71658a !important;
+    background: #f1eff5 !important;
+}
