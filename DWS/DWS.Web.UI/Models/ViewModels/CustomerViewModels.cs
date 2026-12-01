@@ -12,6 +12,7 @@ public class CustomerDashboardViewModel
     public string CustomerEmail { get; set; } = string.Empty;
     public int TotalProducts { get; set; }
     public int PendingRegistrations { get; set; }
+    public int ApprovedProducts { get; set; }
     public int ActiveWarranties { get; set; }
     public int ExpiringWarranties { get; set; }
     public int OpenServiceRequests { get; set; }
