@@ -1018,3 +1018,135 @@
         padding: 13px;
     }
 }
+
+
+/* Small details used by the customer pages. */
+.customer-form-intro {
+    padding-bottom: 14px;
+    margin-bottom: 17px;
+    border-bottom: 1px solid #e6ebe5;
+}
+
+.customer-form-intro h2 {
+    margin: 0;
+    color: #263a2d;
+    font-size: 15px;
+    font-weight: 680;
+}
+
+.customer-form-intro p {
+    margin: 5px 0 0;
+    color: #7b887e;
+    font-size: 11px;
+}
+
+.customer-form-note {
+    padding: 12px 14px;
+    margin: 9px 0 16px;
+    background: #f5f8f3;
+    border-left: 3px solid #729477;
+}
+
+.customer-form-note strong {
+    display: block;
+    color: #3e5f45;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.customer-form-note p {
+    margin: 5px 0 0;
+    color: #6f7d72;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.customer-form-empty {
+    padding: 18px;
+}
+
+.customer-quick-links {
+    display: grid;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.customer-quick-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    color: #354d3c;
+    border-bottom: 1px solid #edf1eb;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.customer-quick-links a:last-child {
+    border-bottom: 0;
+}
+
+.customer-quick-links a:hover {
+    color: #2f6747;
+}
+
+.customer-quick-links a > span:last-child {
+    color: #7c8b7e;
+}
+
+.customer-quick-count {
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.customer-name-value {
+    overflow: hidden;
+    font-size: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.customer-inline-link {
+    color: #396c4b;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.customer-inline-link:hover {
+    color: #244f36;
+    text-decoration: underline;
+}
+
+.customer-summary-grid-single {
+    grid-template-columns: minmax(220px, 300px);
+}
+
+.customer-notification-list {
+    display: grid;
+    gap: 0;
+}
+
+.customer-notification-list .customer-notification:first-child {
+    border-radius: 7px 7px 0 0;
+}
+
+.customer-notification-list .customer-notification:last-child {
+    border-radius: 0 0 7px 7px;
+}
+
+.customer-notification-list .customer-notification:only-child {
+    border-radius: 7px;
+}
+
+.customer-page-heading form {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .customer-summary-grid-single {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
