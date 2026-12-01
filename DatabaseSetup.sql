@@ -1,7 +1,7 @@
 ﻿-- Purpose: Creates the SQL Server tables, links and indexes used by DWS.
 IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
 BEGIN
-    -- Creates the __EFMigrationsHistory table.
+    -- Stores the EF Core migration versions applied to this database.
     CREATE TABLE [__EFMigrationsHistory] (
         [MigrationId] nvarchar(150) NOT NULL,
         [ProductVersion] nvarchar(32) NOT NULL,
@@ -11,7 +11,7 @@ END;
 GO
 
 BEGIN TRANSACTION;
--- Creates the AspNetRoles table.
+-- Stores the role names used for access control.
 CREATE TABLE [AspNetRoles] (
     [Id] int NOT NULL IDENTITY,
     [Name] nvarchar(256) NULL,
@@ -20,7 +20,7 @@ CREATE TABLE [AspNetRoles] (
     CONSTRAINT [PK_AspNetRoles] PRIMARY KEY ([Id])
 );
 
--- Creates the AspNetUsers table.
+-- Stores account details for admins, customers, and service staff.
 
 CREATE TABLE [AspNetUsers] (
     [Id] int NOT NULL IDENTITY,
@@ -44,7 +44,7 @@ CREATE TABLE [AspNetUsers] (
     CONSTRAINT [PK_AspNetUsers] PRIMARY KEY ([Id])
 );
 
--- Creates the Brands table.
+-- Stores product brand names and details.
 
 CREATE TABLE [Brands] (
     [BrandId] int NOT NULL IDENTITY,
@@ -55,7 +55,7 @@ CREATE TABLE [Brands] (
     CONSTRAINT [PK_Brands] PRIMARY KEY ([BrandId])
 );
 
--- Creates the Categories table.
+-- Stores product categories.
 
 CREATE TABLE [Categories] (
     [CategoryId] int NOT NULL IDENTITY,
@@ -66,7 +66,7 @@ CREATE TABLE [Categories] (
     CONSTRAINT [PK_Categories] PRIMARY KEY ([CategoryId])
 );
 
--- Creates the AspNetRoleClaims table.
+-- Stores extra access details linked to each role.
 
 CREATE TABLE [AspNetRoleClaims] (
     [Id] int NOT NULL IDENTITY,
@@ -77,7 +77,7 @@ CREATE TABLE [AspNetRoleClaims] (
     CONSTRAINT [FK_AspNetRoleClaims_AspNetRoles_RoleId] FOREIGN KEY ([RoleId]) REFERENCES [AspNetRoles] ([Id]) ON DELETE CASCADE
 );
 
--- Creates the AspNetUserClaims table.
+-- Stores extra details linked to each user account.
 
 CREATE TABLE [AspNetUserClaims] (
     [Id] int NOT NULL IDENTITY,
@@ -88,7 +88,7 @@ CREATE TABLE [AspNetUserClaims] (
     CONSTRAINT [FK_AspNetUserClaims_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
 );
 
--- Creates the AspNetUserLogins table.
+-- Stores sign-in details from external login providers.
 
 CREATE TABLE [AspNetUserLogins] (
     [LoginProvider] nvarchar(450) NOT NULL,
@@ -99,7 +99,7 @@ CREATE TABLE [AspNetUserLogins] (
     CONSTRAINT [FK_AspNetUserLogins_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
 );
 
--- Creates the AspNetUserRoles table.
+-- Links each user account to its roles.
 
 CREATE TABLE [AspNetUserRoles] (
     [UserId] int NOT NULL,
@@ -109,7 +109,7 @@ CREATE TABLE [AspNetUserRoles] (
     CONSTRAINT [FK_AspNetUserRoles_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
 );
 
--- Creates the AspNetUserTokens table.
+-- Stores sign-in and security tokens for users.
 
 CREATE TABLE [AspNetUserTokens] (
     [UserId] int NOT NULL,
@@ -120,7 +120,7 @@ CREATE TABLE [AspNetUserTokens] (
     CONSTRAINT [FK_AspNetUserTokens_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
 );
 
--- Creates the Notifications table.
+-- Stores messages sent to users inside the portal.
 
 CREATE TABLE [Notifications] (
     [NotificationId] int NOT NULL IDENTITY,
@@ -133,7 +133,7 @@ CREATE TABLE [Notifications] (
     CONSTRAINT [FK_Notifications_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id])
 );
 
--- Creates the Products table.
+-- Stores the products that customers can register.
 
 CREATE TABLE [Products] (
     [ProductId] int NOT NULL IDENTITY,
@@ -150,7 +150,7 @@ CREATE TABLE [Products] (
     CONSTRAINT [FK_Products_Categories_CategoryId] FOREIGN KEY ([CategoryId]) REFERENCES [Categories] ([CategoryId]) ON DELETE NO ACTION
 );
 
--- Creates the ProductRegistrations table.
+-- Stores product details submitted by customers for approval.
 
 CREATE TABLE [ProductRegistrations] (
     [ProductRegistrationId] int NOT NULL IDENTITY,
@@ -170,7 +170,7 @@ CREATE TABLE [ProductRegistrations] (
     CONSTRAINT [FK_ProductRegistrations_Products_ProductId] FOREIGN KEY ([ProductId]) REFERENCES [Products] ([ProductId])
 );
 
--- Creates the ServiceRequests table.
+-- Stores repair or service requests from customers.
 
 CREATE TABLE [ServiceRequests] (
     [ServiceRequestId] int NOT NULL IDENTITY,
@@ -192,7 +192,7 @@ CREATE TABLE [ServiceRequests] (
     CONSTRAINT [FK_ServiceRequests_ProductRegistrations_ProductRegistrationId] FOREIGN KEY ([ProductRegistrationId]) REFERENCES [ProductRegistrations] ([ProductRegistrationId])
 );
 
--- Creates the Warranties table.
+-- Stores warranty dates and QR code details for approved products.
 
 CREATE TABLE [Warranties] (
     [WarrantyId] int NOT NULL IDENTITY,
@@ -207,7 +207,7 @@ CREATE TABLE [Warranties] (
     CONSTRAINT [FK_Warranties_ProductRegistrations_ProductRegistrationId] FOREIGN KEY ([ProductRegistrationId]) REFERENCES [ProductRegistrations] ([ProductRegistrationId])
 );
 
--- Creates the ServiceHistories table.
+-- Stores each status change made to a service request.
 
 CREATE TABLE [ServiceHistories] (
     [ServiceHistoryId] int NOT NULL IDENTITY,
