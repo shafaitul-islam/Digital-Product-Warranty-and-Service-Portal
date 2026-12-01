@@ -8,20 +8,21 @@ namespace DWS.Web.UI.Controllers
     // Defines the HomeController type.
     public class HomeController : Controller
     {
-        // Gets or shows index.
+        // Shows the public landing page.
         public IActionResult Index()
         {
             return View();
         }
 
-        // Handles the privacy operation.
+        // Shows the privacy information page.
         public IActionResult Privacy()
         {
             return View();
         }
 
+        // Stops the browser from saving the error page.
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        // Handles the error operation.
+        // Shows the error page with a request ID for support.
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
