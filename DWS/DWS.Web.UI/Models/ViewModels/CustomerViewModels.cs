@@ -108,7 +108,7 @@ public class CustomerNotificationsViewModel
 // Stores the fields needed to register a product.
 public class RegisterProductViewModel
 {
-    [Required(ErrorMessage = "Please select a product.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Please select a product.")]
     [Display(Name = "Product")]
     public int ProductId { get; set; }
 
@@ -128,7 +128,7 @@ public class RegisterProductViewModel
 // Stores the fields needed to submit a product service request.
 public class CreateCustomerServiceRequestViewModel
 {
-    [Required(ErrorMessage = "Select one of your approved products.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Select one of your approved products.")]
     [Display(Name = "Registered product")]
     public int ProductRegistrationId { get; set; }
 
