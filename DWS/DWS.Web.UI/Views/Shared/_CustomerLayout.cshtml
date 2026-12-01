@@ -1,0 +1,118 @@
+﻿@{
+    Layout = null;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var customerEmail = User.Identity?.Name ?? "Customer";
+    var customerInitial = string.IsNullOrWhiteSpace(customerEmail)
+        ? "C"
+        : customerEmail.Trim()[0].ToString().ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DWS Customer Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true" />
+</head>
+<body class="dws-customer-theme">
+    <div class="customer-app">
+        <aside class="customer-sidebar">
+            <a asp-controller="Customer" asp-action="Index" class="customer-brand">
+                <span class="customer-brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2.5 20 5v6.2c0 5.1-3.4 8.7-8 10.8-4.6-2.1-8-5.7-8-10.8V5l8-2.5Z" />
+                        <path d="m8.5 11.8 2.2 2.2 4.8-5" />
+                    </svg>
+                </span>
+                <span>
+                    <strong>DWS</strong>
+                    <small>Customer portal</small>
+                </span>
+            </a>
+
+            <div class="customer-nav-label">WORKSPACE</div>
+            <nav class="customer-nav" aria-label="Customer navigation">
+                <a asp-controller="Customer" asp-action="Index" class="@(currentAction == "Index" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true">⌂</span>
+                    <span>Overview</span>
+                </a>
+                <a asp-controller="Customer" asp-action="MyProducts" class="@(currentAction == "MyProducts" || currentAction == "RegisterProduct" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true">▤</span>
+                    <span>My products</span>
+                </a>
+                <a asp-controller="Customer" asp-action="MyWarranties" class="@(currentAction == "MyWarranties" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true">◇</span>
+                    <span>Warranties</span>
+                </a>
+                <a asp-controller="Customer" asp-action="ServiceRequests" class="@(currentAction == "ServiceRequests" || currentAction == "CreateServiceRequest" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true">⌁</span>
+                    <span>Service requests</span>
+                </a>
+                <a asp-controller="Customer" asp-action="Notifications" class="@(currentAction == "Notifications" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true">○</span>
+                    <span>Notifications</span>
+                </a>
+            </nav>
+
+            <div class="customer-sidebar-bottom">
+                <div class="customer-help">
+                    <span class="help-kicker">NEED HELP?</span>
+                    <strong>We're here to help.</strong>
+                    <p>Keep your product and service information ready when contacting support.</p>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="customer-signout">
+                        <span aria-hidden="true">↗</span>
+                        Sign out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="customer-main">
+            <header class="customer-topbar">
+                <div class="customer-breadcrumb">
+                    <span>Customer workspace</span>
+                    <span aria-hidden="true">/</span>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+                <div class="customer-topbar-actions">
+                    <a asp-controller="Customer" asp-action="RegisterProduct" class="customer-top-action">Register a product</a>
+                    <div class="customer-user">
+                        <span class="customer-user-avatar">@customerInitial</span>
+                        <span class="customer-user-email" title="@customerEmail">@customerEmail</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="customer-content">
+                @if (TempData["SuccessMessage"] is string successMessage)
+                {
+                    <div class="customer-alert customer-alert-success" role="status">
+                        <span aria-hidden="true">✓</span>
+                        @successMessage
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] is string errorMessage)
+                {
+                    <div class="customer-alert customer-alert-error" role="alert">
+                        @errorMessage
+                    </div>
+                }
+                @RenderBody()
+            </main>
+
+            <footer class="customer-footer">
+                <span>© @DateTime.Now.Year Digital Warranty &amp; Service Portal</span>
+                <span>Product information, in one place.</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
