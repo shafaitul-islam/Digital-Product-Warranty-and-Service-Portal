@@ -106,3 +106,88 @@
         gap: 0;
     }
 }
+
+
+/* Keeps registration proportions aligned with the refined sign-in page. */
+.register-card {
+    width: min(100%, 1080px);
+    min-height: 660px;
+    grid-template-columns: minmax(340px, .88fr) minmax(520px, 1.12fr);
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(31, 55, 38, .07);
+}
+
+.register-brand-panel {
+    min-height: 660px;
+    padding: 36px 38px 28px;
+    background: #1f4b37 !important;
+    background-image: none !important;
+}
+
+.register-form-panel {
+    padding: 34px 48px;
+}
+
+.register-form-content {
+    max-width: 480px;
+}
+
+.register-form .auth-field {
+    margin-bottom: 13px;
+}
+
+.register-form .auth-input {
+    height: 45px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.register-password-grid {
+    gap: 12px;
+}
+
+.register-form .auth-submit {
+    min-height: 46px;
+    margin-top: 4px;
+    border-radius: 7px;
+    background: #2f6747;
+    box-shadow: none;
+}
+
+.register-form .auth-submit:hover {
+    background: #244f36;
+    box-shadow: none;
+    transform: none;
+}
+
+@media (max-width: 900px) {
+    .register-card {
+        width: min(100%, 700px);
+        min-height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .register-brand-panel {
+        min-height: auto;
+        padding: 29px 32px 24px;
+    }
+
+    .register-form-panel {
+        padding: 37px 32px 34px;
+    }
+}
+
+@media (max-width: 520px) {
+    .register-brand-panel {
+        padding: 24px 22px 20px;
+    }
+
+    .register-form-panel {
+        padding: 30px 22px 26px;
+    }
+
+    .register-password-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
