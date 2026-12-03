@@ -64,10 +64,17 @@
         <section class="auth-form-panel">
             <div class="auth-form-content">
                 <div class="form-intro">
-                    <span class="auth-form-badge">CUSTOMER PORTAL</span>
+                    <span class="auth-form-badge">ROLE-BASED SIGN IN</span>
                     <h2 class="auth-title">Welcome back</h2>
-                    <p class="auth-subtitle">Sign in to continue to your DWS account.</p>
+                    <p class="auth-subtitle">Use one secure sign-in. Your account role opens the correct workspace.</p>
                 </div>
+
+                @if (TempData["RegistrationMessage"] is string registrationMessage)
+                {
+                    <div class="auth-registration-notice" role="status">
+                        @registrationMessage
+                    </div>
+                }
 
                 <div asp-validation-summary="ModelOnly" class="auth-validation-summary" role="alert"></div>
 
