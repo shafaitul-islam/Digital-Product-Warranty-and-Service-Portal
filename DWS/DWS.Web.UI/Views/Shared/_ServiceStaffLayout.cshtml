@@ -1,6 +1,5 @@
 ﻿@{
     Layout = null;
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var staffEmail = User.Identity?.Name ?? "Service Man";
     var initial = string.IsNullOrWhiteSpace(staffEmail)
         ? "S"
