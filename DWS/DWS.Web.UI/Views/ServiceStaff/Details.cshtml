@@ -1,0 +1,171 @@
+﻿@model DWS.Web.UI.Models.ViewModels.ServiceStaffRequestDetailsViewModel
+@{
+    ViewData["Title"] = "Request #" + Model.ServiceRequestId;
+    Layout = "_ServiceStaffLayout";
+}
+@functions {
+    private static string StatusClass(string status) => status switch
+    {
+        "Assigned" => "staff-status-assigned",
+        "InProgress" => "staff-status-inprogress",
+        "Completed" => "staff-status-completed",
+        _ => "staff-status"
+    };
+
+    private static string DisplayStatus(string status) =>
+        status == "InProgress" ? "In progress" : status;
+}
+<section class="staff-page-heading">
+    <div>
+        <span class="eyebrow">ASSIGNED SERVICE REQUEST</span>
+        <h1>Request #@Model.ServiceRequestId</h1>
+        <p>@Model.IssueTitle</p>
+    </div>
+    <div class="staff-heading-actions">
+        <a asp-controller="ServiceStaff" asp-action="Dashboard" class="staff-btn">Back to assigned work</a>
+        <a asp-controller="ServiceStaff" asp-action="UpdateRequest" asp-route-id="@Model.ServiceRequestId" class="staff-btn staff-btn-primary">
+            @(Model.Status == "Completed" ? "Add work note" : "Update request")
+        </a>
+    </div>
+</section>
+
+<div class="staff-detail-grid">
+    <div>
+        <section class="staff-panel">
+            <header class="staff-panel-header">
+                <div><h2>Issue details</h2><p>Information submitted by the customer</p></div>
+                <span class="staff-status @StatusClass(Model.Status)">@DisplayStatus(Model.Status)</span>
+            </header>
+            <div class="staff-detail-body">
+                <div class="staff-info-list">
+                    <div class="staff-info-item">
+                        <span>Request date</span>
+                        <strong>@Model.RequestDate.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</strong>
+                    </div>
+                    <div class="staff-info-item">
+                        <span>Assigned on</span>
+                        <strong>@(Model.AssignedAt?.ToLocalTime().ToString("dd MMM yyyy, h:mm tt") ?? "Not recorded")</strong>
+                    </div>
+                    <div class="staff-info-item">
+                        <span>Product</span>
+                        <strong>@Model.BrandName @Model.ProductName</strong>
+                    </div>
+                    <div class="staff-info-item">
+                        <span>Model number</span>
+                        <strong>@Model.ModelNumber</strong>
+                    </div>
+                    <div class="staff-info-item">
+                        <span>Serial number</span>
+                        <strong>@Model.SerialNumber</strong>
+                    </div>
+                    <div class="staff-info-item">
+                        <span>Warranty</span>
+                        <strong>
+                            @if (Model.HasActiveWarranty)
+                            {
+                                <span class="staff-status staff-status-completed">Active until @Model.WarrantyEndDate?.ToString("dd MMM yyyy")</span>
+                            }
+                            else if (Model.WarrantyEndDate.HasValue)
+                            {
+                                <span>Expired on @Model.WarrantyEndDate.Value.ToString("dd MMM yyyy")</span>
+                            }
+                            else
+                            {
+                                <span>No warranty record</span>
+                            }
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="staff-description">
+                    <strong>Reported issue</strong>
+                    <p>@Model.IssueDescription</p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.CustomerNotes))
+                {
+                    <div class="staff-description">
+                        <strong>Customer notes</strong>
+                        <p>@Model.CustomerNotes</p>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.AdminRemarks))
+                {
+                    <div class="staff-description">
+                        <strong>Admin remarks</strong>
+                        <p>@Model.AdminRemarks</p>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.StaffNotes))
+                {
+                    <div class="staff-description">
+                        <strong>Latest work note</strong>
+                        <p>@Model.StaffNotes</p>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="staff-panel staff-panel-spaced">
+            <header class="staff-panel-header">
+                <div><h2>Request history</h2><p>Status and work updates recorded for this request</p></div>
+            </header>
+            <div class="staff-detail-body">
+                @if (Model.History.Count == 0)
+                {
+                    <p class="staff-muted mb-0">No additional history has been recorded yet.</p>
+                }
+                else
+                {
+                    <div class="staff-history">
+                        @foreach (var item in Model.History)
+                        {
+                            <article class="staff-history-item">
+                                <strong>
+                                    @if (!string.IsNullOrWhiteSpace(item.PreviousStatus))
+                                    {
+                                        @DisplayStatus(item.PreviousStatus)
+                                        <span> → </span>
+                                    }
+                                    @DisplayStatus(item.NewStatus)
+                                </strong>
+                                <small>@item.UpdatedByName · @item.UpdatedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</small>
+                                @if (!string.IsNullOrWhiteSpace(item.Remarks))
+                                {
+                                    <p>@item.Remarks</p>
+                                }
+                            </article>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <aside>
+        <section class="staff-panel">
+            <header class="staff-panel-header">
+                <div><h2>Customer</h2><p>Contact information for this request</p></div>
+            </header>
+            <div class="staff-detail-body">
+                <div class="staff-info-item">
+                    <span>Customer name</span>
+                    <strong>@Model.CustomerName</strong>
+                </div>
+                <div class="staff-info-item staff-info-spaced">
+                    <span>Email</span>
+                    <strong>@Model.CustomerEmail</strong>
+                </div>
+                @if (Model.Status != "Completed")
+                {
+                    <a asp-controller="ServiceStaff" asp-action="UpdateRequest" asp-route-id="@Model.ServiceRequestId" class="staff-btn staff-btn-primary staff-full-btn">Update progress</a>
+                }
+                else
+                {
+                    <div class="staff-complete-note">This request is marked as completed. You can still add a final work note.</div>
+                    <a asp-controller="ServiceStaff" asp-action="UpdateRequest" asp-route-id="@Model.ServiceRequestId" class="staff-btn staff-full-btn">Add work note</a>
+                }
+            </div>
+        </section>
+    </aside>
+</div>
