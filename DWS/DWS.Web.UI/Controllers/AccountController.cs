@@ -131,7 +131,14 @@ public class AccountController : Controller
 
         if (!account.IsActive)
         {
-            if (await _userManager.IsInRoleAsync(account, UserRoles.ServiceStaff))
+            // Verify the password before explaining that a staff account is pending.
+            var inactivePasswordResult = await _signInManager.CheckPasswordSignInAsync(
+                account,
+                model.Password,
+                lockoutOnFailure: true);
+
+            if (inactivePasswordResult.Succeeded &&
+                await _userManager.IsInRoleAsync(account, UserRoles.ServiceStaff))
             {
                 ModelState.AddModelError(
                     string.Empty,
