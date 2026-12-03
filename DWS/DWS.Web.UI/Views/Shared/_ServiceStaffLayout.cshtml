@@ -1,9 +1,11 @@
-﻿@{
+@* Shared layout for Service Man pages. It keeps assigned work easy to reach. *@
+@{
     Layout = null;
     var staffEmail = User.Identity?.Name ?? "Service Man";
     var initial = string.IsNullOrWhiteSpace(staffEmail)
         ? "S"
         : staffEmail.Trim()[0].ToString().ToUpperInvariant();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -14,6 +16,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/service-staff.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/portal-design.css" asp-append-version="true" />
 </head>
 <body class="staff-theme">
     <div class="staff-app">
@@ -28,21 +31,22 @@
 
             <span class="staff-nav-label">WORKSPACE</span>
             <nav class="staff-nav" aria-label="Service staff navigation">
-                <a asp-controller="ServiceStaff" asp-action="Dashboard"
-                   class="active">
-                    <span aria-hidden="true">▦</span>
+                <a asp-controller="ServiceStaff" asp-action="Dashboard" class="@(currentAction == "Dashboard" ? "active" : "")">
+                    <span aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>
+                    </span>
                     My assigned work
                 </a>
             </nav>
 
             <div class="staff-sidebar-foot">
                 <div class="staff-help">
-                    <strong>Work safely</strong>
-                    <p>Update a request only after checking the product and the reported issue.</p>
+                    <strong>Before updating a request</strong>
+                    <p>Check the product and reported issue. Add a short work note when the status changes.</p>
                 </div>
                 <form asp-controller="Account" asp-action="Logout" method="post">
                     <button type="submit" class="staff-signout">
-                        <span aria-hidden="true">↗</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" /></svg>
                         Sign out
                     </button>
                 </form>
