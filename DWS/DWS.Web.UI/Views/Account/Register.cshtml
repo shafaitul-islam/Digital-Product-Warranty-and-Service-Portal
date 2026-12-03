@@ -100,16 +100,41 @@
         <section class="auth-form-panel register-form-panel">
             <div class="auth-form-content register-form-content">
                 <div class="form-intro">
-                    <span class="auth-form-badge">CUSTOMER REGISTRATION</span>
+                    <span class="auth-form-badge">ACCOUNT REGISTRATION</span>
                     <h2 class="auth-title">Create your account</h2>
                     <p class="auth-subtitle">
-                        Enter your details to get started with DWS.
+                        Choose your portal type and enter your account details.
                     </p>
                 </div>
 
                 @* Shows validation errors returned by the server. *@
                 <div asp-validation-summary="ModelOnly"
                      class="auth-validation-summary" role="alert"></div>
+
+                @* Lets each person choose the workspace they need. *@
+                <div class="account-role-section">
+                    <label class="auth-label">I want to register as</label>
+                    <div class="account-role-grid">
+                        <label class="account-role-option">
+                            <input asp-for="AccountType" type="radio" value="Customer" />
+                            <span class="account-role-copy">
+                                <strong>Customer</strong>
+                                <small>Register products, check warranties and request service.</small>
+                            </span>
+                        </label>
+                        <label class="account-role-option">
+                            <input asp-for="AccountType" type="radio" value="ServiceStaff" />
+                            <span class="account-role-copy">
+                                <strong>Service Man</strong>
+                                <small>Receive assigned repair work and update service progress.</small>
+                            </span>
+                        </label>
+                    </div>
+                    <span asp-validation-for="AccountType" class="auth-field-error"></span>
+                    <p class="account-role-note">
+                        Service Man accounts stay inactive until an administrator approves them.
+                    </p>
+                </div>
 
                 @* Sends the registration details to AccountController. *@
                 <form asp-controller="Account"
