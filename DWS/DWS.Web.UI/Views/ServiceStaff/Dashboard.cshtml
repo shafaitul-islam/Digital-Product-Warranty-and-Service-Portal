@@ -1,56 +1,76 @@
-@model DWS.Web.UI.Models.ViewModels.ServiceStaffDashboardViewModel
-@* Purpose: Shows the requests assigned to the signed-in service staff member. *@
+﻿@model DWS.Web.UI.Models.ViewModels.ServiceStaffDashboardViewModel
 @{
-    ViewData["Title"] = "Service Staff Workspace";
+    ViewData["Title"] = "My assigned work";
+    Layout = "_ServiceStaffLayout";
 }
+@functions {
+    private static string StatusClass(string status) => status switch
+    {
+        "Assigned" => "staff-status-assigned",
+        "InProgress" => "staff-status-inprogress",
+        "Completed" => "staff-status-completed",
+        _ => "staff-status"
+    };
 
-<div class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    private static string DisplayStatus(string status) =>
+        status == "InProgress" ? "In progress" : status;
+}
+<section class="staff-page-heading">
+    <div>
+        <span class="eyebrow">SERVICE TEAM</span>
+        <h1>Welcome, @Model.StaffName</h1>
+        <p>Review your assigned jobs, check product details and keep customers informed as work progresses.</p>
+    </div>
+</section>
+
+<section class="staff-stat-grid" aria-label="Work summary">
+    <article class="staff-stat"><span>Total assigned</span><strong>@Model.TotalAssigned</strong></article>
+    <article class="staff-stat"><span>Awaiting work</span><strong>@Model.AwaitingWork</strong></article>
+    <article class="staff-stat"><span>In progress</span><strong>@Model.InProgress</strong></article>
+    <article class="staff-stat"><span>Completed</span><strong>@Model.Completed</strong></article>
+</section>
+
+<section class="staff-panel">
+    <header class="staff-panel-header">
         <div>
-            <span class="text-success fw-semibold small text-uppercase">Service team workspace</span>
-            <h1 class="h3 fw-bold mt-2 mb-1">Welcome, @Model.StaffName</h1>
-            <p class="text-secondary mb-0">Review the service requests assigned to you.</p>
+            <h2>My assigned service requests</h2>
+            <p>Jobs assigned to your staff account by an administrator</p>
         </div>
-        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Public home</a>
-    </div>
+        <span class="staff-status">@Model.Requests.Count request(s)</span>
+    </header>
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><div class="small text-secondary">Total assigned</div><div class="fs-3 fw-bold">@Model.TotalAssigned</div></div></div></div>
-        <div class="col-6 col-lg-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><div class="small text-secondary">Assigned</div><div class="fs-3 fw-bold text-primary">@Model.AwaitingWork</div></div></div></div>
-        <div class="col-6 col-lg-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><div class="small text-secondary">In progress</div><div class="fs-3 fw-bold text-warning">@Model.InProgress</div></div></div></div>
-        <div class="col-6 col-lg-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><div class="small text-secondary">Completed</div><div class="fs-3 fw-bold text-success">@Model.Completed</div></div></div></div>
-    </div>
-
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-            <strong>My assigned service requests</strong>
-            <span class="badge text-bg-success">@Model.Requests.Count request(s)</span>
+    @if (Model.Requests.Count == 0)
+    {
+        <div class="staff-empty">
+            <div class="staff-empty-mark" aria-hidden="true">▤</div>
+            <h3>No assigned requests</h3>
+            <p>New jobs assigned by the administrator will appear here. You do not need to create a request yourself.</p>
         </div>
-        <div class="table-responsive">
-            @* Shows the records returned by the controller. *@
-            <table class="table align-middle mb-0">
-                <thead class="table-light"><tr><th>Request</th><th>Product</th><th>Customer</th><th>Submitted</th><th>Status</th></tr></thead>
+    }
+    else
+    {
+        <div class="staff-table-wrap">
+            <table class="staff-table">
+                <thead>
+                    <tr><th>Request</th><th>Product</th><th>Customer</th><th>Received</th><th>Status</th><th></th></tr>
+                </thead>
                 <tbody>
-                @if (Model.Requests.Count == 0)
-                {
-                    <tr><td colspan="5" class="text-center text-secondary py-5">No service requests have been assigned to you yet.</td></tr>
-                }
-                else
-                {
                     @foreach (var request in Model.Requests)
                     {
                         <tr>
-                            <td><strong>#@request.ServiceRequestId</strong><div class="small text-secondary">@request.IssueTitle</div></td>
-                            <td>@request.ProductName<div class="small text-secondary">@request.ModelNumber · @request.SerialNumber</div></td>
+                            <td><strong>#@request.ServiceRequestId · @request.IssueTitle</strong></td>
+                            <td><strong>@request.ProductName</strong><small>@request.ModelNumber · @request.SerialNumber</small></td>
                             <td>@request.CustomerName</td>
                             <td>@request.RequestDate.ToLocalTime().ToString("dd MMM yyyy")</td>
-                            <td><span class="badge text-bg-light border">@request.Status</span></td>
+                            <td><span class="staff-status @StatusClass(request.Status)">@DisplayStatus(request.Status)</span></td>
+                            <td>
+                                <a asp-controller="ServiceStaff" asp-action="Details"
+                                   asp-route-id="@request.ServiceRequestId" class="staff-btn">Open request</a>
+                            </td>
                         </tr>
                     }
-                }
                 </tbody>
             </table>
         </div>
-    </div>
-    <p class="small text-secondary mt-3">For status changes or reassignment, contact an administrator. This workspace currently displays your assigned work only.</p>
-</div>
+    }
+</section>
