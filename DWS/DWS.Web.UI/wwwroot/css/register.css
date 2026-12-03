@@ -272,3 +272,17 @@
         min-height: 0;
     }
 }
+
+
+.account-role-section {
+    min-width: 0;
+    padding: 0;
+    margin: 0 0 18px;
+    border: 0;
+}
+
+.account-role-section legend {
+    float: none;
+    width: auto;
+    padding: 0;
+}
