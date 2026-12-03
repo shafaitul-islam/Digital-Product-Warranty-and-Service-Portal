@@ -44,7 +44,7 @@
                     </div>
                     <div class="staff-info-item">
                         <span>Assigned on</span>
-                        <strong>@(Model.AssignedAt?.ToLocalTime().ToString("dd MMM yyyy, h:mm tt") ?? "Not recorded")</strong>
+                        <strong>@(Model.AssignedAt.HasValue ? Model.AssignedAt.Value.ToLocalTime().ToString("dd MMM yyyy, h:mm tt") : "Not recorded")</strong>
                     </div>
                     <div class="staff-info-item">
                         <span>Product</span>
