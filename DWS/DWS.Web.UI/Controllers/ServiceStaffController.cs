@@ -215,13 +215,26 @@ public class ServiceStaffController : Controller
             return View(model);
         }
 
-        // Completed requests cannot be reopened by service staff.
-        if (request.Status == ServiceRequestStatus.Completed &&
-            model.Status != ServiceRequestStatus.Completed)
+        // Staff can move work forward, but cannot roll a request back.
+        var validTransition = request.Status switch
+        {
+            ServiceRequestStatus.Assigned =>
+                model.Status is ServiceRequestStatus.Assigned
+                    or ServiceRequestStatus.InProgress
+                    or ServiceRequestStatus.Completed,
+            ServiceRequestStatus.InProgress =>
+                model.Status is ServiceRequestStatus.InProgress
+                    or ServiceRequestStatus.Completed,
+            ServiceRequestStatus.Completed =>
+                model.Status == ServiceRequestStatus.Completed,
+            _ => false
+        };
+
+        if (!validTransition)
         {
             ModelState.AddModelError(
                 nameof(model.Status),
-                "A completed request cannot be reopened by service staff. Contact an administrator.");
+                "A request can move from Assigned to In Progress, then to Completed. It cannot move backwards.");
             return View(model);
         }
 
