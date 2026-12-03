@@ -1,0 +1,49 @@
+﻿@model DWS.Web.UI.Models.ViewModels.UpdateServiceStaffRequestViewModel
+@{
+    ViewData["Title"] = "Update request";
+    Layout = "_ServiceStaffLayout";
+}
+<section class="staff-page-heading">
+    <div>
+        <span class="eyebrow">SERVICE WORKFLOW</span>
+        <h1>Update request #@Model.ServiceRequestId</h1>
+        <p>Record the current progress and leave a note for the customer.</p>
+    </div>
+</section>
+
+<section class="staff-form-panel">
+    <h2>Work update</h2>
+    <p>Only the status and staff notes can be changed from the service staff portal.</p>
+
+    <form asp-controller="ServiceStaff" asp-action="UpdateRequest" method="post">
+        <input asp-for="ServiceRequestId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="staff-form-summary"></div>
+
+        <div class="staff-form-field">
+            <label asp-for="Status">Request status</label>
+            <select asp-for="Status" class="form-select">
+                <option value="Assigned" selected="@(Model.Status == DWS.Entities.Enums.ServiceRequestStatus.Assigned)">Assigned</option>
+                <option value="InProgress" selected="@(Model.Status == DWS.Entities.Enums.ServiceRequestStatus.InProgress)">In progress</option>
+                <option value="Completed" selected="@(Model.Status == DWS.Entities.Enums.ServiceRequestStatus.Completed)">Completed</option>
+            </select>
+            <span asp-validation-for="Status" class="staff-form-error"></span>
+            <small class="staff-form-help">You can move a request from Assigned to In progress, then to Completed. Completed requests cannot be reopened here.</small>
+        </div>
+
+        <div class="staff-form-field">
+            <label asp-for="StaffNotes">Work notes for the customer</label>
+            <textarea asp-for="StaffNotes" class="form-control" rows="6" placeholder="Describe the work completed, checks performed or next steps."></textarea>
+            <span asp-validation-for="StaffNotes" class="staff-form-error"></span>
+            <small class="staff-form-help">The customer will be able to read this note in their service request page.</small>
+        </div>
+
+        <div class="staff-form-actions">
+            <a asp-controller="ServiceStaff" asp-action="Details" asp-route-id="@Model.ServiceRequestId" class="staff-btn">Cancel</a>
+            <button type="submit" class="staff-btn staff-btn-primary">Save update</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
