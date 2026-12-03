@@ -17,219 +17,7 @@
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
           rel="stylesheet" />
-
-    <style>
-            :root {
-                --sidebar-width: 260px;
-                --sidebar-bg: #111827;
-                --sidebar-hover: #1f2937;
-                --primary-color: #4f46e5;
-                --body-bg: #f5f7fb;
-                --text-color: #1f2937;
-            }
-
-            * {
-                box-sizing: border-box;
-            }
-
-            body {
-                margin: 0;
-                font-family: 'Segoe UI', sans-serif;
-                background: var(--body-bg);
-                color: var(--text-color);
-            }
-
-            /* Sidebar */
-            .admin-sidebar {
-                width: var(--sidebar-width);
-                height: 100vh;
-                position: fixed;
-                top: 0;
-                left: 0;
-                background: var(--sidebar-bg);
-                color: white;
-                padding: 24px 16px;
-                overflow-y: auto;
-                z-index: 1000;
-            }
-
-            .brand {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 0 10px 28px;
-                font-size: 21px;
-                font-weight: 700;
-                color: white;
-                text-decoration: none;
-            }
-
-            .brand-icon {
-                width: 42px;
-                height: 42px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: var(--primary-color);
-                border-radius: 12px;
-                font-size: 22px;
-            }
-
-            .sidebar-label {
-                font-size: 11px;
-                text-transform: uppercase;
-                color: #9ca3af;
-                letter-spacing: 1.2px;
-                margin: 18px 12px 10px;
-            }
-
-            .sidebar-menu {
-                list-style: none;
-                padding: 0;
-                margin: 0;
-            }
-
-            .sidebar-menu li {
-                margin-bottom: 5px;
-            }
-
-            .sidebar-menu a {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 12px;
-                color: #cbd5e1;
-                text-decoration: none;
-                border-radius: 8px;
-                transition: 0.2s;
-                font-size: 14px;
-            }
-
-            .sidebar-menu a:hover {
-                background: var(--sidebar-hover);
-                color: white;
-            }
-
-            .sidebar-logout {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                width: 100%;
-                padding: 12px;
-                border: 0;
-                border-radius: 8px;
-                background: transparent;
-                color: #cbd5e1;
-                text-align: left;
-                font: inherit;
-                font-size: 14px;
-                transition: 0.2s;
-            }
-
-            .sidebar-logout:hover {
-                background: var(--sidebar-hover);
-                color: white;
-            }
-
-            .sidebar-logout i {
-                width: 22px;
-                font-size: 18px;
-            }
-
-            .sidebar-menu a.active {
-                background: var(--primary-color);
-                color: white;
-            }
-
-            .sidebar-menu i {
-                font-size: 18px;
-                width: 22px;
-            }
-
-            /* Main area */
-            .admin-main {
-                margin-left: var(--sidebar-width);
-                min-height: 100vh;
-            }
-
-            /* Top Navbar */
-            .admin-navbar {
-                height: 72px;
-                background: white;
-                border-bottom: 1px solid #e5e7eb;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 0 30px;
-                position: sticky;
-                top: 0;
-                z-index: 900;
-            }
-
-            .navbar-search {
-                max-width: 350px;
-                width: 100%;
-            }
-
-            .navbar-search input {
-                background: #f3f4f6;
-                border: none;
-                padding: 10px 14px;
-                border-radius: 8px;
-            }
-
-            .admin-profile {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .profile-avatar {
-                width: 40px;
-                height: 40px;
-                border-radius: 50%;
-                background: #e0e7ff;
-                color: #4338ca;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                font-weight: 700;
-            }
-
-            /* Page Content */
-            .admin-content {
-                padding: 30px;
-            }
-
-            /* Mobile responsive */
-            .sidebar-toggle {
-                display: none;
-            }
-
-            @@media (max-width: 991px) {
-                .admin-sidebar {
-                    transform: translateX(-100%);
-                    transition: transform 0.3s ease;
-                }
-
-                .admin-sidebar.show {
-                    transform: translateX(0);
-                }
-
-                .admin-main {
-                    margin-left: 0;
-                }
-
-                .sidebar-toggle {
-                    display: inline-block;
-                }
-
-                .admin-content {
-                    padding: 20px;
-                }
-            }
-    </style>
-    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
 </head>
 
 <body class="dws-admin-theme">
@@ -356,8 +144,9 @@
 
             <div class="d-flex align-items-center gap-3">
 
-                <button class="btn btn-light sidebar-toggle"
-                        id="sidebarToggle">
+                <button type="button" class="btn btn-light sidebar-toggle"
+                        id="sidebarToggle" aria-label="Open admin navigation"
+                        aria-controls="adminSidebar" aria-expanded="false">
                     <i class="bi bi-list fs-5"></i>
                 </button>
 
@@ -403,13 +192,26 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-            // Toggle sidebar on mobile devices
-            const sidebarToggle = document.getElementById('sidebarToggle');
-            const adminSidebar = document.getElementById('adminSidebar');
+        // Opens and closes the sidebar on small screens.
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const adminSidebar = document.getElementById('adminSidebar');
 
+        if (sidebarToggle && adminSidebar) {
             sidebarToggle.addEventListener('click', function () {
-                adminSidebar.classList.toggle('show');
+                const isOpen = adminSidebar.classList.toggle('show');
+                sidebarToggle.setAttribute('aria-expanded', String(isOpen));
+                sidebarToggle.setAttribute('aria-label', isOpen ? 'Close admin navigation' : 'Open admin navigation');
             });
+
+            // Escape closes the menu when the user is on a small screen.
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && adminSidebar.classList.contains('show')) {
+                    adminSidebar.classList.remove('show');
+                    sidebarToggle.setAttribute('aria-expanded', 'false');
+                    sidebarToggle.setAttribute('aria-label', 'Open admin navigation');
+                }
+            });
+        }
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
