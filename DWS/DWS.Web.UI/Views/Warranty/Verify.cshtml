@@ -1,0 +1,83 @@
+@model DWS.Web.UI.Models.ViewModels.WarrantyVerificationViewModel
+@* Public page shown after a warranty QR code is scanned. *@
+@{
+    ViewData["Title"] = "Warranty Verification";
+    ViewData["FullWidthPage"] = true;
+}
+<link rel="stylesheet" href="~/css/warranty-verification.css" asp-append-version="true" />
+
+<main class="warranty-verify-page">
+    <section class="warranty-verify-sheet">
+        <header class="warranty-verify-header">
+            <span class="warranty-verify-mark">DWS</span>
+            <span>DIGITAL WARRANTY AND SERVICE PORTAL</span>
+        </header>
+
+        @if (!Model.IsFound)
+        {
+            <div class="warranty-verify-result">
+                <p class="warranty-verify-kicker">WARRANTY LOOKUP</p>
+                <h1>Warranty record not found</h1>
+                <p class="warranty-verify-copy">
+                    This QR code does not match a warranty record. Check that the code
+                    belongs to a DWS warranty and contact the issuing seller if needed.
+                </p>
+                <span class="warranty-status warranty-status-invalid">Not found</span>
+            </div>
+        }
+        else
+        {
+            <div class="warranty-verify-result">
+                <p class="warranty-verify-kicker">WARRANTY LOOKUP</p>
+                <div class="warranty-verify-title-row">
+                    <div>
+                        <h1>Warranty details</h1>
+                        <p class="warranty-verify-copy">The information below was checked against the DWS warranty database.</p>
+                    </div>
+                    <span class="warranty-status @(Model.IsValid ? "warranty-status-valid" : "warranty-status-invalid")">
+                        @Model.Status
+                    </span>
+                </div>
+
+                <dl class="warranty-verify-details">
+                    <div>
+                        <dt>Product</dt>
+                        <dd>@Model.BrandName @Model.ProductName</dd>
+                    </div>
+                    <div>
+                        <dt>Model number</dt>
+                        <dd>@Model.ModelNumber</dd>
+                    </div>
+                    <div>
+                        <dt>Serial number</dt>
+                        <dd>@Model.SerialNumber</dd>
+                    </div>
+                    <div>
+                        <dt>Purchase date</dt>
+                        <dd>@Model.PurchaseDate?.ToString("dd MMM yyyy")</dd>
+                    </div>
+                    <div>
+                        <dt>Warranty starts</dt>
+                        <dd>@Model.WarrantyStartDate?.ToString("dd MMM yyyy")</dd>
+                    </div>
+                    <div>
+                        <dt>Warranty ends</dt>
+                        <dd>@Model.WarrantyEndDate?.ToString("dd MMM yyyy")</dd>
+                    </div>
+                    <div>
+                        <dt>Warranty duration</dt>
+                        <dd>@Model.DurationInMonths months</dd>
+                    </div>
+                </dl>
+                <p class="warranty-verify-time">
+                    Checked on @Model.VerifiedAtUtc.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")
+                </p>
+            </div>
+        }
+
+        <footer class="warranty-verify-footer">
+            <span>Digital Warranty &amp; Service Portal</span>
+            <a asp-controller="Home" asp-action="Index">DWS home</a>
+        </footer>
+    </section>
+</main>

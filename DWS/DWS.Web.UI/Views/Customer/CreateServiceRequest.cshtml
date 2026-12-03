@@ -1,0 +1,76 @@
+﻿@using DWS.Web.UI.Models.ViewModels
+@model CreateCustomerServiceRequestViewModel
+@{
+    ViewData["Title"] = "New service request";
+    Layout = "_CustomerLayout";
+}
+<section class="customer-page-heading">
+    <div>
+        <span class="eyebrow">AFTER-SALES SUPPORT</span>
+        <h1>New service request</h1>
+        <p>Tell the service team what is wrong with your product.</p>
+    </div>
+</section>
+
+<section class="customer-form-panel">
+    <div class="customer-form-intro">
+        <h2>Request details</h2>
+        <p>Only products approved under your account can be selected.</p>
+    </div>
+
+    @if (Model.AvailableProducts.Count == 0)
+    {
+        <div class="customer-empty customer-form-empty">
+            <div class="customer-empty-mark" aria-hidden="true">⌁</div>
+            <h3>No approved products available</h3>
+            <p>A service request can be created after one of your product registrations is approved.</p>
+            <a asp-controller="Customer" asp-action="MyProducts" class="customer-btn">Check product registrations</a>
+        </div>
+    }
+    else
+    {
+        <form asp-controller="Customer" asp-action="CreateServiceRequest" method="post">
+            <div asp-validation-summary="ModelOnly" class="customer-form-summary"></div>
+
+            <div class="customer-form-field">
+                <label asp-for="ProductRegistrationId"></label>
+                <select asp-for="ProductRegistrationId" asp-items="Model.AvailableProducts" class="form-select">
+                    <option value="0">Choose an approved product</option>
+                </select>
+                <span asp-validation-for="ProductRegistrationId" class="customer-form-error"></span>
+            </div>
+
+            <div class="customer-form-field">
+                <label asp-for="IssueTitle"></label>
+                <input asp-for="IssueTitle" class="form-control" placeholder="For example: Device does not turn on" />
+                <span asp-validation-for="IssueTitle" class="customer-form-error"></span>
+            </div>
+
+            <div class="customer-form-field">
+                <label asp-for="IssueDescription"></label>
+                <textarea asp-for="IssueDescription" class="form-control" placeholder="Describe the issue and when it started."></textarea>
+                <span asp-validation-for="IssueDescription" class="customer-form-error"></span>
+            </div>
+
+            <div class="customer-form-field">
+                <label asp-for="CustomerNotes"></label>
+                <textarea asp-for="CustomerNotes" class="form-control" placeholder="Add any helpful details (optional)."></textarea>
+                <span asp-validation-for="CustomerNotes" class="customer-form-error"></span>
+            </div>
+
+            <div class="customer-form-note">
+                <strong>What happens next?</strong>
+                <p>Your request will be saved with a Pending status. You can follow its progress from the Service requests page.</p>
+            </div>
+
+            <div class="customer-form-actions">
+                <a asp-controller="Customer" asp-action="ServiceRequests" class="customer-btn">Cancel</a>
+                <button type="submit" class="customer-btn customer-btn-primary">Submit service request</button>
+            </div>
+        </form>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

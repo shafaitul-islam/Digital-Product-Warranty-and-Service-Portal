@@ -1,0 +1,26 @@
+@* Purpose: Shows a message when a user does not have permission to open a page. *@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-5">
+                    <div class="display-1 fw-bold text-danger mb-3">403</div>
+                    <h1 class="h3 mb-3">Access denied</h1>
+                    <p class="text-muted mb-4">
+                        You do not have permission to view this page.
+                        Sign in with an account that has the required role.
+                    </p>
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Return to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

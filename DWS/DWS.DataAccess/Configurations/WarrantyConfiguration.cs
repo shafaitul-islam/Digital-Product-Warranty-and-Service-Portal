@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Maps the warranty fields and rules to the database.
+
 using DWS.Entities.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

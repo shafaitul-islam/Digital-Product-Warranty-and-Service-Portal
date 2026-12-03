@@ -1,4 +1,5 @@
-﻿using System;
+﻿// Purpose: Holds data shown on the service request or staff dashboard pages.
+using System;
 
 namespace DWS.Web.UI.Models.ViewModels
 {
@@ -10,18 +11,25 @@ namespace DWS.Web.UI.Models.ViewModels
 
         // Customer information.
         public string CustomerName { get; set; } = string.Empty;
+        // Stores the customer email.
         public string CustomerEmail { get; set; } = string.Empty;
 
         // Product information.
         public string ProductName { get; set; } = string.Empty;
+        // Stores the serial number.
         public string SerialNumber { get; set; } = string.Empty;
+        // Stores the purchase date.
         public DateTime PurchaseDate { get; set; }
 
         // Service request information.
         public string IssueTitle { get; set; } = string.Empty;
+        // Stores the issue description.
         public string IssueDescription { get; set; } = string.Empty;
+        // Stores the customer notes.
         public string CustomerNotes { get; set; } = string.Empty;
+        // Stores the request date.
         public DateTime RequestDate { get; set; }
+        // Stores the status.
         public string Status { get; set; } = string.Empty;
 
         // Staff assignment information.
@@ -29,11 +37,14 @@ namespace DWS.Web.UI.Models.ViewModels
 
         // Warranty information.
         public DateTime? WarrantyStartDate { get; set; }
+        // Stores the warranty end date.
         public DateTime? WarrantyEndDate { get; set; }
+        // Stores the is warranty active.
         public bool IsWarrantyActive { get; set; }
 
         // Admin and staff remarks.
         public string AdminRemarks { get; set; } = string.Empty;
+        // Stores the staff notes.
         public string StaffNotes { get; set; } = string.Empty;
     }
 }

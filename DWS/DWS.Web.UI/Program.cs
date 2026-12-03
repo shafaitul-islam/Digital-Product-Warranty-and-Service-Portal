@@ -1,12 +1,12 @@
+// Purpose: Sets up the web app, services, security and request pipeline.
 
 using DWS.DataAccess.Context;
 using DWS.DataAccess.DependencyInjection;
 using DWS.Entities.Models;
-using DWS.Facade.Interfaces;
-using DWS.Facade.Services;
-using DWS.Framework.Configurations;
+using DWS.Facade.DependencyInjection;
 using DWS.Web.UI.Seeders;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
 
 // Creates the application builder.
 var builder = WebApplication.CreateBuilder(args);
@@ -22,14 +22,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 // Registers the database context, repositories, and Unit of Work.
 builder.Services.AddDataAccessServices(connectionString);
 
-// Binds EmailSettings to the configuration section.
-// In Development, Gmail credentials are loaded from User Secrets.
-builder.Services.Configure<EmailSettings>(
-    builder.Configuration.GetSection("EmailSettings"));
-
-// Registers the email service for dependency injection.
-// Scoped lifetime creates one service instance per HTTP request.
-builder.Services.AddScoped<IEmailService, EmailService>();
+// Registers application facade services such as email and brand operations.
+builder.Services.AddFacadeServices();
 
 // Configures ASP.NET Core Identity with ApplicationUser and integer-based roles.
 builder.Services
@@ -45,15 +39,19 @@ builder.Services
         // Ensures each user has a unique email address.
         options.User.RequireUniqueEmail = true;
 
-        // Email confirmation is not required until an email service is configured.
+        // Temporarily locks accounts after repeated failed password attempts.
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+        // Email confirmation is not required for the current application workflow.
         options.SignIn.RequireConfirmedEmail = false;
     })
     // Stores Identity users and roles in the application's SQL Server database.
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    // Enables Identity token generation for password reset operations.
-    .AddDefaultTokenProviders();
+    .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// Configures the authentication cookie.
+// Configures the authentication cookie while keeping Identity's default
+// security-stamp validation event intact.
 builder.Services.ConfigureApplicationCookie(options =>
 {
     // Redirects unauthenticated users to the Login page.
@@ -88,8 +86,51 @@ app.UseHttpsRedirection();
 // Enables routing.
 app.UseRouting();
 
-// Checks the user's authentication cookie.
+// Checks the user's authentication cookie. Identity's built-in cookie
+// validation and security-stamp checks remain enabled.
 app.UseAuthentication();
+
+// Rejects disabled accounts and stale role claims before authorization runs.
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var userManager = context.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+        var principal = context.User;
+        var user = await userManager.GetUserAsync(principal);
+
+        var rejectAuthentication = user == null || !user.IsActive;
+
+        if (!rejectAuthentication && user != null)
+        {
+            var currentRoles = await userManager.GetRolesAsync(user);
+            var principalRoles = principal.FindAll(
+                    System.Security.Claims.ClaimTypes.Role)
+                .Select(claim => claim.Value)
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(role => role, StringComparer.Ordinal)
+                .ToArray();
+
+            var databaseRoles = currentRoles
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(role => role, StringComparer.Ordinal)
+                .ToArray();
+
+            rejectAuthentication = !principalRoles.SequenceEqual(databaseRoles);
+        }
+
+        if (rejectAuthentication)
+        {
+            await context.SignOutAsync(
+                Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme);
+            context.User = new System.Security.Claims.ClaimsPrincipal(
+                new System.Security.Claims.ClaimsIdentity());
+        }
+    }
+
+    await next();
+});
 
 // Applies authorization rules after authentication.
 app.UseAuthorization();

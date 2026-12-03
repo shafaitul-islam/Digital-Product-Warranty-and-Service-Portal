@@ -1,4 +1,5 @@
 ﻿@model DWS.Web.UI.Models.ViewModels.ServiceRequestDetailsViewModel
+@* Purpose: Shows the full details of one service request. *@
 
 @{
     // Use the admin layout for the sidebar and navigation.
@@ -28,13 +29,17 @@
             <p>Review customer information and service request details.</p>
         </div>
 
-        <div class="details-header-right">
+        <div class="details-header-right d-flex align-items-center gap-2 flex-wrap">
             <span class="details-status-badge @statusClass">
                 @Model.Status
             </span>
             <span class="details-request-number">
                 #SR-@Model.ServiceRequestId
             </span>
+            <a asp-controller="Admin" asp-action="UpdateServiceRequest"
+               asp-route-id="@Model.ServiceRequestId" class="btn btn-primary btn-sm">
+                <i class="bi bi-pencil-square me-1"></i> Manage Request
+            </a>
         </div>
     </div>
 

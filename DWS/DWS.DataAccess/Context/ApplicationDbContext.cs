@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the database tables and their links.
+
 using DWS.Entities.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;

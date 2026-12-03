@@ -1,0 +1,86 @@
+﻿@using DWS.Web.UI.Models.ViewModels
+@model CustomerWarrantiesViewModel
+@{
+    ViewData["Title"] = "Warranties";
+    Layout = "_CustomerLayout";
+    var activeCount = Model.Warranties.Count(w => w.IsCurrentlyValid);
+    var expiredCount = Model.Warranties.Count - activeCount;
+}
+<section class="customer-page-heading">
+    <div>
+        <span class="eyebrow">COVERAGE RECORDS</span>
+        <h1>My warranties</h1>
+        <p>Check the start and end dates for warranties issued against your approved products.</p>
+    </div>
+</section>
+<section class="customer-summary-grid">
+    <div class="customer-summary">
+        <span class="customer-summary-label">Total warranties</span>
+        <strong class="customer-summary-value">@Model.Warranties.Count</strong>
+        <small class="customer-summary-note">Warranty records issued</small>
+    </div>
+    <div class="customer-summary">
+        <span class="customer-summary-label">Currently active</span>
+        <strong class="customer-summary-value">@activeCount</strong>
+        <small class="customer-summary-note">Within the valid date range</small>
+    </div>
+    <div class="customer-summary">
+        <span class="customer-summary-label">Expired or inactive</span>
+        <strong class="customer-summary-value">@expiredCount</strong>
+        <small class="customer-summary-note">Outside the active period</small>
+    </div>
+    <div class="customer-summary">
+        <span class="customer-summary-label">Registered products</span>
+        <strong class="customer-summary-value"><a asp-controller="Customer" asp-action="MyProducts" class="customer-inline-link">View</a></strong>
+        <small class="customer-summary-note">Review your product records</small>
+    </div>
+</section>
+<section class="customer-panel">
+    <header class="customer-panel-header">
+        <div>
+            <h2>Warranty records</h2>
+            <p>Warranty period by registered product</p>
+        </div>
+    </header>
+    @if (Model.Warranties.Count == 0)
+    {
+        <div class="customer-empty">
+            <div class="customer-empty-mark" aria-hidden="true">◇</div>
+            <h3>No warranty records yet</h3>
+            <p>Warranty records appear here after a product registration is approved and a warranty is issued.</p>
+            <a asp-controller="Customer" asp-action="MyProducts" class="customer-btn">View my products</a>
+        </div>
+    }
+    else
+    {
+        <div class="customer-table-wrap">
+            <table class="customer-table">
+                <thead>
+                    <tr><th>Product</th><th>Serial number</th><th>Start date</th><th>End date</th><th>Duration</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var warranty in Model.Warranties)
+                    {
+                        <tr>
+                            <td><strong>@warranty.BrandName @warranty.ProductName</strong><small>Warranty #@warranty.WarrantyId</small></td>
+                            <td>@warranty.SerialNumber</td>
+                            <td>@warranty.StartDate.ToString("dd MMM yyyy")</td>
+                            <td>@warranty.EndDate.ToString("dd MMM yyyy")</td>
+                            <td>@warranty.DurationInMonths month(s)</td>
+                            <td>
+                                @if (warranty.IsCurrentlyValid)
+                                {
+                                    <span class="customer-status customer-status-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="customer-status customer-status-rejected">Expired / inactive</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

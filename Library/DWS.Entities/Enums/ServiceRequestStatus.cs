@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Lists the allowed states for a customer service request.
+
 namespace DWS.Entities.Enums;
 
 // Defines the possible statuses of a service request.

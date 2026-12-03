@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the data methods used by the repository layer.
+
 using System.Threading;
 using System.Threading.Tasks;
 

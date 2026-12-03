@@ -1,4 +1,5 @@
 ﻿@model DWS.Web.UI.Models.ViewModels.CreateProductViewModel
+@* Purpose: Shows the form to add a new product to the catalog. *@
 
 @{
     ViewData["Title"] = "Create Product";
@@ -251,6 +252,8 @@
         </div>
 
         <div class="product-form-body">
+
+            @* Sends the entered data to the controller for validation and saving. *@
 
             <form asp-controller="Admin"
                   asp-action="CreateProduct"
