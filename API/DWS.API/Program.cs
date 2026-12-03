@@ -1,5 +1,6 @@
-// Purpose: Connects the Warranty API to the DWS database and controllers.
+// Purpose: Connects the Warranty API to the DWS database and business services.
 using DWS.DataAccess.DependencyInjection;
+using DWS.Facade.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,8 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
         "Connection string 'DefaultConnection' was not found.");
 
 builder.Services.AddDataAccessServices(connectionString);
-
-// Allows controllers to apply authorization rules when needed.
+builder.Services.AddFacadeServices();
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
