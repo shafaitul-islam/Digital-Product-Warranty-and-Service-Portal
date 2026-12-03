@@ -986,3 +986,15 @@
         font-size: 26px;
     }
 }
+
+
+.auth-registration-notice {
+    padding: 11px 13px;
+    margin: 0 0 16px;
+    color: #3d6848;
+    background: #edf4eb;
+    border: 1px solid #d4e3d0;
+    border-radius: 7px;
+    font-size: 11px;
+    line-height: 1.55;
+}
