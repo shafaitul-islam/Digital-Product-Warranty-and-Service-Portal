@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/DWS.Web.UI.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/portal-design.css" asp-append-version="true" />
 </head>
 @{
     var isAuthPage = ViewData["AuthPage"] as bool? == true;
@@ -35,9 +36,9 @@
                     <div class="collapse navbar-collapse" id="dwsPublicNav">
                         <ul class="navbar-nav mx-auto dws-navbar-links">
                             <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="features">Features</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">How it works</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="about">About</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="features">Portal features</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">Workflow</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="account-types">Account types</a></li>
                         </ul>
                         <div class="dws-navbar-actions">
                             @if (User.Identity?.IsAuthenticated == true)
