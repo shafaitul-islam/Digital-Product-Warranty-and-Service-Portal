@@ -1,27 +1,59 @@
 @model DWS.Web.UI.Models.ViewModels.AdminWarrantiesViewModel
-@* Purpose: Shows issued product warranties and their status. *@
+@* Purpose: Shows issued warranties and their printable verification QR codes. *@
 @{
     ViewData["Title"] = "Warranty Management";
     Layout = "_AdminLayout";
-    var today = DateTime.Today;
+    var today = DateTime.UtcNow.Date;
 }
+<link rel="stylesheet" href="~/css/admin-warranties.css" asp-append-version="true" />
+
 <div class="container-fluid py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div><h2 class="fw-bold mb-1">Warranty Management</h2><p class="text-muted mb-0">View warranty periods, status and QR verification tokens.</p></div>
-        <div class="d-flex gap-2"><a asp-action="CreateWarranty" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Create Warranty</a><a asp-action="Dashboard" class="btn btn-outline-secondary">Dashboard</a></div>
+        <div>
+            <h2 class="fw-bold mb-1">Warranty Management</h2>
+            <p class="text-muted mb-0">View warranty periods and scan a QR code to verify a warranty.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="CreateWarranty" class="btn btn-primary">Create Warranty</a>
+            <a asp-action="Dashboard" class="btn btn-outline-secondary">Dashboard</a>
+        </div>
     </div>
-    @if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
-    @if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success">@success</div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
     <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3"><strong>Issued Warranties</strong><span class="badge bg-primary ms-2">@Model.Warranties.Count</span></div>
+        <div class="card-header bg-white py-3">
+            <strong>Issued Warranties</strong>
+            <span class="badge bg-primary ms-2">@Model.Warranties.Count</span>
+        </div>
         <div class="table-responsive">
-            @* Shows the records returned by the controller. *@
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light"><tr><th>Customer</th><th>Product / Serial</th><th>Period</th><th>Duration</th><th>QR Token</th><th>Status</th><th>Action</th></tr></thead>
+                <thead class="table-light">
+                    <tr>
+                        <th>Customer</th>
+                        <th>Product / Serial</th>
+                        <th>Warranty period</th>
+                        <th>Duration</th>
+                        <th>QR verification</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
                 <tbody>
                 @if (Model.Warranties.Count == 0)
                 {
-                    <tr><td colspan="7" class="text-center text-muted py-5">No warranties issued yet. Approve a registration first.</td></tr>
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            No warranties issued yet. Approve a product registration first.
+                        </td>
+                    </tr>
                 }
                 else
                 {
@@ -29,22 +61,63 @@
                     {
                         var expired = item.EndDate.Date < today;
                         <tr>
-                            <td><div class="fw-semibold">@item.CustomerName</div><small class="text-muted">@item.CustomerEmail</small></td>
-                            <td><div class="fw-semibold">@item.ProductName</div><code>@item.SerialNumber</code></td>
-                            <td>@item.StartDate.ToString("dd MMM yyyy") – @item.EndDate.ToString("dd MMM yyyy")</td>
-                            <td>@item.DurationInMonths months</td>
-                            <td><code title="@item.QrCodeToken">@item.QrCodeToken.Substring(0, Math.Min(10, item.QrCodeToken.Length))…</code></td>
                             <td>
-                                @if (!item.IsActive) { <span class="badge bg-secondary">Disabled</span> }
-                                else if (expired) { <span class="badge bg-danger">Expired</span> }
-                                else { <span class="badge bg-success">Active</span> }
+                                <div class="fw-semibold">@item.CustomerName</div>
+                                <small class="text-muted">@item.CustomerEmail</small>
                             </td>
                             <td>
-                                @* Sends the form data to the controller. *@
-                                <form asp-action="ToggleWarrantyStatus" method="post" onsubmit="return confirm('Change warranty status?');">
+                                <div class="fw-semibold">@item.ProductName</div>
+                                <code>@item.SerialNumber</code>
+                            </td>
+                            <td>
+                                @item.StartDate.ToString("dd MMM yyyy")
+                                –
+                                @item.EndDate.ToString("dd MMM yyyy")
+                            </td>
+                            <td>@item.DurationInMonths months</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.QrCodeDataUri))
+                                {
+                                    <div class="warranty-admin-qr">
+                                        <img src="@item.QrCodeDataUri"
+                                             alt="QR code for warranty serial number @item.SerialNumber"
+                                             width="92" height="92" loading="lazy" />
+                                        <a href="@item.VerificationUrl" target="_blank" rel="noopener noreferrer">
+                                            Open verification
+                                        </a>
+                                    </div>
+                                }
+                                <small class="d-block mt-1">
+                                    <code title="@item.QrCodeToken">@item.QrCodeToken</code>
+                                </small>
+                            </td>
+                            <td>
+                                @if (!item.IsActive)
+                                {
+                                    <span class="badge bg-secondary">Disabled</span>
+                                }
+                                else if (expired)
+                                {
+                                    <span class="badge bg-danger">Expired</span>
+                                }
+                                else if (item.StartDate.Date > today)
+                                {
+                                    <span class="badge bg-warning text-dark">Not yet active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="ToggleWarrantyStatus" method="post"
+                                      onsubmit="return confirm('Change warranty status?');">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@item.WarrantyId" />
-                                    <button class="btn btn-sm @(item.IsActive ? "btn-outline-danger" : "btn-outline-success")" type="submit">@(item.IsActive ? "Deactivate" : "Activate")</button>
+                                    <button class="btn btn-sm @(item.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                            type="submit">
+                                        @(item.IsActive ? "Deactivate" : "Activate")
+                                    </button>
                                 </form>
                             </td>
                         </tr>
