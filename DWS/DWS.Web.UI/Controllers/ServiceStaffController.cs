@@ -256,7 +256,10 @@ public class ServiceStaffController : Controller
             PreviousStatus = previousStatus,
             NewStatus = request.Status,
             UpdatedById = staff.Id,
-            Remarks = request.StaffNotes,
+            // ServiceHistory.Remarks allows up to 1000 characters.
+            Remarks = string.IsNullOrWhiteSpace(request.StaffNotes)
+                ? "Updated by service staff."
+                : request.StaffNotes[..Math.Min(request.StaffNotes.Length, 1000)],
             UpdatedAt = DateTime.UtcNow
         });
 
@@ -268,6 +271,12 @@ public class ServiceStaffController : Controller
         if (!string.IsNullOrWhiteSpace(request.StaffNotes))
         {
             notificationMessage += $" Staff note: {request.StaffNotes}";
+        }
+
+        // Notification messages allow up to 2000 characters.
+        if (notificationMessage.Length > 2000)
+        {
+            notificationMessage = notificationMessage[..2000];
         }
 
         _context.Notifications.Add(new Notification
