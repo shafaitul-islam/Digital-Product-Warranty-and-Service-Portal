@@ -53,14 +53,14 @@ a:hover {
 .btn-primary,
 .btn-success {
     color: #ffffff;
-    background: linear-gradient(105deg, var(--dws-green-800), var(--dws-green-700));
+    background: var(--dws-green-700);
     border-color: var(--dws-green-700);
 }
 
 .btn-primary:hover,
 .btn-success:hover {
     color: #ffffff;
-    background: linear-gradient(105deg, var(--dws-green-900), var(--dws-green-800));
+    background: var(--dws-green-800);
     border-color: var(--dws-green-800);
 }
 
@@ -128,8 +128,8 @@ body:not(.dws-home-body):not(.auth-layout) main.container {
 
 body:not(.dws-home-body):not(.auth-layout) .card {
     border: 1px solid var(--dws-border);
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(30, 75, 48, .055);
+    border-radius: 4px;
+    box-shadow: none;
 }
 
 /* Admin pages use the same forest-green brand colors as the landing page. */
@@ -139,10 +139,10 @@ body:not(.dws-home-body):not(.auth-layout) .card {
 }
 
 .dws-admin-theme .admin-sidebar {
-    background: linear-gradient(180deg, var(--dws-green-950), var(--dws-green-900) 65%, var(--dws-green-800)) !important;
+    background: var(--dws-green-950) !important;
     color: #ffffff !important;
     border-right: 1px solid #214f3d !important;
-    box-shadow: 8px 0 26px rgba(21, 61, 50, .08);
+    box-shadow: none;
 }
 
 .dws-admin-theme .admin-sidebar .brand {
@@ -172,14 +172,14 @@ body:not(.dws-home-body):not(.auth-layout) .card {
 
 .dws-admin-theme .admin-sidebar .sidebar-menu a.active {
     color: #ffffff !important;
-    background: linear-gradient(105deg, #32845f, #4a9a70) !important;
-    box-shadow: 0 7px 18px rgba(8, 35, 24, .22) !important;
+    background: #32845f !important;
+    box-shadow: none !important;
 }
 
 .dws-admin-theme .admin-navbar {
     background: #ffffff !important;
     border-bottom-color: var(--dws-border) !important;
-    box-shadow: 0 4px 20px rgba(26, 61, 42, .035);
+    box-shadow: none;
 }
 
 .dws-admin-theme .admin-navbar .profile-avatar {
@@ -213,8 +213,8 @@ body:not(.dws-home-body):not(.auth-layout) .card {
 .dws-admin-theme .admin-content .modal-content {
     background: #ffffff !important;
     border-color: var(--dws-border) !important;
-    border-radius: 15px;
-    box-shadow: 0 8px 24px rgba(30, 75, 48, .055);
+    border-radius: 4px;
+    box-shadow: none;
 }
 
 .dws-admin-theme .admin-content .card-header,
@@ -228,13 +228,13 @@ body:not(.dws-home-body):not(.auth-layout) .card {
 .dws-admin-theme .admin-content button.btn-primary,
 .dws-admin-theme .admin-content input[type="submit"].btn-primary {
     color: #ffffff !important;
-    background: linear-gradient(105deg, #246349, #32845f) !important;
+    background: #246349 !important;
     border-color: #32845f !important;
 }
 
 .dws-admin-theme .admin-content .btn-primary:hover,
 .dws-admin-theme .admin-content button.btn-primary:hover {
-    background: linear-gradient(105deg, #1c4b39, #246349) !important;
+    background: #1c4b39 !important;
 }
 
 .dws-admin-theme .admin-content .btn-outline-primary {
@@ -311,7 +311,7 @@ body:not(.dws-home-body):not(.auth-layout) .card {
 .dws-customer-theme .dws-brand-logo,
 .dws-customer-theme .dws-primary-btn {
     color: #ffffff !important;
-    background: linear-gradient(105deg, #246349, #32845f) !important;
+    background: #246349 !important;
 }
 
 .dws-customer-theme .dws-nav-item {
@@ -325,8 +325,8 @@ body:not(.dws-home-body):not(.auth-layout) .card {
 
 .dws-customer-theme .dws-nav-item.active {
     color: #ffffff !important;
-    background: linear-gradient(105deg, #246349, #32845f) !important;
-    box-shadow: 0 6px 15px rgba(50, 132, 95, .18) !important;
+    background: #246349 !important;
+    box-shadow: none !important;
 }
 
 .dws-customer-theme .dws-menu-label,
@@ -358,10 +358,9 @@ body:not(.dws-home-body):not(.auth-layout) .card {
 .dws-customer-theme .dws-hero,
 .dws-customer-theme .dws-page-banner {
     color: #ffffff !important;
-    background:
-        radial-gradient(circle at 88% 10%, rgba(185, 231, 199, .18), transparent 20rem),
-        linear-gradient(120deg, #153d32, #246349 68%, #32845f) !important;
-    box-shadow: 0 12px 30px rgba(30, 75, 48, .13) !important;
+    background: #1f4b37 !important;
+    background-image: none !important;
+    box-shadow: none !important;
 }
 
 .dws-customer-theme .dws-hero h2,
@@ -400,7 +399,7 @@ body:not(.dws-home-body):not(.auth-layout) .card {
 .dws-customer-theme .btn-primary,
 .dws-customer-theme .btn-success {
     color: #ffffff !important;
-    background: linear-gradient(105deg, #246349, #32845f) !important;
+    background: #246349 !important;
     border-color: #32845f !important;
 }
 
@@ -704,7 +703,7 @@ textarea.form-control {
 .dws-admin-theme .admin-content .service-requests-panel,
 .dws-admin-theme .admin-content .bc-section-card {
     border: 1px solid #dce4dc !important;
-    border-radius: 10px !important;
+    border-radius: 4px !important;
     background: #fff !important;
     box-shadow: none !important;
 }
@@ -766,8 +765,8 @@ textarea.form-control {
 }
 
 .dws-admin-theme .admin-content .purple {
-    color: #71658a !important;
-    background: #f1eff5 !important;
+    color: #8b6a3c !important;
+    background: #f4efe5 !important;
 }
 
 .dws-admin-theme .admin-content .stat-title,
@@ -1271,6 +1270,6 @@ textarea.form-control {
 }
 
 .dws-customer-theme .dws-icon-purple {
-    color: #71658a !important;
-    background: #f1eff5 !important;
+    color: #8b6a3c !important;
+    background: #f4efe5 !important;
 }
