@@ -1,31 +1,32 @@
-// Purpose: Starts the API and sets up its services and request pipeline.
+// Purpose: Connects the Warranty API to the DWS database and controllers.
+using DWS.DataAccess.DependencyInjection;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Adds the services that API controllers need.
-
-// Lets the API use controller classes.
+// Registers API controllers and the OpenAPI document.
 builder.Services.AddControllers();
-// Adds OpenAPI support for testing the API routes.
 builder.Services.AddOpenApi();
 
-// Builds the API with the services above.
+// Uses the same SQL Server database as the DWS web application.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Connection string 'DefaultConnection' was not found.");
+
+builder.Services.AddDataAccessServices(connectionString);
+
+// Allows controllers to apply authorization rules when needed.
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
-// Sets the steps used to handle each web request.
-// Shows the OpenAPI page only while developing.
+// Makes the API document available while developing.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-// Sends web traffic through a secure HTTPS connection.
 app.UseHttpsRedirection();
-
-// Checks access rules before a request reaches a controller.
 app.UseAuthorization();
-
-// Connects API routes to their controller actions.
 app.MapControllers();
 
-// Starts the API server.
 app.Run();
