@@ -10,11 +10,12 @@ namespace DWS.Facade.DependencyInjection;
 /// </summary>
 public static class FacadeServiceExtensions
 {
-    // Creates or saves add facade services.
+    // Registers all business services used by the web app and API.
     public static IServiceCollection AddFacadeServices(
         this IServiceCollection services)
     {
         services.AddScoped<IBrandFacade, BrandFacade>();
+        services.AddScoped<IWarrantyVerificationFacade, WarrantyVerificationFacade>();
 
         return services;
     }
