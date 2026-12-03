@@ -1,135 +1,24 @@
-/* Purpose: Matches the account creation page with the DWS green theme. */
-.register-page {
-    width: 100%;
-}
-
+/* Adds registration-only layout and account type selection styles. */
 .register-card {
-    width: min(100%, 1120px);
-    min-height: 740px;
-    grid-template-columns: minmax(360px, .94fr) minmax(540px, 1.06fr);
+    width: min(100%, 1080px);
+    grid-template-columns: minmax(300px, .84fr) minmax(460px, 1.16fr);
 }
 
 .register-brand-panel {
-    min-height: 740px;
-    padding: 44px 46px 34px;
+    min-height: 660px;
 }
 
 .register-form-panel {
-    padding: 40px 52px;
+    padding-top: 32px;
+    padding-bottom: 30px;
 }
 
 .register-form-content {
-    width: 100%;
-    max-width: 490px;
-}
-
-.register-form-content .auth-title {
-    color: #183b2f;
-}
-
-.register-form .auth-label {
-    color: #294a36;
+    max-width: 470px;
 }
 
 .register-form .auth-subtitle {
-    margin-bottom: 23px;
-}
-
-.register-form .auth-field {
-    margin-bottom: 15px;
-}
-
-.register-form .auth-input {
-    height: 51px;
-    color: #263b2e;
-    background: #f8faf8;
-    border-color: #dce8df;
-}
-
-.register-form .auth-input:focus {
-    color: #263b2e;
-    background: #ffffff;
-    border-color: #62a878;
-    box-shadow: 0 0 0 4px rgba(50, 132, 95, .13);
-}
-
-.register-password-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.register-form .auth-submit {
-    margin-top: 5px;
-}
-
-.register-form .auth-field-error:empty {
-    display: none;
-}
-
-.register-form .auth-input.input-validation-error {
-    border-color: #dc5965;
-}
-
-@media (max-width: 900px) {
-    .register-card {
-        width: min(100%, 720px);
-        min-height: auto;
-        grid-template-columns: 1fr;
-    }
-
-    .register-brand-panel {
-        min-height: auto;
-        padding: 30px 34px 27px;
-    }
-
-    .register-form-panel {
-        padding: 40px 34px 36px;
-    }
-
-    .register-form-content {
-        max-width: 520px;
-    }
-}
-
-@media (max-width: 520px) {
-    .register-brand-panel {
-        padding: 25px 23px 22px;
-    }
-
-    .register-form-panel {
-        padding: 32px 23px 28px;
-    }
-
-    .register-password-grid {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-}
-
-
-/* Keeps registration proportions aligned with the refined sign-in page. */
-.register-card {
-    width: min(100%, 1080px);
-    min-height: 660px;
-    grid-template-columns: minmax(340px, .88fr) minmax(520px, 1.12fr);
-    border-radius: 12px;
-    box-shadow: 0 14px 38px rgba(31, 55, 38, .07);
-}
-
-.register-brand-panel {
-    min-height: 660px;
-    padding: 36px 38px 28px;
-    background: #1f4b37 !important;
-    background-image: none !important;
-}
-
-.register-form-panel {
-    padding: 34px 48px;
-}
-
-.register-form-content {
-    max-width: 480px;
+    margin-bottom: 19px;
 }
 
 .register-form .auth-field {
@@ -137,101 +26,59 @@
 }
 
 .register-form .auth-input {
-    height: 45px;
-    border-radius: 7px;
-    font-size: 13px;
+    height: 43px;
 }
 
 .register-password-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
-.register-form .auth-submit {
-    min-height: 46px;
-    margin-top: 4px;
-    border-radius: 7px;
-    background: #2f6747;
-    box-shadow: none;
-}
-
-.register-form .auth-submit:hover {
-    background: #244f36;
-    box-shadow: none;
-    transform: none;
-}
-
-@media (max-width: 900px) {
-    .register-card {
-        width: min(100%, 700px);
-        min-height: auto;
-        grid-template-columns: 1fr;
-    }
-
-    .register-brand-panel {
-        min-height: auto;
-        padding: 29px 32px 24px;
-    }
-
-    .register-form-panel {
-        padding: 37px 32px 34px;
-    }
-}
-
-@media (max-width: 520px) {
-    .register-brand-panel {
-        padding: 24px 22px 20px;
-    }
-
-    .register-form-panel {
-        padding: 30px 22px 26px;
-    }
-
-    .register-password-grid {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-}
-
-
-/* Account type selection for Customer and Service Man registration. */
+/* This fieldset lets people select Customer or Service Man. */
 .account-role-section {
-    margin-bottom: 18px;
+    min-width: 0;
+    padding: 0;
+    margin: 0 0 16px;
+    border: 0;
 }
 
-.account-role-section > .auth-label {
-    margin-bottom: 8px;
+.account-role-section legend {
+    float: none;
+    width: auto;
+    padding: 0;
+    margin-bottom: 7px;
 }
 
 .account-role-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 9px;
 }
 
 .account-role-option {
-    min-height: 85px;
+    min-height: 78px;
     display: flex;
     align-items: flex-start;
     gap: 9px;
-    padding: 12px;
-    border: 1px solid #d6dfd6;
-    border-radius: 7px;
-    background: #ffffff;
+    padding: 11px;
+    background: #fff;
+    border: 1px solid #cfd7cc;
     cursor: pointer;
 }
 
 .account-role-option:has(input:checked) {
-    border-color: #72977a;
-    background: #f4f8f2;
-    box-shadow: inset 0 0 0 1px #72977a;
+    background: #f1f3ed;
+    border-color: #55765b;
+    box-shadow: inset 0 0 0 1px #55765b;
 }
 
 .account-role-option input {
-    width: 15px;
-    height: 15px;
-    flex: 0 0 15px;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
     margin: 2px 0 0;
-    accent-color: #2f6747;
+    accent-color: #1b4030;
 }
 
 .account-role-copy {
@@ -244,45 +91,50 @@
 }
 
 .account-role-copy strong {
-    color: #2d4033;
-    font-size: 12px;
+    color: #2d3b30;
+    font-size: 11px;
     font-weight: 700;
 }
 
 .account-role-copy small {
-    margin-top: 5px;
-    color: #748177;
-    font-size: 10px;
+    margin-top: 4px;
+    color: #6c786d;
+    font-size: 9px;
     line-height: 1.45;
 }
 
 .account-role-note {
     margin: 7px 0 0;
-    color: #7b887e;
-    font-size: 10px;
+    color: #6c786d;
+    font-size: 9px;
     line-height: 1.5;
 }
 
+.register-form .auth-field-error:empty {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .register-card {
+        grid-template-columns: 1fr;
+    }
+
+    .register-brand-panel {
+        min-height: 0;
+    }
+}
+
 @media (max-width: 520px) {
+    .register-password-grid,
     .account-role-grid {
         grid-template-columns: 1fr;
+    }
+
+    .register-password-grid {
+        gap: 0;
     }
 
     .account-role-option {
         min-height: 0;
     }
-}
-
-
-.account-role-section {
-    min-width: 0;
-    padding: 0;
-    margin: 0 0 18px;
-    border: 0;
-}
-
-.account-role-section legend {
-    float: none;
-    width: auto;
-    padding: 0;
 }
