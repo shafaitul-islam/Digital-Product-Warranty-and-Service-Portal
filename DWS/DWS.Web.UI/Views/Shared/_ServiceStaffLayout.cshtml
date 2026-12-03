@@ -1,0 +1,87 @@
+﻿@{
+    Layout = null;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var staffEmail = User.Identity?.Name ?? "Service Man";
+    var initial = string.IsNullOrWhiteSpace(staffEmail)
+        ? "S"
+        : staffEmail.Trim()[0].ToString().ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DWS Service Workspace</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/service-staff.css" asp-append-version="true" />
+</head>
+<body class="staff-theme">
+    <div class="staff-app">
+        <aside class="staff-sidebar">
+            <a asp-controller="ServiceStaff" asp-action="Dashboard" class="staff-brand">
+                <span class="staff-brand-mark" aria-hidden="true">DWS</span>
+                <span>
+                    <strong>Service Desk</strong>
+                    <small>TECHNICIAN WORKSPACE</small>
+                </span>
+            </a>
+
+            <span class="staff-nav-label">WORKSPACE</span>
+            <nav class="staff-nav" aria-label="Service staff navigation">
+                <a asp-controller="ServiceStaff" asp-action="Dashboard"
+                   class="@(currentAction == "Dashboard" ? "active" : "")">
+                    <span aria-hidden="true">▦</span>
+                    My assigned work
+                </a>
+            </nav>
+
+            <div class="staff-sidebar-foot">
+                <div class="staff-help">
+                    <strong>Work safely</strong>
+                    <p>Update a request only after checking the product and the reported issue.</p>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="staff-signout">
+                        <span aria-hidden="true">↗</span>
+                        Sign out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="staff-main">
+            <header class="staff-topbar">
+                <div class="staff-crumb">
+                    <span>Service workspace</span>
+                    <span aria-hidden="true">/</span>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+                <div class="staff-user">
+                    <span class="staff-user-avatar">@initial</span>
+                    <span class="staff-user-email" title="@staffEmail">@staffEmail</span>
+                </div>
+            </header>
+
+            <main class="staff-content">
+                @if (TempData["SuccessMessage"] is string successMessage)
+                {
+                    <div class="staff-alert staff-alert-success" role="status">@successMessage</div>
+                }
+                @if (TempData["ErrorMessage"] is string errorMessage)
+                {
+                    <div class="staff-alert staff-alert-error" role="alert">@errorMessage</div>
+                }
+                @RenderBody()
+            </main>
+
+            <footer class="staff-footer">
+                <span>© @DateTime.Now.Year Digital Warranty &amp; Service Portal</span>
+                <span>Service team workspace</span>
+            </footer>
+        </div>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
