@@ -9,10 +9,10 @@ public class RegisterViewModel
 {
     // Allows a visitor to choose a user or service staff account.
     [Required(ErrorMessage = "Choose how you want to use the portal.")]
-    [RegularExpression("^(user|ServiceStaff)$",
-        ErrorMessage = "Choose user or Service Man.")]
+    [RegularExpression("^(Customer|ServiceStaff)$",
+        ErrorMessage = "Choose Customer or Service Man.")]
     [Display(Name = "Register as")]
-    public string AccountType { get; set; } = "user";
+    public string AccountType { get; set; } = "Customer";
 
     // Stores the full name of the user.
     [Required(ErrorMessage = "Full name is required.")]
