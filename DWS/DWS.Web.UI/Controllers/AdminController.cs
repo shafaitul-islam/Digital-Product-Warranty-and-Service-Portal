@@ -11,6 +11,7 @@ using DWS.Web.UI.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using QRCoder;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -856,7 +857,7 @@ namespace DWS.Web.UI.Controllers
         }
 
         // GET: Admin/Warranties
-        // Lists all warranties with customer and product information.
+        // Lists warranties and creates a QR code for each public verification page.
         public async Task<IActionResult> Warranties()
         {
             var warranties = await _context.Warranties
@@ -880,6 +881,29 @@ namespace DWS.Web.UI.Controllers
                     IsActive = warranty.IsActive
                 })
                 .ToListAsync();
+
+            foreach (var item in warranties)
+            {
+                // The QR code opens the public verification page for this warranty.
+                item.VerificationUrl = Url.Action(
+                    "Verify",
+                    "Warranty",
+                    new { token = item.QrCodeToken },
+                    Request.Scheme) ?? string.Empty;
+
+                if (!string.IsNullOrWhiteSpace(item.VerificationUrl))
+                {
+                    // SVG stays sharp when the QR code is printed or enlarged.
+                    using var qrCodeData = QRCodeGenerator.GenerateQrCode(
+                        item.VerificationUrl,
+                        QRCodeGenerator.ECCLevel.Q);
+                    using var qrCode = new SvgQRCode(qrCodeData);
+                    var svg = qrCode.GetGraphic();
+
+                    item.QrCodeDataUri = "data:image/svg+xml;base64," +
+                        Convert.ToBase64String(Encoding.UTF8.GetBytes(svg));
+                }
+            }
 
             return View(new AdminWarrantiesViewModel { Warranties = warranties });
         }
