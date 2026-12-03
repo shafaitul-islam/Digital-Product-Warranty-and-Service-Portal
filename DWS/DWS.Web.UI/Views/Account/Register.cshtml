@@ -118,18 +118,18 @@
                       class="auth-form register-form">
 
                 @* Lets each person choose the workspace they need. *@
-                <div class="account-role-section">
-                    <label class="auth-label">I want to register as</label>
+                <fieldset class="account-role-section">
+                    <legend class="auth-label">I want to register as</legend>
                     <div class="account-role-grid">
-                        <label class="account-role-option">
-                            <input asp-for="AccountType" type="radio" value="Customer" />
+                        <label class="account-role-option" for="accountTypeCustomer">
+                            <input id="accountTypeCustomer" asp-for="AccountType" type="radio" value="Customer" />
                             <span class="account-role-copy">
                                 <strong>Customer</strong>
                                 <small>Register products, check warranties and request service.</small>
                             </span>
                         </label>
-                        <label class="account-role-option">
-                            <input asp-for="AccountType" type="radio" value="ServiceStaff" />
+                        <label class="account-role-option" for="accountTypeServiceStaff">
+                            <input id="accountTypeServiceStaff" asp-for="AccountType" type="radio" value="ServiceStaff" />
                             <span class="account-role-copy">
                                 <strong>Service Man</strong>
                                 <small>Receive assigned repair work and update service progress.</small>
@@ -140,7 +140,7 @@
                     <p class="account-role-note">
                         Service Man accounts stay inactive until an administrator approves them.
                     </p>
-                </div>
+                </fieldset>
 
                     <div class="auth-field">
                         <label asp-for="FullName" class="auth-label"></label>
