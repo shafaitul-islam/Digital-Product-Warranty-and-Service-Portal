@@ -1,4 +1,4 @@
-﻿<!-- Purpose: Project settings and links to the packages and other DWS projects. -->
+﻿<!-- Purpose: Project settings and links to packages and other DWS projects. -->
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
@@ -19,6 +19,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
   <ItemGroup>
