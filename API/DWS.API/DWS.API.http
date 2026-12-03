@@ -1,6 +1,7 @@
 @DWS.API_HostAddress = http://localhost:5226
+@WarrantyToken = 00000000000000000000000000000000
 
-GET {{DWS.API_HostAddress}}/weatherforecast/
+### Verify a warranty using its QR token.
+### Replace the sample token with a token from the Admin Warranties page.
+GET {{DWS.API_HostAddress}}/api/warranties/verify/{{WarrantyToken}}
 Accept: application/json
-
-###
