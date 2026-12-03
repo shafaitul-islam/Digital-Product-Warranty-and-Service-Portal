@@ -22,8 +22,11 @@
         <div class="staff-form-field">
             <label asp-for="Status">Request status</label>
             <select asp-for="Status" class="form-select">
-                <option value="Assigned" selected="@(Model.Status == DWS.Entities.Enums.ServiceRequestStatus.Assigned)">Assigned</option>
-                <option value="InProgress" selected="@(Model.Status == DWS.Entities.Enums.ServiceRequestStatus.InProgress)">In progress</option>
+                @if (Model.Status != DWS.Entities.Enums.ServiceRequestStatus.Completed)
+                {
+                    <option value="Assigned" selected="@(Model.Status == DWS.Entities.Enums.ServiceRequestStatus.Assigned)">Assigned</option>
+                    <option value="InProgress" selected="@(Model.Status == DWS.Entities.Enums.ServiceRequestStatus.InProgress)">In progress</option>
+                }
                 <option value="Completed" selected="@(Model.Status == DWS.Entities.Enums.ServiceRequestStatus.Completed)">Completed</option>
             </select>
             <span asp-validation-for="Status" class="staff-form-error"></span>
