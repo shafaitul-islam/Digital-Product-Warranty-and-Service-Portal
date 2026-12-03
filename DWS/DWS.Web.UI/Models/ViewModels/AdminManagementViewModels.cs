@@ -96,8 +96,12 @@ public class AdminWarrantyItemViewModel
     public int DurationInMonths { get; set; }
     // Stores the qr code token.
     public string QrCodeToken { get; set; } = string.Empty;
-    // Stores the is active.
+    // Stores whether the warranty is activated.
     public bool IsActive { get; set; }
+    // Stores the public URL opened by the QR code.
+    public string VerificationUrl { get; set; } = string.Empty;
+    // Stores the QR code as a base64 SVG image.
+    public string QrCodeDataUri { get; set; } = string.Empty;
 }
 
 // Defines the WarrantyFormViewModel data model.
