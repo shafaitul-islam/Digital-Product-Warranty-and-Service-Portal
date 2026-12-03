@@ -111,6 +111,12 @@
                 <div asp-validation-summary="ModelOnly"
                      class="auth-validation-summary" role="alert"></div>
 
+                @* Sends the registration details to AccountController. *@
+                <form asp-controller="Account"
+                      asp-action="Register"
+                      method="post"
+                      class="auth-form register-form">
+
                 @* Lets each person choose the workspace they need. *@
                 <div class="account-role-section">
                     <label class="auth-label">I want to register as</label>
@@ -135,12 +141,6 @@
                         Service Man accounts stay inactive until an administrator approves them.
                     </p>
                 </div>
-
-                @* Sends the registration details to AccountController. *@
-                <form asp-controller="Account"
-                      asp-action="Register"
-                      method="post"
-                      class="auth-form register-form">
 
                     <div class="auth-field">
                         <label asp-for="FullName" class="auth-label"></label>
