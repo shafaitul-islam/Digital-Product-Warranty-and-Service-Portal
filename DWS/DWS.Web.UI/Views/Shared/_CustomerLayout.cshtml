@@ -1,4 +1,5 @@
-﻿@{
+@* Shared layout for the Customer portal. It keeps customer navigation on every page. *@
+@{
     Layout = null;
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var customerEmail = User.Identity?.Name ?? "Customer";
@@ -16,6 +17,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/portal-design.css" asp-append-version="true" />
 </head>
 <body class="dws-customer-theme">
     <div class="customer-app">
@@ -36,23 +38,33 @@
             <div class="customer-nav-label">WORKSPACE</div>
             <nav class="customer-nav" aria-label="Customer navigation">
                 <a asp-controller="Customer" asp-action="Index" class="@(currentAction == "Index" ? "active" : "")">
-                    <span class="nav-icon" aria-hidden="true">⌂</span>
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z" /></svg>
+                    </span>
                     <span>Overview</span>
                 </a>
                 <a asp-controller="Customer" asp-action="MyProducts" class="@(currentAction == "MyProducts" || currentAction == "RegisterProduct" ? "active" : "")">
-                    <span class="nav-icon" aria-hidden="true">▤</span>
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+                    </span>
                     <span>My products</span>
                 </a>
                 <a asp-controller="Customer" asp-action="MyWarranties" class="@(currentAction == "MyWarranties" ? "active" : "")">
-                    <span class="nav-icon" aria-hidden="true">◇</span>
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3 20 6v5.5c0 4.8-3.2 8-8 9.5-4.8-1.5-8-4.7-8-9.5V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></svg>
+                    </span>
                     <span>Warranties</span>
                 </a>
                 <a asp-controller="Customer" asp-action="ServiceRequests" class="@(currentAction == "ServiceRequests" || currentAction == "CreateServiceRequest" ? "active" : "")">
-                    <span class="nav-icon" aria-hidden="true">⌁</span>
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4 3-3Z" /></svg>
+                    </span>
                     <span>Service requests</span>
                 </a>
                 <a asp-controller="Customer" asp-action="Notifications" class="@(currentAction == "Notifications" ? "active" : "")">
-                    <span class="nav-icon" aria-hidden="true">○</span>
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></svg>
+                    </span>
                     <span>Notifications</span>
                 </a>
             </nav>
@@ -60,12 +72,12 @@
             <div class="customer-sidebar-bottom">
                 <div class="customer-help">
                     <span class="help-kicker">NEED HELP?</span>
-                    <strong>We're here to help.</strong>
-                    <p>Keep your product and service information ready when contacting support.</p>
+                    <strong>Keep your product details ready.</strong>
+                    <p>Have the serial number and purchase information available when contacting support.</p>
                 </div>
                 <form asp-controller="Account" asp-action="Logout" method="post">
                     <button type="submit" class="customer-signout">
-                        <span aria-hidden="true">↗</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" /></svg>
                         Sign out
                     </button>
                 </form>
@@ -91,23 +103,18 @@
             <main class="customer-content">
                 @if (TempData["SuccessMessage"] is string successMessage)
                 {
-                    <div class="customer-alert customer-alert-success" role="status">
-                        <span aria-hidden="true">✓</span>
-                        @successMessage
-                    </div>
+                    <div class="customer-alert customer-alert-success" role="status">@successMessage</div>
                 }
                 @if (TempData["ErrorMessage"] is string errorMessage)
                 {
-                    <div class="customer-alert customer-alert-error" role="alert">
-                        @errorMessage
-                    </div>
+                    <div class="customer-alert customer-alert-error" role="alert">@errorMessage</div>
                 }
                 @RenderBody()
             </main>
 
             <footer class="customer-footer">
                 <span>© @DateTime.Now.Year Digital Warranty &amp; Service Portal</span>
-                <span>Product information, in one place.</span>
+                <span>Product, warranty and service records.</span>
             </footer>
         </div>
     </div>
