@@ -29,6 +29,8 @@ A role-based warranty and product service system built with ASP.NET Core MVC, AS
 
 ## Database setup
 
+The checked-in database setup script matches the migration ID `20261124121719_SeedCourses`. Keep the script and EF migration history in sync when adding future migrations.
+
 The Development configuration currently uses:
 
 \`\`\`text
@@ -38,7 +40,7 @@ Trusted_Connection=True
 TrustServerCertificate=True
 \`\`\`
 
-Create the database and apply the EF Core migrations from the repository's existing migration setup. The web application runs the role seeder at startup.
+Create a database named `DigitalProductWarrantyPortalDb` in SQL Server Management Studio. Select that database, open `DatabaseSetup.sql` from the repository root and execute it. The script creates the tables, indexes and relationships and records the checked-in EF migration ID. The web application creates the Admin, Customer and Service Staff roles at startup. Do not run the SQL setup script against a database that already has these tables.
 
 To use a different SQL Server instance, edit the Development connection string in both:
 
