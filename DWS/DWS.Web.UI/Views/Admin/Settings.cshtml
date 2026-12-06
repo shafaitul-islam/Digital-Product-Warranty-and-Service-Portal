@@ -1,0 +1,57 @@
+@* Purpose: Shows the current database connection check and configured application roles. *@
+@{
+    ViewData["Title"] = "System Settings";
+    Layout = "_AdminLayout";
+    var databaseConnected = ViewBag.DatabaseConnected as bool? == true;
+    var roles = ViewBag.ApplicationRoles as string[] ?? Array.Empty<string>();
+}
+<link rel="stylesheet" href="~/css/admin-settings.css" asp-append-version="true" />
+
+<div class="admin-settings-page">
+    <header class="admin-settings-header">
+        <p class="admin-dashboard-kicker">SYSTEM CONFIGURATION</p>
+        <h1>System settings</h1>
+        <p>Connection status and the application roles configured for DWS.</p>
+    </header>
+
+    <section class="admin-settings-section">
+        <div>
+            <p class="admin-dashboard-kicker">DATABASE</p>
+            <h2>SQL Server connection</h2>
+            <p>Checks whether the configured database accepts a connection. It does not verify every table or migration.</p>
+        </div>
+        <span class="admin-settings-status @(databaseConnected ? "is-healthy" : "is-unavailable")">
+            @(databaseConnected ? "Connected" : "Unavailable")
+        </span>
+    </section>
+
+    <section class="admin-settings-section">
+        <div>
+            <p class="admin-dashboard-kicker">ACCESS CONTROL</p>
+            <h2>Application roles</h2>
+            <p>Roles are seeded at startup. Account role assignment is managed through ASP.NET Core Identity.</p>
+        </div>
+        @if (roles.Length == 0)
+        {
+            <span class="admin-settings-muted">No role configuration available.</span>
+        }
+        else
+        {
+            <ul class="admin-settings-roles">
+                @foreach (var role in roles)
+                {
+                    <li>@role</li>
+                }
+            </ul>
+        }
+    </section>
+
+    <p class="admin-settings-note">
+        Do not store database passwords, email credentials or other secrets in source-controlled settings files.
+        Use User Secrets during development and protected environment variables or a secret store in production.
+    </p>
+
+    <div class="admin-settings-actions">
+        <a asp-action="Dashboard">Back to dashboard</a>
+    </div>
+</div>

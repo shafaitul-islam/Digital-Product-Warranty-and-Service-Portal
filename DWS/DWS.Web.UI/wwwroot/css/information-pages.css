@@ -1,0 +1,157 @@
+/* Styles information and access pages without decorative panels. */
+.dws-information-page,
+.dws-access-page {
+    width: min(100% - 36px, 880px);
+    margin: 0 auto;
+    padding: clamp(42px, 7vw, 76px) 0;
+    color: #202a22;
+}
+
+.dws-information-heading {
+    max-width: 680px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #d8ddd2;
+}
+
+.dws-information-kicker {
+    margin: 0 0 10px;
+    color: #56705a;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .14em;
+}
+
+.dws-information-heading h1,
+.dws-access-page h1 {
+    margin: 0;
+    color: #202a22;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(32px, 4vw, 44px);
+    font-weight: 400;
+    letter-spacing: -.04em;
+    line-height: 1.1;
+}
+
+.dws-information-heading > p:last-child,
+.dws-access-page > p:not(.dws-information-kicker):not(.dws-access-code):not(.dws-request-id) {
+    max-width: 650px;
+    margin: 12px 0 0;
+    color: #687468;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.dws-information-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 27px 40px;
+    padding: 29px 0;
+}
+
+.dws-information-content section {
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 2px solid #315d40;
+}
+
+.dws-information-content h2 {
+    margin: 0 0 9px;
+    color: #29382d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.dws-information-content p {
+    margin: 0;
+    color: #69766a;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.dws-information-notice {
+    padding-top: 15px;
+    margin: 0;
+    border-top: 1px solid #d8ddd2;
+    color: #788478;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.dws-access-page {
+    max-width: 680px;
+    padding-top: clamp(56px, 10vw, 105px);
+}
+
+.dws-access-code {
+    margin: 15px 0 8px;
+    color: #a8753d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 58px;
+    line-height: 1;
+}
+
+.dws-access-page h1 {
+    font-size: clamp(29px, 4vw, 39px);
+}
+
+.dws-request-id {
+    padding: 11px 0 0;
+    margin: 19px 0 0;
+    color: #718071;
+    border-top: 1px solid #d8ddd2;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.dws-information-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.dws-info-link {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    color: #315d40;
+    background: #fff;
+    border: 1px solid #cbd5c8;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.dws-info-link:hover {
+    color: #173728;
+    background: #f3f1e8;
+}
+
+.dws-info-link-primary {
+    color: #fff;
+    background: #1b4933;
+    border-color: #1b4933;
+}
+
+.dws-info-link-primary:hover {
+    color: #fff;
+    background: #173728;
+}
+
+@media (max-width: 650px) {
+    .dws-information-content {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .dws-information-actions {
+        flex-direction: column;
+    }
+
+    .dws-info-link {
+        width: 100%;
+    }
+}

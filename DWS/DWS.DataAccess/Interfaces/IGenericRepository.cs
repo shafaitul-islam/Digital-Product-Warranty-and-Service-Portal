@@ -1,9 +1,11 @@
-﻿using System.Collections.Generic;
+﻿// Purpose: Defines the data methods used by the repository layer.
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace DWS.DataAccess.Interfaces;
 
+// Defines the IGenericRepository type.
 public interface IGenericRepository<TEntity> where TEntity : class
 {
     Task<TEntity?> GetByIdAsync(

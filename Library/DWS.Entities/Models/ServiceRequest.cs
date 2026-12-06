@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the ServiceRequest data stored by the DWS application.
+
 using System;
 using DWS.Entities.Enums;
 

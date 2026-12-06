@@ -1,28 +1,34 @@
-﻿/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+﻿/* Purpose: Styles shared parts of the default site layout. */
+/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
 for details on configuring this project to bundle and minify static web assets. */
 
+/* Keeps the public brand name on one line. */
 a.navbar-brand {
   white-space: normal;
   text-align: center;
   word-break: break-all;
 }
 
+/* Sets the default link color. */
 a {
   color: #0077cc;
 }
 
+/* Sets the shared primary button colors. */
 .btn-primary {
   color: #fff;
   background-color: #1b6ec2;
   border-color: #1861ac;
 }
 
+/* Styles active navigation pills. */
 .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
   color: #fff;
   background-color: #1b6ec2;
   border-color: #1861ac;
 }
 
+/* Adds a top border to shared sections. */
 .border-top {
   border-top: 1px solid #e5e5e5;
 }
@@ -30,6 +36,7 @@ a {
   border-bottom: 1px solid #e5e5e5;
 }
 
+/* Adds a light shadow to content boxes. */
 .box-shadow {
   box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
 }
@@ -39,6 +46,7 @@ button.accept-policy {
   line-height: inherit;
 }
 
+/* Places the shared footer at the bottom of the page. */
 .footer {
   position: absolute;
   bottom: 0;

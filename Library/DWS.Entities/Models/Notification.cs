@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the Notification data stored by the DWS application.
+
 using System;
 
 namespace DWS.Entities.Models;

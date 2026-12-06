@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the ProductRegistration data stored by the DWS application.
+
 using System;
 using DWS.Entities.Enums;
 

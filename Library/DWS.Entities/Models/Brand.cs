@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the Brand data stored by the DWS application.
+
 namespace DWS.Entities.Models;
 
 // Represents a product brand in the application.

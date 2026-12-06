@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Maps this entity to its database table, keys and field rules.
+
 using DWS.Entities.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

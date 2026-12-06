@@ -1,0 +1,103 @@
+﻿@using DWS.Web.UI.Models.ViewModels
+@model CustomerServiceRequestsViewModel
+@{
+    ViewData["Title"] = "Service requests";
+    Layout = "_CustomerLayout";
+    var openCount = Model.Requests.Count(r => r.Status is "Pending" or "Assigned" or "InProgress");
+    var completedCount = Model.Requests.Count(r => r.Status == "Completed");
+}
+@functions {
+    private static string StatusClass(string status) => status switch
+    {
+        "Pending" => "customer-status-pending",
+        "Assigned" => "customer-status-assigned",
+        "InProgress" => "customer-status-inprogress",
+        "Completed" => "customer-status-completed",
+        "Rejected" => "customer-status-rejected",
+        "Cancelled" => "customer-status-cancelled",
+        _ => "customer-status"
+    };
+    private static string DisplayStatus(string status) =>
+        status == "InProgress" ? "In progress" : status;
+}
+<section class="customer-page-heading">
+    <div>
+        <span class="eyebrow">AFTER-SALES SUPPORT</span>
+        <h1>Service requests</h1>
+        <p>Follow requests submitted for your approved product registrations.</p>
+    </div>
+    <div class="customer-actions">
+        <a asp-controller="Customer" asp-action="CreateServiceRequest" class="customer-btn customer-btn-primary">New service request</a>
+    </div>
+</section>
+<section class="customer-summary-grid">
+    <div class="customer-summary">
+        <span class="customer-summary-label">Total requests</span>
+        <strong class="customer-summary-value">@Model.Requests.Count</strong>
+        <small class="customer-summary-note">All submitted cases</small>
+    </div>
+    <div class="customer-summary">
+        <span class="customer-summary-label">Open</span>
+        <strong class="customer-summary-value">@openCount</strong>
+        <small class="customer-summary-note">Pending, assigned or in progress</small>
+    </div>
+    <div class="customer-summary">
+        <span class="customer-summary-label">Completed</span>
+        <strong class="customer-summary-value">@completedCount</strong>
+        <small class="customer-summary-note">Work marked as complete</small>
+    </div>
+    <div class="customer-summary">
+        <span class="customer-summary-label">Updates</span>
+        <strong class="customer-summary-value">@Model.Requests.Count(r => !string.IsNullOrWhiteSpace(r.StaffNotes))</strong>
+        <small class="customer-summary-note">Requests with staff notes</small>
+    </div>
+</section>
+<section class="customer-panel">
+    <header class="customer-panel-header">
+        <div><h2>Your service cases</h2><p>Latest status and service notes</p></div>
+    </header>
+    @if (Model.Requests.Count == 0)
+    {
+        <div class="customer-empty">
+            <div class="customer-empty-mark" aria-hidden="true">⌁</div>
+            <h3>No service requests yet</h3>
+            <p>When you need help with an approved product, submit a request and follow its progress here.</p>
+            <a asp-controller="Customer" asp-action="CreateServiceRequest" class="customer-btn customer-btn-primary">Create a request</a>
+        </div>
+    }
+    else
+    {
+        <div class="customer-table-wrap">
+            <table class="customer-table">
+                <thead>
+                    <tr><th>Request</th><th>Product</th><th>Submitted</th><th>Status</th><th>Latest update</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model.Requests)
+                    {
+                        <tr>
+                            <td><strong>#@request.ServiceRequestId · @request.IssueTitle</strong></td>
+                            <td><strong>@request.ProductName</strong><small>@request.SerialNumber</small></td>
+                            <td>@request.RequestDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td><span class="customer-status @StatusClass(request.Status)">@DisplayStatus(request.Status)</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(request.StaffNotes))
+                                {
+                                    @request.StaffNotes
+                                }
+                                else if (!string.IsNullOrWhiteSpace(request.AdminRemarks))
+                                {
+                                    @request.AdminRemarks
+                                }
+                                else
+                                {
+                                    <span class="customer-muted">No update yet</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

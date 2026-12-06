@@ -1,0 +1,16 @@
+@* Purpose: Explains why a user cannot open a restricted page. *@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+<link rel="stylesheet" href="~/css/information-pages.css" asp-append-version="true" />
+
+<main class="dws-access-page">
+    <p class="dws-information-kicker">ACCOUNT PERMISSIONS</p>
+    <p class="dws-access-code">403</p>
+    <h1>Access denied</h1>
+    <p>You do not have permission to view this page. Sign in with an account that has the required role.</p>
+    <div class="dws-information-actions">
+        <a asp-controller="Home" asp-action="Index" class="dws-info-link">Return to home</a>
+        <a asp-controller="Account" asp-action="Login" class="dws-info-link dws-info-link-primary">Sign in</a>
+    </div>
+</main>
