@@ -13,13 +13,13 @@ A role-based warranty and product service system built with ASP.NET Core MVC, AS
 
 | Project | Responsibility |
 |---|---|
-| \`DWS/DWS.Web.UI\` | MVC website, Identity login and role-based portals |
-| \`API/DWS.API\` | JSON API for warranty verification |
-| \`Business/DWS.Facade\` | Business rules shared by the website and API |
-| \`DWS/DWS.DataAccess\` | EF Core context, repositories and SQL Server configuration |
-| \`DWS/DWS.Framework\` | Shared constants and application rules |
-| \`Library/DWS.Entities\` | Database entities and enums |
-| \`DWS/DWS.Tests\` | Automated tests for business rules |
+| `DWS/DWS.Web.UI` | MVC website, Identity login and role-based portals |
+| `API/DWS.API` | JSON API for warranty verification |
+| `Business/DWS.Facade` | Business rules shared by the website and API |
+| `DWS/DWS.DataAccess` | EF Core context, repositories and SQL Server configuration |
+| `DWS/DWS.Framework` | Shared constants and application rules |
+| `Library/DWS.Entities` | Database entities and enums |
+| `DWS/DWS.Tests` | Automated tests for business rules |
 
 ## Requirements
 
@@ -29,51 +29,57 @@ A role-based warranty and product service system built with ASP.NET Core MVC, AS
 
 ## Database setup
 
-The checked-in database setup script matches the migration ID `20261124121719_SeedCourses`. Keep the script and EF migration history in sync when adding future migrations.
+For a new development database:
+
+1. Create a database named `DigitalProductWarrantyPortalDb` in SQL Server Management Studio.
+2. Select it as the active database.
+3. Execute the repository's `DatabaseSetup.sql` script.
+
+The script creates the DWS tables, relationships and indexes and records migration `20261124121719_SeedCourses`. The application creates the Admin, Customer and Service Staff roles at startup.
+
+**Do not run this setup script against a database that already contains DWS tables.** A database created using an earlier version of the script may contain the old migration-history ID `20261111134538_InitialCreate`. Back up that database and inspect its schema and `__EFMigrationsHistory` before using EF Core migration commands. Do not simply rerun the setup script or change its migration-history row without confirming that the existing schema matches the checked-in migration.
 
 The Development configuration currently uses:
 
-\`\`\`text
-Server=.\\SQLEXPRESS
+```text
+Server=.\SQLEXPRESS
 Database=DigitalProductWarrantyPortalDb
 Trusted_Connection=True
 TrustServerCertificate=True
-\`\`\`
-
-Create a database named `DigitalProductWarrantyPortalDb` in SQL Server Management Studio. Select that database, open `DatabaseSetup.sql` from the repository root and execute it. The script creates the tables, indexes and relationships and records the checked-in EF migration ID. The web application creates the Admin, Customer and Service Staff roles at startup. Do not run the SQL setup script against a database that already has these tables.
+```
 
 To use a different SQL Server instance, edit the Development connection string in both:
 
-- \`DWS/DWS.Web.UI/appsettings.Development.json\`
-- \`API/DWS.API/appsettings.Development.json\`
+- `DWS/DWS.Web.UI/appsettings.Development.json`
+- `API/DWS.API/appsettings.Development.json`
 
-Do not put production credentials in source control. Set the \`ConnectionStrings__DefaultConnection\` environment variable in the production environment.
+Do not put production credentials in source control. Set the `ConnectionStrings__DefaultConnection` environment variable in the production environment.
 
 ## Run the website
 
 From the repository root:
 
-\`\`\`powershell
-dotnet restore .\\DWS\\DWS.slnx
-dotnet run --project .\\DWS\\DWS.Web.UI\\DWS.Web.UI.csproj --launch-profile https
-\`\`\`
+```powershell
+dotnet restore .\DWS\DWS.slnx
+dotnet run --project .\DWS\DWS.Web.UI\DWS.Web.UI.csproj --launch-profile https
+```
 
-The default local HTTPS address is \`https://localhost:7128\`.
+The default local HTTPS address is `https://localhost:7128`.
 
 ## Run the API
 
 Open a second terminal at the repository root:
 
-\`\`\`powershell
-dotnet run --project .\\API\\DWS.API\\DWS.API.csproj --launch-profile https
-\`\`\`
+```powershell
+dotnet run --project .\API\DWS.API\DWS.API.csproj --launch-profile https
+```
 
 The default local API addresses are:
 
-- HTTPS: \`https://localhost:7121\`
-- HTTP: \`http://localhost:5226\`
+- HTTPS: `https://localhost:7121`
+- HTTP: `http://localhost:5226`
 
-The API OpenAPI document is available in Development at \`/openapi/v1.json\`.
+The API OpenAPI document is available in Development at `/openapi/v1.json`.
 
 ## Warranty verification
 
@@ -85,23 +91,23 @@ The API OpenAPI document is available in Development at \`/openapi/v1.json\`.
 
 The API endpoint is:
 
-\`\`\`http
+```http
 GET /api/warranties/verify/{token}
-\`\`\`
+```
 
-Use a real 32-character token from an issued warranty. A malformed or unknown token returns \`404 Not Found\`. The public response does not include customer names, email addresses or phone numbers.
+Use a real 32-character token from an issued warranty. A malformed or unknown token returns `404 Not Found`. The public response does not include customer names, email addresses or phone numbers.
 
-The status is calculated in the Business/Facade layer and shared by the MVC page and API.
+The status is calculated in the Business/Facade layer and shared by the MVC page and API. Public lookup is limited to 30 requests per minute per client IP.
 
 ## Run automated tests
 
 From the repository root:
 
-\`\`\`powershell
-dotnet test .\\DWS\\DWS.slnx --configuration Release
-\`\`\`
+```powershell
+dotnet test .\DWS\DWS.slnx --configuration Release
+```
 
-The warranty verification tests use EF Core InMemory; they do not need a live SQL Server connection.
+The warranty verification tests use EF Core InMemory; they do not need a SQL Server connection.
 
 ## First administrator
 
