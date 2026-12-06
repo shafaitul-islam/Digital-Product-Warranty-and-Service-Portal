@@ -10,7 +10,6 @@
     var totalProducts = products.Count;
     var activeProducts = products.Count(p => p.IsActive);
     var inactiveProducts = totalProducts - activeProducts;
-    var totalValue = products.Sum(p => p.Price);
 }
 
 <div class="admin-products-page">
@@ -45,54 +44,11 @@
         </div>
     </div>
 
-    <!-- Statistics -->
-    <div class="products-stats-grid" aria-label="Product catalog totals">
-
-        <!-- Total Products -->
-        <div class="product-stat-card">
-            <div class="product-stat-info">
-                <span class="stat-label">Total Products</span>
-                <h3>@totalProducts</h3>
-                <span class="stat-description">Products in catalog</span>
-            </div>
-
-            
-        </div>
-
-        <!-- Active Products -->
-        <div class="product-stat-card">
-            <div class="product-stat-info">
-                <span class="stat-label">Active Products</span>
-                <h3>@activeProducts</h3>
-                <span class="stat-description">Available products</span>
-            </div>
-
-            
-        </div>
-
-        <!-- Inactive Products -->
-        <div class="product-stat-card">
-            <div class="product-stat-info">
-                <span class="stat-label">Inactive Products</span>
-                <h3>@inactiveProducts</h3>
-                <span class="stat-description">Unavailable products</span>
-            </div>
-
-            
-        </div>
-
-        <!-- Catalog Value -->
-        <div class="product-stat-card">
-            <div class="product-stat-info">
-                <span class="stat-label">Catalog Value</span>
-                <h3>৳@totalValue.ToString("N0")</h3>
-                <span class="stat-description">Combined product price</span>
-            </div>
-
-            
-        </div>
-
-    </div>
+    <dl class="admin-ops-counts" aria-label="Product catalog totals">
+        <div><dt>Total products</dt><dd>@totalProducts</dd></div>
+        <div><dt>Active</dt><dd>@activeProducts</dd></div>
+        <div><dt>Inactive</dt><dd>@inactiveProducts</dd></div>
+    </dl>
 
     <!-- Product Catalog -->
     <div class="products-content-card">
@@ -215,7 +171,7 @@
                                     else
                                     {
                                         <span class="product-status-badge inactive">
-                                            <span class="status-dot"></span>
+                                            
                                             Inactive
                                         </span>
                                     }
