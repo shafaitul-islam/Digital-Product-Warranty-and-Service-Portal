@@ -20,7 +20,6 @@ TestResults/
 # Environment and secret files
 .env
 .env.*
-**/appsettings.Development.json
 **/secrets.json
 
 # Publish output
