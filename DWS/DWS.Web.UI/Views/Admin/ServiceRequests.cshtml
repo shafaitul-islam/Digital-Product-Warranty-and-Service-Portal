@@ -30,54 +30,12 @@
         </a>
     </div>
 
-    <!-- Statistics Cards -->
-    <div class="service-stats-grid">
-
-        <!-- Total Requests -->
-        <div class="service-stat-card">
-            <div>
-                <span class="service-stat-title">Total Requests</span>
-                <h3>@totalRequests</h3>
-            </div>
-            <div class="service-stat-icon blue">
-                <i class="bi bi-clipboard-check"></i>
-            </div>
-        </div>
-
-        <!-- Pending Requests -->
-        <div class="service-stat-card">
-            <div>
-                <span class="service-stat-title">Pending</span>
-                <h3>@pendingCount</h3>
-            </div>
-            <div class="service-stat-icon orange">
-                <i class="bi bi-clock"></i>
-            </div>
-        </div>
-
-        <!-- In Progress Requests -->
-        <div class="service-stat-card">
-            <div>
-                <span class="service-stat-title">In Progress</span>
-                <h3>@inProgressCount</h3>
-            </div>
-            <div class="service-stat-icon purple">
-                <i class="bi bi-tools"></i>
-            </div>
-        </div>
-
-        <!-- Completed Requests -->
-        <div class="service-stat-card">
-            <div>
-                <span class="service-stat-title">Completed</span>
-                <h3>@completedCount</h3>
-            </div>
-            <div class="service-stat-icon green">
-                <i class="bi bi-check-circle"></i>
-            </div>
-        </div>
-
-    </div>
+    <dl class="admin-ops-counts" aria-label="Service request totals">
+        <div><dt>Total requests</dt><dd>@totalRequests</dd></div>
+        <div><dt>Pending</dt><dd>@pendingCount</dd></div>
+        <div><dt>In progress</dt><dd>@inProgressCount</dd></div>
+        <div><dt>Completed</dt><dd>@completedCount</dd></div>
+    </dl>
 
     <!-- Service Requests Table Panel -->
     <div class="service-requests-panel">
