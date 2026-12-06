@@ -4,6 +4,7 @@ using DWS.Entities.Enums;
 using DWS.Entities.Models;
 using DWS.Facade.Services;
 using Microsoft.EntityFrameworkCore;
+using Xunit;
 
 namespace DWS.Tests;
 
