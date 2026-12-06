@@ -17,9 +17,9 @@
 }
 <section class="staff-page-heading">
     <div>
-        <span class="eyebrow">SERVICE TEAM</span>
+        <span class="eyebrow">ASSIGNED WORK</span>
         <h1>Welcome, @Model.StaffName</h1>
-        <p>Review your assigned jobs, check product details and keep customers informed as work progresses.</p>
+        <p>Check each assigned product, review the reported issue and record your work before changing its status.</p>
     </div>
 </section>
 
@@ -34,7 +34,7 @@
     <header class="staff-panel-header">
         <div>
             <h2>My assigned service requests</h2>
-            <p>Jobs assigned to your staff account by an administrator</p>
+            <p>Requests assigned to your staff account</p>
         </div>
         <span class="staff-status">@Model.Requests.Count request(s)</span>
     </header>
@@ -42,9 +42,9 @@
     @if (Model.Requests.Count == 0)
     {
         <div class="staff-empty">
-            <div class="staff-empty-mark" aria-hidden="true">▤</div>
+            <div class="staff-empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z"/><path d="m3.5 7.2 8.5 4 8.5-4M12 11.2V21"/></svg></div>
             <h3>No assigned requests</h3>
-            <p>New jobs assigned by the administrator will appear here. You do not need to create a request yourself.</p>
+            <p>New requests will appear here after an administrator assigns them.</p>
         </div>
     }
     else
