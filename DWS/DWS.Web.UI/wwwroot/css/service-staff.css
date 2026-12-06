@@ -824,3 +824,15 @@
         width: 100%;
     }
 }
+
+
+/* Gives the staff empty state a simple, consistent line icon. */
+.staff-empty-mark svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
