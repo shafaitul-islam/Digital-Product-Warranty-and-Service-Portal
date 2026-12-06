@@ -1,0 +1,365 @@
+/* Styles the Admin service request detail page with a calm, readable hierarchy. */
+.request-details-page {
+    max-width: 1450px;
+    padding: 8px 3px;
+    margin: 0 auto;
+    color: #202a22;
+}
+
+.details-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #d8ddd2;
+}
+
+.details-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 13px;
+    color: #607061;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.details-back-link:hover {
+    color: #1b4933;
+    text-decoration: underline;
+}
+
+.details-page-header h2 {
+    margin: 0;
+    color: #202a22;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 400;
+    letter-spacing: -.035em;
+}
+
+.details-page-header p {
+    margin: 6px 0 0;
+    color: #6d796e;
+    font-size: 11px;
+}
+
+.details-header-right {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-wrap: wrap;
+}
+
+.details-request-number {
+    color: #687468;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.details-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.details-main-column,
+.details-sidebar-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.details-card {
+    min-width: 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #d8ddd2;
+    border-top: 2px solid #315d40;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.details-card-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 18px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e3e7df;
+}
+
+.details-card-header h4 {
+    margin: 0;
+    color: #25362a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.details-card-header p {
+    margin: 4px 0 0;
+    color: #788478;
+    font-size: 10px;
+}
+
+.details-card-icon {
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    display: grid;
+    place-items: center;
+    color: #315d40;
+    background: #f0f2eb;
+    border: 1px solid #dce2d7;
+    border-radius: 2px;
+    font-size: 14px;
+}
+
+.blue-icon,
+.purple-icon,
+.green-icon,
+.orange-icon,
+.teal-icon {
+    color: #315d40;
+    background: #f0f2eb;
+}
+
+.details-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 20px;
+}
+
+.details-info-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.details-info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.details-info-item label,
+.status-overview-content label,
+.staff-assignment-info label,
+.warranty-date-item label {
+    color: #788478;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.details-info-item > span {
+    color: #29382d;
+    font-size: 12px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.details-issue-title {
+    font-size: 14px !important;
+}
+
+.details-description,
+.details-notes-box {
+    padding: 11px 12px;
+    color: #4b594e;
+    background: #f5f5ef;
+    border: 1px solid #e0e5dc;
+    border-radius: 2px;
+    font-size: 11px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.serial-number {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: .015em;
+}
+
+.details-status-badge,
+.warranty-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 8px;
+    border: 1px solid #d7dfd4;
+    border-radius: 2px;
+    color: #435447;
+    background: #f2f3ed;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.details-status-badge.pending {
+    color: #805b2e;
+    background: #f6f0e6;
+    border-color: #e7dac3;
+}
+
+.details-status-badge.assigned,
+.details-status-badge.inprogress,
+.details-status-badge.in-progress {
+    color: #47624f;
+    background: #edf2ec;
+    border-color: #d4dfd2;
+}
+
+.details-status-badge.completed,
+.warranty-badge.active {
+    color: #315f3e;
+    background: #eff4ed;
+    border-color: #d4e1d0;
+}
+
+.details-status-badge.rejected,
+.details-status-badge.cancelled,
+.warranty-badge.inactive {
+    color: #87554a;
+    background: #f6efeb;
+    border-color: #e6d6cf;
+}
+
+.status-overview-content {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.status-overview-content strong {
+    color: #29382d;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.status-overview-divider {
+    height: 1px;
+    margin: 4px 0;
+    background: #e1e6de;
+}
+
+.warranty-information {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.warranty-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.warranty-badge {
+    gap: 5px;
+}
+
+.warranty-date-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.warranty-date-item strong {
+    color: #29382d;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.warranty-empty-state {
+    padding: 14px 0;
+    color: #728072;
+    font-size: 11px;
+}
+
+.warranty-empty-state i {
+    display: none;
+}
+
+.warranty-empty-state p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.staff-assignment-info {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.staff-name-box {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px;
+    color: #354338;
+    background: #f5f5ef;
+    border: 1px solid #e0e5dc;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.staff-name-box i {
+    color: #607061;
+    font-size: 16px;
+}
+
+.staff-unassigned-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 10px;
+    color: #805b2e;
+    background: #f6f0e6;
+    border: 1px solid #e7dac3;
+    border-radius: 2px;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+@@media (max-width: 1050px) {
+    .details-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .details-sidebar-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+    .status-overview-card {
+        grid-column: 1 / -1;
+    }
+}
+
+@@media (max-width: 650px) {
+    .details-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .details-info-grid,
+    .details-sidebar-column {
+        grid-template-columns: 1fr;
+    }
+
+    .details-info-item.full-width {
+        grid-column: auto;
+    }
+
+    .status-overview-card {
+        grid-column: auto;
+    }
+
+    .details-card {
+        padding: 16px;
+    }
+}
