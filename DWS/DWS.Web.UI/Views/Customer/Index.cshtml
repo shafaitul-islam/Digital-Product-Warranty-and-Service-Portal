@@ -30,11 +30,10 @@
 
 <section class="customer-welcome">
     <div class="customer-welcome-copy">
-        <span class="eyebrow">YOUR PRODUCT CARE, IN ONE PLACE</span>
+        <span class="eyebrow">ACCOUNT OVERVIEW</span>
         <h2>Welcome back, @firstName.</h2>
         <p>
-            Review your registered products, check warranty coverage and keep track
-            of service requests from one place.
+            Check your registered products, warranty periods and service requests.
         </p>
     </div>
     <div class="customer-welcome-actions">
@@ -77,9 +76,9 @@
 
 @if (Model.ExpiringWarranties > 0)
 {
-    <div class="customer-alert customer-alert-success">
-        <span aria-hidden="true">!</span>
-        You have @Model.ExpiringWarranties warranty record(s) due to expire within 30 days.
+    <div class="customer-alert customer-alert-warning" role="status">
+        <strong class="customer-alert-label">Warranty reminder</strong>
+        @Model.ExpiringWarranties warranty record(s) expire within the next 30 days.
         <a asp-controller="Customer" asp-action="MyWarranties" class="customer-panel-link">Review warranties</a>
     </div>
 }
@@ -98,7 +97,7 @@
             @if (Model.RecentProducts.Count == 0)
             {
                 <div class="customer-empty">
-                    <div class="customer-empty-mark" aria-hidden="true">▤</div>
+                    <div class="customer-empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z"/><path d="m3.5 7.2 8.5 4 8.5-4M12 11.2V21"/></svg></div>
                     <h3>No products registered yet</h3>
                     <p>Register a product to keep its serial number and warranty details in your account.</p>
                     <a asp-controller="Customer" asp-action="RegisterProduct" class="customer-btn customer-btn-primary">Register your first product</a>
@@ -166,7 +165,7 @@
             @if (Model.RecentServiceRequests.Count == 0)
             {
                 <div class="customer-empty">
-                    <div class="customer-empty-mark" aria-hidden="true">⌁</div>
+                    <div class="customer-empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4 3-3Z"/></svg></div>
                     <h3>No service requests</h3>
                     <p>When you submit a request for an approved product, its progress will appear here.</p>
                     @if (Model.ApprovedProducts > 0)
@@ -232,7 +231,7 @@
                 @if (Model.RecentNotifications.Count == 0)
                 {
                     <div class="customer-empty">
-                        <div class="customer-empty-mark" aria-hidden="true">○</div>
+                        <div class="customer-empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></div>
                         <h3>You're all caught up</h3>
                         <p>New account and service updates will appear here.</p>
                     </div>
@@ -243,7 +242,7 @@
                         @foreach (var notification in Model.RecentNotifications)
                         {
                             <article class="customer-activity-item">
-                                <span class="customer-activity-mark" aria-hidden="true">@(notification.IsRead ? "•" : "●")</span>
+                                <span class="customer-activity-state">@(notification.IsRead ? "Read" : "Unread")</span>
                                 <div class="customer-activity-copy">
                                     <strong>@notification.Title</strong>
                                     <p>@notification.Message</p>
@@ -265,7 +264,7 @@
             </header>
             <div class="customer-panel-body customer-quick-links">
                 <a asp-controller="Customer" asp-action="RegisterProduct">
-                    <span>Register a product</span><span aria-hidden="true">→</span>
+                    <span>Register a product</span><span class="customer-quick-open">Open</span>
                 </a>
                 <a asp-controller="Customer" asp-action="MyWarranties">
                     <span>Check warranty dates</span><span aria-hidden="true">→</span>
