@@ -2,6 +2,7 @@
 using DWS.Facade.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DWS.API.Controllers;
 
@@ -21,6 +22,7 @@ public sealed class WarrantiesController : ControllerBase
     // GET: /api/warranties/verify/{token}
     // Returns only product and warranty details that are safe to show publicly.
     [HttpGet("verify/{token}")]
+    [EnableRateLimiting("warranty-verification")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     [ProducesResponseType(typeof(WarrantyVerificationResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
