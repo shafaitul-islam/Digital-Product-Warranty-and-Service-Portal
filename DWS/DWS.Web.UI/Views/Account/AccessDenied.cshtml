@@ -1,26 +1,16 @@
-@* Purpose: Shows a message when a user does not have permission to open a page. *@
+@* Purpose: Explains why a user cannot open a restricted page. *@
 @{
     ViewData["Title"] = "Access Denied";
 }
+<link rel="stylesheet" href="~/css/information-pages.css" asp-append-version="true" />
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="card border-0 shadow-sm text-center">
-                <div class="card-body p-5">
-                    <div class="display-1 fw-bold text-danger mb-3">403</div>
-                    <h1 class="h3 mb-3">Access denied</h1>
-                    <p class="text-muted mb-4">
-                        You do not have permission to view this page.
-                        Sign in with an account that has the required role.
-                    </p>
-                    <a asp-controller="Home"
-                       asp-action="Index"
-                       class="btn btn-primary">
-                        Return to Home
-                    </a>
-                </div>
-            </div>
-        </div>
+<main class="dws-access-page">
+    <p class="dws-information-kicker">ACCOUNT PERMISSIONS</p>
+    <p class="dws-access-code">403</p>
+    <h1>Access denied</h1>
+    <p>You do not have permission to view this page. Sign in with an account that has the required role.</p>
+    <div class="dws-information-actions">
+        <a asp-controller="Home" asp-action="Index" class="dws-info-link">Return to home</a>
+        <a asp-controller="Account" asp-action="Login" class="dws-info-link dws-info-link-primary">Sign in</a>
     </div>
-</div>
+</main>
