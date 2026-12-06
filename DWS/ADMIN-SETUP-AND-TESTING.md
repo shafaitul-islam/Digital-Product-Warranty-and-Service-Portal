@@ -1,5 +1,16 @@
 # DWS Admin Setup and Verification
 
+## Database setup
+
+1. In SQL Server Management Studio, create a database named `DigitalProductWarrantyPortalDb`.
+2. Open the repository's `DatabaseSetup.sql` file.
+3. Select `DigitalProductWarrantyPortalDb` as the active database in SSMS and execute the script.
+4. Confirm that the application tables and `__EFMigrationsHistory` exist before starting the web app.
+
+The SQL script records migration `20261124121719_SeedCourses`, which is the migration included in the DataAccess project. Do not execute the script again on a database where these tables already exist.
+
+For local development, the website and API read the connection string from their respective `appsettings.Development.json` files. For deployment, use the `ConnectionStrings__DefaultConnection` environment variable or a protected secret store.
+
 ## Administrator access
 
 The public customer registration flow never assigns the Admin role. Admin access is restricted by the `[Authorize(Roles = UserRoles.Admin)]` policy on `AdminController`.
@@ -29,6 +40,33 @@ dotnet user-secrets remove "AdminBootstrap:Password"
 
 The administrator account and role remain in the database. In a deployed environment, provision the initial administrator through a controlled operational process and protected environment configuration; never expose a public Admin registration endpoint.
 
+## Run the API
+
+Open a second PowerShell terminal at the repository root:
+
+```powershell
+dotnet run --project .\API\DWS.API\DWS.API.csproj --launch-profile https
+```
+
+The API listens on `https://localhost:7121`. Use a real token from Admin > Warranty Management:
+
+```powershell
+$token = "PASTE_A_REAL_32_CHARACTER_TOKEN"
+Invoke-RestMethod "https://localhost:7121/api/warranties/verify/$token"
+```
+
+The public verification page is `/warranty/verify/{token}`. The JSON API and MVC page use the same Facade service to calculate warranty status. Public lookup is rate-limited.
+
+## Automated tests
+
+Run the test suite from the repository root:
+
+```powershell
+dotnet test .\DWS\DWS.slnx --configuration Release
+```
+
+The warranty verification tests use EF Core InMemory and do not need a SQL Server connection.
+
 ## Local verification checklist
 
 Run these checks against the local development instance and record the actual result before merge:
@@ -43,8 +81,11 @@ Run these checks against the local development instance and record the actual re
 8. Create a Service Staff account. Assign it to a Service Request and update the status. Verify the ServiceHistory row and user notifications.
 9. Approve and reject pending Product Registrations. Verify the reviewer/date/remarks and notification rows.
 10. Issue a Warranty only for an approved registration. Verify duplicate issuance is prevented, the end date is calculated, and activation changes work.
-11. Search users and products, edit the signed-in profile, change the password, open Notifications, view Reports/Settings, and download the CSV report.
-12. Verify every POST action rejects a request without a valid anti-forgery token.
+11. Open Admin > Warranty Management. Scan a QR code and confirm the correct product and warranty details are displayed.
+12. Call the API with a real token and an invalid token. The real token must return HTTP 200; an invalid token must return HTTP 404.
+13. Search users and products, edit the signed-in profile, change the password, open Notifications, view Reports/Settings, and download the CSV report.
+14. Verify every POST action rejects a request without a valid anti-forgery token.
+15. Verify that public warranty verification returns HTTP 429 when the rate limit is exceeded.
 
 ## Release gate
 
