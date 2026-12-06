@@ -532,3 +532,10 @@ textarea.form-control {
         width: 100%;
     }
 }
+
+
+.product-status-switch {
+    width: 42px;
+    height: 22px;
+    cursor: pointer;
+}
