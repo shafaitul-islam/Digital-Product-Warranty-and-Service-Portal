@@ -1,5 +1,5 @@
-# Purpose: Build workflow that restores and builds the DWS solution.
-name: DWS Build
+# Purpose: Restores, builds and tests every project in the DWS solution.
+name: DWS Build and Test
 
 on:
   push:
@@ -10,12 +10,13 @@ on:
     branches:
       - main
 
-# Runs the build steps on each push or pull request.
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Restore and build solution
+  build-and-test:
+    name: Restore, build and test
     runs-on: ubuntu-latest
-    # Restores the packages, then builds the solution.
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,3 +31,6 @@ jobs:
 
       - name: Build solution
         run: dotnet build DWS/DWS.slnx --configuration Release --no-restore
+
+      - name: Run automated tests
+        run: dotnet test DWS/DWS.slnx --configuration Release --no-build --no-restore --logger "console;verbosity=normal"
