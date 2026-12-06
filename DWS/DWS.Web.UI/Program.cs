@@ -7,6 +7,8 @@ using DWS.Facade.DependencyInjection;
 using DWS.Web.UI.Seeders;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 // Creates the application builder.
 var builder = WebApplication.CreateBuilder(args);
@@ -67,6 +69,23 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
+// Limits public warranty lookups to reduce repeated token guessing.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("warranty-verification", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
+
 // Builds the application.
 var app = builder.Build();
 
@@ -85,6 +104,8 @@ app.UseHttpsRedirection();
 
 // Enables routing.
 app.UseRouting();
+
+app.UseRateLimiter();
 
 // Checks the user's authentication cookie. Identity's built-in cookie
 // validation and security-stamp checks remain enabled.
