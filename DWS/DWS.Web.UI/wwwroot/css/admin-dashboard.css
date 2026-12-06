@@ -349,3 +349,13 @@
         grid-template-columns: repeat(12, minmax(32px, 1fr));
     }
 }
+
+
+.admin-report-title {
+    margin: 0;
+    color: #202a22;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 3.5vw, 40px);
+    font-weight: 400;
+    letter-spacing: -.04em;
+}
