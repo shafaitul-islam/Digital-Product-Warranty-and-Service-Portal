@@ -490,7 +490,7 @@ textarea.form-control {
     accent-color: #1b4933;
 }
 
-@@media (max-width: 768px) {
+@media (max-width: 768px) {
     .bc-container,
     .create-product-container {
         padding: 12px 0;
