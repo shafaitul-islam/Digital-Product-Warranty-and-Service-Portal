@@ -21,7 +21,7 @@
     @if (Model.AvailableProducts.Count == 0)
     {
         <div class="customer-empty customer-form-empty">
-            <div class="customer-empty-mark" aria-hidden="true">⌁</div>
+            <div class="customer-empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a5 5 0 0 0-6.5 6.5L3 17l4 4 4.5-4.5A5 5 0 0 0 18 10l-3 3-4-4 3-3Z"/></svg></div>
             <h3>No approved products available</h3>
             <p>A service request can be created after one of your product registrations is approved.</p>
             <a asp-controller="Customer" asp-action="MyProducts" class="customer-btn">Check product registrations</a>
