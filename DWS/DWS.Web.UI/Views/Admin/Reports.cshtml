@@ -1,30 +1,67 @@
 @model DWS.Web.UI.Models.ViewModels.AdminReportsViewModel
-@* Purpose: Shows live totals for users, products, warranties and service requests. *@
+@* Purpose: Shows current database totals in a report table. *@
 @{
     ViewData["Title"] = "Reports";
     Layout = "_AdminLayout";
 }
-<div class="container-fluid py-3">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <div><h2 class="fw-bold mb-1">Reports & Analytics</h2><p class="text-muted mb-0">Live operational summary calculated from the current database.</p></div>
-        <a asp-action="Dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
-    </div>
-    <div class="row g-3">
-        <div class="col-md-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small">Users</div><div class="display-6 fw-bold">@Model.TotalUsers</div><div class="text-success small">@Model.ActiveUsers active</div></div></div></div>
-        <div class="col-md-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small">Products</div><div class="display-6 fw-bold">@Model.TotalProducts</div><div class="text-success small">@Model.ActiveProducts active</div></div></div></div>
-        <div class="col-md-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small">Warranties</div><div class="display-6 fw-bold">@Model.TotalWarranties</div><div class="text-success small">@Model.ActiveWarranties active · @Model.ExpiredWarranties expired</div></div></div></div>
-        <div class="col-md-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small">Service requests</div><div class="display-6 fw-bold">@Model.TotalServiceRequests</div><div class="text-muted small">@Model.PendingServiceRequests pending · @Model.CompletedServiceRequests completed</div></div></div></div>
-    </div>
-    <div class="card border-0 shadow-sm mt-4">
-        <div class="card-header bg-white fw-semibold py-3">Product Registration Summary</div>
-        <div class="card-body">
-            <div class="row text-center g-3">
-                <div class="col-6 col-lg-3"><div class="h2 fw-bold mb-0">@Model.TotalRegistrations</div><div class="text-muted small">Total</div></div>
-                <div class="col-6 col-lg-3"><div class="h2 fw-bold text-warning mb-0">@Model.PendingRegistrations</div><div class="text-muted small">Pending</div></div>
-                <div class="col-6 col-lg-3"><div class="h2 fw-bold text-success mb-0">@Model.ApprovedRegistrations</div><div class="text-muted small">Approved</div></div>
-                <div class="col-6 col-lg-3"><div class="h2 fw-bold text-danger mb-0">@Model.RejectedRegistrations</div><div class="text-muted small">Rejected</div></div>
-            </div>
+<div class="container-fluid py-3 admin-reports">
+    <header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <p class="admin-dashboard-kicker">SYSTEM REPORTS</p>
+            <h1 class="admin-report-title">Operational totals</h1>
+            <p class="text-muted mb-0">Current counts from the DWS database.</p>
         </div>
+        <div class="d-flex gap-2">
+            <a asp-action="ExportReport" class="btn btn-primary">Export CSV</a>
+            <a asp-action="Dashboard" class="btn btn-outline-secondary">Dashboard</a>
+        </div>
+    </header>
+
+    <div class="table-responsive">
+        <table class="table admin-report-table align-middle">
+            <thead>
+                <tr>
+                    <th>Record type</th>
+                    <th>Total</th>
+                    <th>Current status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">User accounts</th>
+                    <td>@Model.TotalUsers</td>
+                    <td>@Model.ActiveUsers active</td>
+                </tr>
+                <tr>
+                    <th scope="row">Products</th>
+                    <td>@Model.TotalProducts</td>
+                    <td>@Model.ActiveProducts active</td>
+                </tr>
+                <tr>
+                    <th scope="row">Product registrations</th>
+                    <td>@Model.TotalRegistrations</td>
+                    <td>
+                        @Model.PendingRegistrations pending;
+                        @Model.ApprovedRegistrations approved;
+                        @Model.RejectedRegistrations rejected
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Warranties</th>
+                    <td>@Model.TotalWarranties</td>
+                    <td>@Model.ActiveWarranties active; @Model.ExpiredWarranties expired</td>
+                </tr>
+                <tr>
+                    <th scope="row">Service requests</th>
+                    <td>@Model.TotalServiceRequests</td>
+                    <td>@Model.PendingServiceRequests pending; @Model.CompletedServiceRequests completed</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
-    <p class="text-muted small mt-3">These totals are queried live; date-range exports and charts are not included in this first reports version.</p>
+
+    <p class="admin-report-note">
+        These figures are live totals. They do not represent a selected date range.
+        Use Export CSV to save the current summary.
+    </p>
 </div>
