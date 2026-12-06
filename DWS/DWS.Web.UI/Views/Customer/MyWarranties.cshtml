@@ -45,7 +45,7 @@
     @if (Model.Warranties.Count == 0)
     {
         <div class="customer-empty">
-            <div class="customer-empty-mark" aria-hidden="true">◇</div>
+            <div class="customer-empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.8-3.2 8-8 9.5-4.8-1.5-8-4.7-8-9.5V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
             <h3>No warranty records yet</h3>
             <p>Warranty records appear here after a product registration is approved and a warranty is issued.</p>
             <a asp-controller="Customer" asp-action="MyProducts" class="customer-btn">View my products</a>
