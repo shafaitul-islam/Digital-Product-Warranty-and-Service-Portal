@@ -312,7 +312,7 @@ CREATE UNIQUE INDEX [IX_Warranties_QrCodeToken] ON [Warranties] ([QrCodeToken]);
 
 -- Saves the current database migration version.
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20261111134538_InitialCreate', N'10.0.14');
+VALUES (N'20261124121719_SeedCourses', N'10.0.14');
 
 COMMIT;
 GO
