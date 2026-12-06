@@ -1174,3 +1174,66 @@
 .customer-panel-spaced {
     margin-top: 14px;
 }
+
+
+/* Keeps empty states and unread labels clear without text-symbol icons. */
+.customer-empty-mark svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.customer-activity-state {
+    min-width: 44px;
+    align-self: flex-start;
+    padding-top: 2px;
+    color: #718076;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.customer-activity-item:has(.customer-activity-state:first-child) {
+    gap: 12px;
+}
+
+.customer-activity-item:has(.customer-activity-state:first-child) .customer-activity-state {
+    width: 44px;
+    flex: 0 0 44px;
+}
+
+.customer-activity-item .customer-activity-state:only-child {
+    color: #3f6549;
+}
+
+.customer-alert-warning {
+    color: #805c2e;
+    background: #f6f0e6;
+    border-color: #e7dac3;
+}
+
+.customer-alert-label {
+    flex: 0 0 auto;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.customer-quick-open {
+    color: #6f7c70;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 520px) {
+    .customer-alert-warning {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+}
