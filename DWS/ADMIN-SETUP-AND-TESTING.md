@@ -2,12 +2,16 @@
 
 ## Database setup
 
+For a new development database:
+
 1. In SQL Server Management Studio, create a database named `DigitalProductWarrantyPortalDb`.
 2. Open the repository's `DatabaseSetup.sql` file.
-3. Select `DigitalProductWarrantyPortalDb` as the active database in SSMS and execute the script.
+3. Select `DigitalProductWarrantyPortalDb` as the active database and execute the script.
 4. Confirm that the application tables and `__EFMigrationsHistory` exist before starting the web app.
 
-The SQL script records migration `20261124121719_SeedCourses`, which is the migration included in the DataAccess project. Do not execute the script again on a database where these tables already exist.
+The SQL script records migration `20261124121719_SeedCourses`, which is the migration included in the DataAccess project.
+
+**Do not run the setup script again on an existing DWS database.** A database created by an older version of the script may contain migration ID `20261111134538_InitialCreate`. Back up the database and compare its schema with the checked-in migration before running any EF Core migration commands. Do not replace migration IDs or rerun the setup script without confirming that the database schema matches the migration.
 
 For local development, the website and API read the connection string from their respective `appsettings.Development.json` files. For deployment, use the `ConnectionStrings__DefaultConnection` environment variable or a protected secret store.
 
@@ -55,7 +59,7 @@ $token = "PASTE_A_REAL_32_CHARACTER_TOKEN"
 Invoke-RestMethod "https://localhost:7121/api/warranties/verify/$token"
 ```
 
-The public verification page is `/warranty/verify/{token}`. The JSON API and MVC page use the same Facade service to calculate warranty status. Public lookup is rate-limited.
+The public verification page is `/warranty/verify/{token}`. The JSON API and MVC page use the same Facade service to calculate warranty status. Public lookup is rate-limited to 30 requests per minute per client IP.
 
 ## Automated tests
 
