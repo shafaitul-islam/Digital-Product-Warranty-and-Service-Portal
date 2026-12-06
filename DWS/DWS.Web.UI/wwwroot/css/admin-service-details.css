@@ -324,7 +324,7 @@
     line-height: 1.55;
 }
 
-@@media (max-width: 1050px) {
+@media (max-width: 1050px) {
     .details-layout {
         grid-template-columns: 1fr;
     }
@@ -340,7 +340,7 @@
     }
 }
 
-@@media (max-width: 650px) {
+@media (max-width: 650px) {
     .details-page-header {
         flex-direction: column;
         align-items: flex-start;
