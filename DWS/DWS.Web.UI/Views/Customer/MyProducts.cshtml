@@ -58,7 +58,7 @@
     @if (Model.Products.Count == 0)
     {
         <div class="customer-empty">
-            <div class="customer-empty-mark" aria-hidden="true">▤</div>
+            <div class="customer-empty-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z"/><path d="m3.5 7.2 8.5 4 8.5-4M12 11.2V21"/></svg></div>
             <h3>No products found</h3>
             <p>Register a product to start keeping its purchase and warranty information here.</p>
             <a asp-controller="Customer" asp-action="RegisterProduct" class="customer-btn customer-btn-primary">Register a product</a>
