@@ -1,31 +1,38 @@
-@* Purpose: Shows the privacy overview for the DWS portal. *@
+@* Purpose: Explains what information the current DWS portal uses and why. *@
 @{
     ViewData["Title"] = "Privacy";
+    ViewData["FullWidthPage"] = true;
 }
+<link rel="stylesheet" href="~/css/information-pages.css" asp-append-version="true" />
 
-@* Shows this page section. *@
+<main class="dws-information-page">
+    <header class="dws-information-heading">
+        <p class="dws-information-kicker">DWS INFORMATION</p>
+        <h1>Privacy overview</h1>
+        <p>DWS uses account and product information to provide product registration, warranty management and service request features.</p>
+    </header>
 
-<section class="py-5">
-    <div class="container" style="max-width: 860px;">
-        <span class="text-success fw-semibold small text-uppercase">DWS information</span>
-        <h1 class="display-6 fw-bold mt-2 mb-3">Privacy overview</h1>
-        <p class="lead text-secondary">DWS uses account and product information to provide product registration, warranty management and service request features.</p>
-
-        <div class="card border-0 shadow-sm mt-4">
-            <div class="card-body p-4 p-md-5">
-                <h2 class="h5 fw-bold">Information used by the portal</h2>
-                <p class="text-secondary">Depending on how you use DWS, the portal may store your name, email address, phone number, product details, serial number, purchase date, invoice image, warranty information, service requests and related status updates.</p>
-
-                <h2 class="h5 fw-bold mt-4">How information is used</h2>
-                <p class="text-secondary">This information supports account access, product registration review, warranty records, service assignment, customer notifications and service history.</p>
-
-                <h2 class="h5 fw-bold mt-4">Account access</h2>
-                <p class="text-secondary">Access to management features is controlled by application roles. Keep your sign-in details private and sign out when using a shared device.</p>
-
-                <h2 class="h5 fw-bold mt-4">Questions about your information</h2>
-                <p class="text-secondary mb-0">For questions or corrections, contact the DWS administrator through the organisation that operates this portal.</p>
-            </div>
-        </div>
-        <p class="small text-secondary mt-3">This overview describes the current portal features. The organisation operating DWS should review and approve a complete privacy notice before production use.</p>
+    <div class="dws-information-content">
+        <section>
+            <h2>Information used by the portal</h2>
+            <p>Depending on how you use DWS, the portal may store your name, email address, phone number, product details, serial number, purchase date, invoice image, warranty information, service requests and related status updates.</p>
+        </section>
+        <section>
+            <h2>How information is used</h2>
+            <p>This information supports account access, product registration review, warranty records, service assignment, customer notifications and service history.</p>
+        </section>
+        <section>
+            <h2>Account access</h2>
+            <p>Access to management features is controlled by application roles. Keep your sign-in details private and sign out when using a shared device.</p>
+        </section>
+        <section>
+            <h2>Questions about your information</h2>
+            <p>For questions or corrections, contact the DWS administrator through the organisation that operates this portal.</p>
+        </section>
     </div>
-</section>
+
+    <p class="dws-information-notice">
+        This page is an overview of the current portal features, not a complete legal privacy notice.
+        The organisation operating DWS should review and approve the final privacy notice before production use.
+    </p>
+</main>
