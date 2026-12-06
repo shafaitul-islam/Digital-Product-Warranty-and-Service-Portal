@@ -1,58 +1,57 @@
-@* Purpose: Shows database connection status and app role information. *@
+@* Purpose: Shows the current database connection check and configured application roles. *@
 @{
     ViewData["Title"] = "System Settings";
     Layout = "_AdminLayout";
     var databaseConnected = ViewBag.DatabaseConnected as bool? == true;
     var roles = ViewBag.ApplicationRoles as string[] ?? Array.Empty<string>();
 }
-<div class="container-fluid py-3">
-    <div class="mb-4">
-        <h2 class="fw-bold mb-1">System Settings</h2>
-        <p class="text-muted mb-0">Application health and configured role information.</p>
-    </div>
-    <div class="row g-3">
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <div class="text-muted small mb-1">Database connection</div>
-                            <h4 class="mb-0">@(databaseConnected ? "Connected" : "Unavailable")</h4>
-                        </div>
-                        <span class="badge @(databaseConnected ? "bg-success" : "bg-danger")">
-                            @(databaseConnected ? "Healthy" : "Check connection")
-                        </span>
-                    </div>
-                    <p class="text-muted small mt-3 mb-0">Checks whether the configured SQL Server database accepts a connection. This does not verify every table or migration.</p>
-                </div>
-            </div>
+<link rel="stylesheet" href="~/css/admin-settings.css" asp-append-version="true" />
+
+<div class="admin-settings-page">
+    <header class="admin-settings-header">
+        <p class="admin-dashboard-kicker">SYSTEM CONFIGURATION</p>
+        <h1>System settings</h1>
+        <p>Connection status and the application roles configured for DWS.</p>
+    </header>
+
+    <section class="admin-settings-section">
+        <div>
+            <p class="admin-dashboard-kicker">DATABASE</p>
+            <h2>SQL Server connection</h2>
+            <p>Checks whether the configured database accepts a connection. It does not verify every table or migration.</p>
         </div>
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body p-4">
-                    <div class="text-muted small mb-2">Application roles</div>
-                    @if (roles.Length == 0)
-                    {
-                        <p class="text-muted mb-0">No role configuration available.</p>
-                    }
-                    else
-                    {
-                        <div class="d-flex flex-wrap gap-2">
-                            @foreach (var role in roles)
-                            {
-                                <span class="badge bg-light text-dark border">@role</span>
-                            }
-                        </div>
-                    }
-                    <p class="text-muted small mt-3 mb-0">Roles are seeded during application startup. User role assignment is managed through ASP.NET Core Identity.</p>
-                </div>
-            </div>
+        <span class="admin-settings-status @(databaseConnected ? "is-healthy" : "is-unavailable")">
+            @(databaseConnected ? "Connected" : "Unavailable")
+        </span>
+    </section>
+
+    <section class="admin-settings-section">
+        <div>
+            <p class="admin-dashboard-kicker">ACCESS CONTROL</p>
+            <h2>Application roles</h2>
+            <p>Roles are seeded at startup. Account role assignment is managed through ASP.NET Core Identity.</p>
         </div>
-    </div>
-    <div class="alert alert-info mt-4">
-        <strong>Security note:</strong> Do not store database passwords, email credentials or other secrets in source-controlled settings files. Use User Secrets during development and protected environment variables or a secret store in production.
-    </div>
-    <div class="d-flex justify-content-end">
-        <a asp-action="Dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+        @if (roles.Length == 0)
+        {
+            <span class="admin-settings-muted">No role configuration available.</span>
+        }
+        else
+        {
+            <ul class="admin-settings-roles">
+                @foreach (var role in roles)
+                {
+                    <li>@role</li>
+                }
+            </ul>
+        }
+    </section>
+
+    <p class="admin-settings-note">
+        Do not store database passwords, email credentials or other secrets in source-controlled settings files.
+        Use User Secrets during development and protected environment variables or a secret store in production.
+    </p>
+
+    <div class="admin-settings-actions">
+        <a asp-action="Dashboard">Back to dashboard</a>
     </div>
 </div>
