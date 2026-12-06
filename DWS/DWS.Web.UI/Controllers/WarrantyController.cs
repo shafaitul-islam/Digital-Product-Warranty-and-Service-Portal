@@ -3,6 +3,7 @@ using DWS.Facade.Interfaces;
 using DWS.Web.UI.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DWS.Web.UI.Controllers;
 
@@ -19,6 +20,7 @@ public sealed class WarrantyController : Controller
 
     // GET: /warranty/verify/{token}
     [HttpGet("/warranty/verify/{token}")]
+    [EnableRateLimiting("warranty-verification")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Verify(
         string token,
