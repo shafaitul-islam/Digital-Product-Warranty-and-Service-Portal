@@ -46,9 +46,7 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .HasMaxLength(30);
 
         builder.Property(payment => payment.Status)
-            .HasConversion<string>()
-            .HasMaxLength(20)
-            .HasDefaultValue("Pending")
+            .HasDefaultValue(PaymentStatus.Pending)
             .IsRequired();
 
         builder.Property(payment => payment.CreatedAt)
