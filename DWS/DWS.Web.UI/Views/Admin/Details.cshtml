@@ -238,6 +238,21 @@
 
                     <label>Service Charge</label>
                     <strong>৳@Model.ServiceCharge.ToString("N2")</strong>
+
+                    <label>Payment Status</label>
+                    <strong>@Model.PaymentStatus</strong>
+
+                    @if (Model.PaidAt.HasValue)
+                    {
+                        <label>Paid At</label>
+                        <strong>@Model.PaidAt.Value.ToLocalTime().ToString("dd MMM yyyy hh:mm tt")</strong>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.PaymentTransactionId))
+                    {
+                        <label>Latest Transaction ID</label>
+                        <strong class="text-break">@Model.PaymentTransactionId</strong>
+                    }
                 </div>
             </div>
 
