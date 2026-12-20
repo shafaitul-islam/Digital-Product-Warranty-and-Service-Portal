@@ -1,0 +1,77 @@
+@model DWS.Web.UI.Models.ViewModels.PaymentCheckoutViewModel
+@{
+    ViewData["Title"] = "Service Payment";
+    Layout = "_CustomerLayout";
+}
+<section class="customer-page-heading">
+    <div>
+        <span class="eyebrow">SECURE CHECKOUT</span>
+        <h1>Service payment</h1>
+        <p>Pay only for the service request shown below.</p>
+    </div>
+</section>
+
+<section class="customer-panel">
+    <header class="customer-panel-header">
+        <div>
+            <h2>Request #@Model.ServiceRequestId</h2>
+            <p>@Model.ProductName · @Model.IssueTitle</p>
+        </div>
+    </header>
+
+    <div class="p-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="text-muted">Service charge</span>
+            <strong class="fs-3">৳@Model.Amount.ToString("N2")</strong>
+        </div>
+
+        <form asp-controller="Payment" asp-action="Initiate" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="ServiceRequestId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BillingAddress" class="form-label"></label>
+                <input asp-for="BillingAddress" class="form-control" autocomplete="street-address" />
+                <span asp-validation-for="BillingAddress" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label asp-for="City" class="form-label"></label>
+                    <input asp-for="City" class="form-control" autocomplete="address-level2" />
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label asp-for="PostCode" class="form-label"></label>
+                    <input asp-for="PostCode" class="form-control" autocomplete="postal-code" />
+                    <span asp-validation-for="PostCode" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                You will be redirected to the SSLCOMMERZ Sandbox hosted checkout. No card details are stored by this application.
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="customer-btn customer-btn-primary">
+                    Pay ৳@Model.Amount.ToString("N2")
+                </button>
+                <a asp-controller="Customer" asp-action="ServiceRequests" class="customer-btn customer-btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
