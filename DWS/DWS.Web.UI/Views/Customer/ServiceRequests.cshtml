@@ -107,6 +107,17 @@
                                 {
                                     <span class="customer-status customer-status-completed">Paid</span>
                                 }
+                                else if (request.HasPendingPayment && !string.IsNullOrWhiteSpace(request.PendingPaymentUrl))
+                                {
+                                    <a href="@request.PendingPaymentUrl"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="customer-btn customer-btn-primary">Continue Payment</a>
+                                }
+                                else if (request.HasPendingPayment)
+                                {
+                                    <span class="customer-status customer-status-assigned">Payment pending</span>
+                                }
                                 else
                                 {
                                     <a asp-controller="Payment"
