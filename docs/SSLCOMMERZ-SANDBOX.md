@@ -6,7 +6,7 @@ This integration is for the DWS ASP.NET Core MVC application and uses SSLCOMMERZ
 
 - The customer pays only for an individual service request.
 - Admin sets that request's service charge in **Admin > Service Requests > Manage Request**.
-- A charge of BDT 0 means no payment is required.
+- A charge of BDT 0 means no payment is required. A non-zero charge must be at least BDT 10.00 and no more than BDT 500,000.00, matching the documented SSLCOMMERZ transaction range.
 - A request with a positive charge cannot be assigned to a technician or moved to In Progress/Completed until a successful payment has been validated.
 - A customer can pay only for their own service request.
 - A payment is marked successful only after the server calls the SSLCOMMERZ validation API and checks the transaction ID, amount, currency and validation status.
