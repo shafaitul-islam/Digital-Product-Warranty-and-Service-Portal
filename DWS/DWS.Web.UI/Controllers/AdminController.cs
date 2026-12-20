@@ -1097,7 +1097,8 @@ namespace DWS.Web.UI.Controllers
                 payment.Status == PaymentStatus.Success);
 
             if (model.ServiceCharge > 0m &&
-                (model.Status is ServiceRequestStatus.Assigned
+                (model.AssignedStaffId.HasValue ||
+                 model.Status is ServiceRequestStatus.Assigned
                     or ServiceRequestStatus.InProgress
                     or ServiceRequestStatus.Completed) &&
                 !paymentAlreadySuccessful)
