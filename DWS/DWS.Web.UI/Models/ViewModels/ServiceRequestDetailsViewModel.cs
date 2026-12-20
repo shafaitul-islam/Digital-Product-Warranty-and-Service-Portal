@@ -35,6 +35,11 @@ namespace DWS.Web.UI.Models.ViewModels
         // Admin-defined charge for this service request.
         public decimal ServiceCharge { get; set; }
 
+        // Most recent payment attempt details for this service request.
+        public string PaymentStatus { get; set; } = "Not required";
+        public DateTime? PaidAt { get; set; }
+        public string? PaymentTransactionId { get; set; }
+
         // Staff assignment information.
         public string AssignedStaffName { get; set; } = "Not Assigned";
 
