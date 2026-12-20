@@ -323,7 +323,19 @@ public class CustomerController : Controller
                     HasSuccessfulPayment = _context.Payments.Any(payment =>
                         payment.ServiceRequestId == s.ServiceRequestId &&
                         payment.CustomerId == customer.Id &&
-                        payment.Status == PaymentStatus.Success)
+                        payment.Status == PaymentStatus.Success),
+                    HasPendingPayment = _context.Payments.Any(payment =>
+                        payment.ServiceRequestId == s.ServiceRequestId &&
+                        payment.CustomerId == customer.Id &&
+                        payment.Status == PaymentStatus.Pending),
+                    PendingPaymentUrl = _context.Payments
+                        .Where(payment =>
+                            payment.ServiceRequestId == s.ServiceRequestId &&
+                            payment.CustomerId == customer.Id &&
+                            payment.Status == PaymentStatus.Pending)
+                        .OrderByDescending(payment => payment.CreatedAt)
+                        .Select(payment => payment.GatewayPageUrl)
+                        .FirstOrDefault()
                 })
                 .ToListAsync()
         };
