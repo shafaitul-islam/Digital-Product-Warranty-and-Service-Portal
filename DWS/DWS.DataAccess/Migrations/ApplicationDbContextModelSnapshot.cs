@@ -738,6 +738,25 @@ namespace DWS.DataAccess.Migrations
                     b.Navigation("UpdatedBy");
                 });
 
+            modelBuilder.Entity("DWS.Entities.Models.Payment", b =>
+                {
+                    b.HasOne("DWS.Entities.Models.ApplicationUser", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("DWS.Entities.Models.ServiceRequest", "ServiceRequest")
+                        .WithMany("Payments")
+                        .HasForeignKey("ServiceRequestId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("ServiceRequest");
+                }
+
             modelBuilder.Entity("DWS.Entities.Models.ServiceRequest", b =>
                 {
                     b.HasOne("DWS.Entities.Models.ApplicationUser", "AssignedBy")
@@ -765,24 +784,7 @@ namespace DWS.DataAccess.Migrations
                     b.Navigation("ProductRegistration");
                 });
 
-            modelBuilder.Entity("DWS.Entities.Models.Payment", b =>
-                {
-                    b.HasOne("DWS.Entities.Models.ApplicationUser", "Customer")
-                        .WithMany()
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("DWS.Entities.Models.ServiceRequest", "ServiceRequest")
-                        .WithMany("Payments")
-                        .HasForeignKey("ServiceRequestId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Customer");
-
-                    b.Navigation("ServiceRequest");
-                });
+);
 
             modelBuilder.Entity("DWS.Entities.Models.Warranty", b =>
                 {
