@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using DWS.DataAccess.Context;
 using DWS.Entities.Enums;
 using DWS.Entities.Models;
@@ -321,6 +322,7 @@ public class PaymentController : Controller
 
         var payment = await _context.Payments
             .Include(item => item.ServiceRequest)
+                .ThenInclude(request => request.ProductRegistration)
             .FirstOrDefaultAsync(item => item.TransactionId == transactionId);
 
         if (payment == null)
@@ -348,6 +350,7 @@ public class PaymentController : Controller
             !string.Equals(validation.TransactionId, payment.TransactionId, StringComparison.Ordinal) ||
             !string.Equals(validation.ValidationId, validationId, StringComparison.Ordinal) ||
             !string.Equals(validation.Currency, payment.Currency, StringComparison.OrdinalIgnoreCase) ||
+            payment.CustomerId != payment.ServiceRequest.ProductRegistration.CustomerId ||
             !decimal.TryParse(
                 validation.Amount,
                 NumberStyles.Number,
@@ -429,12 +432,18 @@ public class PaymentController : Controller
 
     private string GetPublicBaseUrl()
     {
-        var baseUrl = string.IsNullOrWhiteSpace(_options.PublicBaseUrl)
-            ? $"{Request.Scheme}://{Request.Host}"
-            : _options.PublicBaseUrl;
+        if (string.IsNullOrWhiteSpace(_options.PublicBaseUrl))
+        {
+            throw new InvalidOperationException(
+                "Set SslCommerz:PublicBaseUrl to the public ngrok HTTPS URL before starting a sandbox payment.");
+        }
+
+        var baseUrl = _options.PublicBaseUrl;
 
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) ||
-            uri.Scheme != Uri.UriSchemeHttps)
+            uri.Scheme != Uri.UriSchemeHttps ||
+            string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase) ||
+            IPAddress.TryParse(uri.Host, out var address) && IPAddress.IsLoopback(address))
         {
             throw new InvalidOperationException(
                 "SslCommerz:PublicBaseUrl must be a public HTTPS URL. For localhost testing, use your ngrok HTTPS URL.");
