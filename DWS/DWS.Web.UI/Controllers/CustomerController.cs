@@ -318,7 +318,12 @@ public class CustomerController : Controller
                     RequestDate = s.RequestDate,
                     Status = s.Status.ToString(),
                     StaffNotes = s.StaffNotes,
-                    AdminRemarks = s.AdminRemarks
+                    AdminRemarks = s.AdminRemarks,
+                    ServiceCharge = s.ServiceCharge,
+                    HasSuccessfulPayment = _context.Payments.Any(payment =>
+                        payment.ServiceRequestId == s.ServiceRequestId &&
+                        payment.CustomerId == customer.Id &&
+                        payment.Status == PaymentStatus.Success)
                 })
                 .ToListAsync()
         };
