@@ -50,6 +50,7 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(payment => payment.Status)
             .HasDefaultValue(PaymentStatus.Pending)
+            .HasSentinel((PaymentStatus)0)
             .IsRequired();
 
         builder.Property(payment => payment.CreatedAt)
