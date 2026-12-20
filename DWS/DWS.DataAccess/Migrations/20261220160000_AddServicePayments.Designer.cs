@@ -456,12 +456,10 @@ namespace DWS.DataAccess.Migrations
                     b.Property<int>("ServiceRequestId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
+                    b.Property<int>("Status")
                         .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)")
-                        .HasDefaultValue("Pending");
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<string>("TransactionId")
                         .IsRequired()
