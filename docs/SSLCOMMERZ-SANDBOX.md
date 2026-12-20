@@ -50,6 +50,8 @@ Run the DWS Web UI locally and note its HTTPS port. For an app listening on port
 
 Use the HTTPS forwarding URL shown by ngrok. It changes when a new free tunnel is created.
 
+Important: open the DWS website in your browser using this ngrok HTTPS address (not localhost), and sign in there before starting the payment. This ensures the customer login cookie belongs to the same public host that receives the gateway callback.
+
 Set that public URL in User Secrets:
 
     dotnet user-secrets set "SslCommerz:PublicBaseUrl" "https://YOUR-NGROK-HOST.ngrok-free.app" --project DWS/DWS.Web.UI
