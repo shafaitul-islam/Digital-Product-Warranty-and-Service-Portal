@@ -446,6 +446,10 @@ namespace DWS.DataAccess.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<string>("GatewayPageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("datetime2");
 
