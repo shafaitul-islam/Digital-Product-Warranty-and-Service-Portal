@@ -232,6 +232,18 @@ namespace DWS.Web.UI.Controllers
 
             var today = DateTime.UtcNow.Date;
 
+            var latestPayment = await _context.Payments
+                .AsNoTracking()
+                .Where(payment => payment.ServiceRequestId == request.ServiceRequestId)
+                .OrderByDescending(payment => payment.CreatedAt)
+                .Select(payment => new
+                {
+                    payment.Status,
+                    payment.PaidAt,
+                    payment.TransactionId
+                })
+                .FirstOrDefaultAsync();
+
             // Prepares the data shown on the request details page.
             var viewModel = new ServiceRequestDetailsViewModel
             {
@@ -251,6 +263,11 @@ namespace DWS.Web.UI.Controllers
                 RequestDate = request.RequestDate,
                 Status = request.Status.ToString(),
                 ServiceCharge = request.ServiceCharge,
+                PaymentStatus = request.ServiceCharge <= 0m
+                    ? "Not required"
+                    : latestPayment?.Status.ToString() ?? "Unpaid",
+                PaidAt = latestPayment?.PaidAt,
+                PaymentTransactionId = latestPayment?.TransactionId,
 
                 AssignedStaffName = request.AssignedStaff != null
                     ? request.AssignedStaff.FullName
