@@ -785,8 +785,6 @@ namespace DWS.DataAccess.Migrations
                     b.Navigation("ProductRegistration");
                 });
 
-);
-
             modelBuilder.Entity("DWS.Entities.Models.Warranty", b =>
                 {
                     b.HasOne("DWS.Entities.Models.ProductRegistration", "ProductRegistration")
