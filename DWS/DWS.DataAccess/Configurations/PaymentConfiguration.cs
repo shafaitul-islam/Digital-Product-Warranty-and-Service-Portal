@@ -33,6 +33,9 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(payment => payment.SessionKey)
             .HasMaxLength(100);
 
+        builder.Property(payment => payment.GatewayPageUrl)
+            .HasMaxLength(500);
+
         builder.Property(payment => payment.ValidationId)
             .HasMaxLength(100);
 
