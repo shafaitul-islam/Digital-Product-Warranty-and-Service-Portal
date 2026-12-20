@@ -63,11 +63,10 @@ public partial class AddServicePayments : Migration
                     type: "nvarchar(30)",
                     maxLength: 30,
                     nullable: true),
-                Status = table.Column<string>(
-                    type: "nvarchar(20)",
-                    maxLength: 20,
+                Status = table.Column<int>(
+                    type: "int",
                     nullable: false,
-                    defaultValue: "Pending"),
+                    defaultValue: 1),
                 CreatedAt = table.Column<DateTime>(
                     type: "datetime2",
                     nullable: false),
