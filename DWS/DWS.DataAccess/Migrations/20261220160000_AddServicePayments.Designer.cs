@@ -756,7 +756,7 @@ namespace DWS.DataAccess.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("ServiceRequest");
-                }
+                });
 
             modelBuilder.Entity("DWS.Entities.Models.ServiceRequest", b =>
                 {
