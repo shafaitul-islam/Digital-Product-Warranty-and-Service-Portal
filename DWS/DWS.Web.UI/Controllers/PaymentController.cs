@@ -69,6 +69,18 @@ public class PaymentController : Controller
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
+        var pendingPaymentExists = await _context.Payments.AnyAsync(payment =>
+            payment.ServiceRequestId == serviceRequestId &&
+            payment.CustomerId == customer.Id &&
+            payment.Status == PaymentStatus.Pending);
+
+        if (pendingPaymentExists)
+        {
+            TempData["ErrorMessage"] =
+                "A payment session is already pending. Continue it from your Service Requests page.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
         return View(new PaymentCheckoutViewModel
         {
             ServiceRequestId = request.ServiceRequestId,
@@ -126,13 +138,12 @@ public class PaymentController : Controller
         var activeAttemptExists = await _context.Payments.AnyAsync(payment =>
             payment.ServiceRequestId == request.ServiceRequestId &&
             payment.CustomerId == customer.Id &&
-            payment.Status == PaymentStatus.Pending &&
-            payment.CreatedAt >= DateTime.UtcNow.AddMinutes(-15));
+            payment.Status == PaymentStatus.Pending);
 
         if (activeAttemptExists)
         {
             TempData["ErrorMessage"] =
-                "A payment attempt is already pending. Complete that attempt or wait 15 minutes before trying again.";
+                "A payment session is already pending. Continue it from your Service Requests page instead of starting another payment.";
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
@@ -204,6 +215,7 @@ public class PaymentController : Controller
             }
 
             payment.SessionKey = gatewayResponse.SessionKey;
+            payment.GatewayPageUrl = gatewayUri.AbsoluteUri;
             payment.GatewayStatus = "SESSION_CREATED";
             await _context.SaveChangesAsync();
 
