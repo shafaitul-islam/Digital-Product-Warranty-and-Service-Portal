@@ -20,6 +20,12 @@
                     <span asp-validation-for="Status" class="text-danger"></span>
                 </div>
                 <div class="mb-3">
+                    <label asp-for="ServiceCharge" class="form-label">Service charge (BDT)</label>
+                    <input asp-for="ServiceCharge" type="number" min="0" step="0.01" class="form-control" />
+                    <span asp-validation-for="ServiceCharge" class="text-danger"></span>
+                    <div class="form-text">Set the charge for this individual request. Enter 0 when no payment is required. Do not change it after a payment attempt has started.</div>
+                </div>
+                <div class="mb-3">
                     <label asp-for="AssignedStaffId" class="form-label">Assigned service staff</label>
                     <select asp-for="AssignedStaffId" asp-items="Model.StaffMembers" class="form-select">
                         <option value="">Not assigned</option>
