@@ -80,6 +80,8 @@ public class CustomerServiceRequestItemViewModel
     public string Status { get; set; } = string.Empty;
     public string? StaffNotes { get; set; }
     public string? AdminRemarks { get; set; }
+    public decimal ServiceCharge { get; set; }
+    public bool HasSuccessfulPayment { get; set; }
 }
 
 // Stores all service requests for the current customer.
