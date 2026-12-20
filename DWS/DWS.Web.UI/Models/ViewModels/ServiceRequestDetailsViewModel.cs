@@ -32,6 +32,9 @@ namespace DWS.Web.UI.Models.ViewModels
         // Stores the status.
         public string Status { get; set; } = string.Empty;
 
+        // Admin-defined charge for this service request.
+        public decimal ServiceCharge { get; set; }
+
         // Staff assignment information.
         public string AssignedStaffName { get; set; } = "Not Assigned";
 
