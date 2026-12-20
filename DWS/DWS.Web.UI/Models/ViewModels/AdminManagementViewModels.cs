@@ -147,7 +147,7 @@ public class UpdateServiceRequestViewModel
     // Stores the assigned staff id.
     public int? AssignedStaffId { get; set; }
 
-    [Range(typeof(decimal), "0", "999999999")]
+    [Range(typeof(decimal), "0", "500000")]
     [Display(Name = "Service charge (BDT)")]
     public decimal ServiceCharge { get; set; }
 
