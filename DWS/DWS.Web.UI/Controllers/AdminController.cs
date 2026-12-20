@@ -250,6 +250,7 @@ namespace DWS.Web.UI.Controllers
                 CustomerNotes = request.CustomerNotes ?? string.Empty,
                 RequestDate = request.RequestDate,
                 Status = request.Status.ToString(),
+                ServiceCharge = request.ServiceCharge,
 
                 AssignedStaffName = request.AssignedStaff != null
                     ? request.AssignedStaff.FullName
@@ -1049,6 +1050,7 @@ namespace DWS.Web.UI.Controllers
                 AssignedStaffId = request.AssignedStaffId,
                 AdminRemarks = request.AdminRemarks,
                 StaffNotes = request.StaffNotes,
+                ServiceCharge = request.ServiceCharge,
                 StaffMembers = await GetStaffOptionsAsync()
             };
 
@@ -1078,6 +1080,34 @@ namespace DWS.Web.UI.Controllers
                 return NotFound();
             }
 
+            // Do not alter the agreed amount after a gateway attempt has been created.
+            var hasPaymentAttempts = await _context.Payments.AnyAsync(payment =>
+                payment.ServiceRequestId == request.ServiceRequestId);
+
+            if (hasPaymentAttempts && request.ServiceCharge != model.ServiceCharge)
+            {
+                ModelState.AddModelError(
+                    nameof(model.ServiceCharge),
+                    "The service charge cannot be changed after a payment attempt has been created.");
+                return View(model);
+            }
+
+            var paymentAlreadySuccessful = await _context.Payments.AnyAsync(payment =>
+                payment.ServiceRequestId == request.ServiceRequestId &&
+                payment.Status == PaymentStatus.Success);
+
+            if (model.ServiceCharge > 0m &&
+                model.Status is ServiceRequestStatus.Assigned
+                    or ServiceRequestStatus.InProgress
+                    or ServiceRequestStatus.Completed &&
+                !paymentAlreadySuccessful)
+            {
+                ModelState.AddModelError(
+                    nameof(model.ServiceCharge),
+                    "The customer must complete and verify payment before this request can be assigned or progressed.");
+                return View(model);
+            }
+
             if (model.AssignedStaffId.HasValue)
             {
                 var staff = await _userManager.FindByIdAsync(
@@ -1104,6 +1134,7 @@ namespace DWS.Web.UI.Controllers
 
             var previousStatus = request.Status;
             var previousStaffId = request.AssignedStaffId;
+            request.ServiceCharge = model.ServiceCharge;
             request.Status = model.Status;
             request.AdminRemarks = model.AdminRemarks?.Trim();
             request.StaffNotes = model.StaffNotes?.Trim();
