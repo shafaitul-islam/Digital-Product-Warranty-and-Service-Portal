@@ -30,10 +30,11 @@ The application already has a UserSecretsId in its project file.
 
 From the repository root:
 
-    dotnet ef migrations add AddServicePayments --project DWS/DWS.DataAccess --startup-project DWS/DWS.Web.UI
+The service-payment migration is included in this branch. Apply it with:
+
     dotnet ef database update --project DWS/DWS.DataAccess --startup-project DWS/DWS.Web.UI
 
-This adds the ServiceCharge column to ServiceRequests and creates the Payments table.
+This adds the ServiceCharge column to ServiceRequests and creates the Payments table. Do not create another migration for the same changes.
 
 If the dotnet ef command is unavailable, install the EF CLI tool:
 
