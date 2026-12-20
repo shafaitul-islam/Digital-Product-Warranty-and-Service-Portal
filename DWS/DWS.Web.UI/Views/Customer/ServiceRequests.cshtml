@@ -30,6 +30,14 @@
         <a asp-controller="Customer" asp-action="CreateServiceRequest" class="customer-btn customer-btn-primary">New service request</a>
     </div>
 </section>
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success mt-3" role="alert">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger mt-3" role="alert">@errorMessage</div>
+}
 <section class="customer-summary-grid">
     <div class="customer-summary">
         <span class="customer-summary-label">Total requests</span>
@@ -70,7 +78,7 @@
         <div class="customer-table-wrap">
             <table class="customer-table">
                 <thead>
-                    <tr><th>Request</th><th>Product</th><th>Submitted</th><th>Status</th><th>Latest update</th></tr>
+                    <tr><th>Request</th><th>Product</th><th>Submitted</th><th>Status</th><th>Service charge</th><th>Payment</th><th>Latest update</th></tr>
                 </thead>
                 <tbody>
                     @foreach (var request in Model.Requests)
@@ -80,6 +88,33 @@
                             <td><strong>@request.ProductName</strong><small>@request.SerialNumber</small></td>
                             <td>@request.RequestDate.ToLocalTime().ToString("dd MMM yyyy")</td>
                             <td><span class="customer-status @StatusClass(request.Status)">@DisplayStatus(request.Status)</span></td>
+                            <td>
+                                @if (request.ServiceCharge <= 0m)
+                                {
+                                    <span class="customer-muted">No charge set</span>
+                                }
+                                else
+                                {
+                                    <strong>৳@request.ServiceCharge.ToString("N2")</strong>
+                                }
+                            </td>
+                            <td>
+                                @if (request.ServiceCharge <= 0m)
+                                {
+                                    <span class="customer-muted">Not required</span>
+                                }
+                                else if (request.HasSuccessfulPayment)
+                                {
+                                    <span class="customer-status customer-status-completed">Paid</span>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Payment"
+                                       asp-action="Checkout"
+                                       asp-route-serviceRequestId="@request.ServiceRequestId"
+                                       class="customer-btn customer-btn-primary">Pay Now</a>
+                                }
+                            </td>
                             <td>
                                 @if (!string.IsNullOrWhiteSpace(request.StaffNotes))
                                 {
