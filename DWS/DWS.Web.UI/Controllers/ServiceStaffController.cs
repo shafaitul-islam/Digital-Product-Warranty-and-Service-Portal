@@ -198,6 +198,17 @@ public class ServiceStaffController : Controller
             return NotFound();
         }
 
+        // A charged request must have a validated successful payment before staff can work on it.
+        if (request.ServiceCharge > 0m &&
+            !await _context.Payments.AnyAsync(payment =>
+                payment.ServiceRequestId == request.ServiceRequestId &&
+                payment.Status == PaymentStatus.Success))
+        {
+            TempData["ErrorMessage"] =
+                "This service request cannot be updated until the customer payment is verified.";
+            return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+        }
+
         var allowedStatuses = new[]
         {
             ServiceRequestStatus.Assigned,
