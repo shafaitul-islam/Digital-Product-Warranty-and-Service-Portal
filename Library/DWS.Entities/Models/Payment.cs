@@ -15,6 +15,7 @@ public class Payment
     public string Currency { get; set; } = "BDT";
     public string TransactionId { get; set; } = string.Empty;
     public string? SessionKey { get; set; }
+    public string? GatewayPageUrl { get; set; }
     public string? ValidationId { get; set; }
     public string? BankTransactionId { get; set; }
     public string? CardType { get; set; }
