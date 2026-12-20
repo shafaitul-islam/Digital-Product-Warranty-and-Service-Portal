@@ -1,0 +1,445 @@
+using System.Globalization;
+using DWS.DataAccess.Context;
+using DWS.Entities.Enums;
+using DWS.Entities.Models;
+using DWS.Framework.Constants;
+using DWS.Web.UI.Models.ViewModels;
+using DWS.Web.UI.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace DWS.Web.UI.Controllers;
+
+/// <summary>
+/// Handles payment attempts for the signed-in customer's own service requests.
+/// Gateway callbacks are anonymous, but a payment is not marked successful until
+/// the server validates it with the SSLCOMMERZ validation API.
+/// </summary>
+[Authorize(Roles = UserRoles.Customer)]
+public class PaymentController : Controller
+{
+    private readonly ApplicationDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SslCommerzGatewayClient _gateway;
+    private readonly SslCommerzOptions _options;
+    private readonly ILogger<PaymentController> _logger;
+
+    public PaymentController(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        SslCommerzGatewayClient gateway,
+        IOptions<SslCommerzOptions> options,
+        ILogger<PaymentController> logger)
+    {
+        _context = context;
+        _userManager = userManager;
+        _gateway = gateway;
+        _options = options.Value;
+        _logger = logger;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Checkout(int serviceRequestId)
+    {
+        var customer = await _userManager.GetUserAsync(User);
+        if (customer == null)
+        {
+            return Challenge();
+        }
+
+        var request = await GetCustomerRequestAsync(serviceRequestId, customer.Id);
+        if (request == null)
+        {
+            return NotFound();
+        }
+
+        if (request.ServiceCharge <= 0)
+        {
+            TempData["ErrorMessage"] = "No service charge has been set for this request.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
+        if (await HasSuccessfulPaymentAsync(serviceRequestId))
+        {
+            TempData["SuccessMessage"] = "This service request has already been paid.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
+        return View(new PaymentCheckoutViewModel
+        {
+            ServiceRequestId = request.ServiceRequestId,
+            ProductName = request.ProductRegistration.Product.Name,
+            IssueTitle = request.IssueTitle,
+            Amount = request.ServiceCharge,
+            PhoneNumber = customer.PhoneNumber ?? string.Empty
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Initiate(PaymentCheckoutViewModel model)
+    {
+        var customer = await _userManager.GetUserAsync(User);
+        if (customer == null)
+        {
+            return Challenge();
+        }
+
+        var request = await GetCustomerRequestAsync(model.ServiceRequestId, customer.Id);
+        if (request == null)
+        {
+            return NotFound();
+        }
+
+        // Never trust an amount sent by the browser. Reload the amount from SQL Server.
+        model.ProductName = request.ProductRegistration.Product.Name;
+        model.IssueTitle = request.IssueTitle;
+        model.Amount = request.ServiceCharge;
+
+        if (request.ServiceCharge <= 0)
+        {
+            ModelState.AddModelError(string.Empty,
+                "The admin has not set a valid service charge for this request.");
+        }
+
+        if (await HasSuccessfulPaymentAsync(request.ServiceRequestId))
+        {
+            TempData["SuccessMessage"] = "This service request has already been paid.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
+        if (string.IsNullOrWhiteSpace(customer.Email))
+        {
+            ModelState.AddModelError(string.Empty,
+                "Add an email address to your account before making a payment.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View("Checkout", model);
+        }
+
+        var activeAttemptExists = await _context.Payments.AnyAsync(payment =>
+            payment.ServiceRequestId == request.ServiceRequestId &&
+            payment.CustomerId == customer.Id &&
+            payment.Status == PaymentStatus.Pending &&
+            payment.CreatedAt >= DateTime.UtcNow.AddMinutes(-15));
+
+        if (activeAttemptExists)
+        {
+            TempData["ErrorMessage"] =
+                "A payment attempt is already pending. Complete that attempt or wait 15 minutes before trying again.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
+        var payment = new Payment
+        {
+            ServiceRequestId = request.ServiceRequestId,
+            CustomerId = customer.Id,
+            Amount = request.ServiceCharge,
+            Currency = "BDT",
+            TransactionId = "DWS" + Guid.NewGuid().ToString("N")[..24],
+            Status = PaymentStatus.Pending,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.Payments.Add(payment);
+        await _context.SaveChangesAsync();
+
+        try
+        {
+            var publicBaseUrl = GetPublicBaseUrl();
+            var fields = new Dictionary<string, string>
+            {
+                ["store_id"] = _options.StoreId,
+                ["store_passwd"] = _options.StorePassword,
+                ["total_amount"] = payment.Amount.ToString("0.00", CultureInfo.InvariantCulture),
+                ["currency"] = payment.Currency,
+                ["tran_id"] = payment.TransactionId,
+                ["success_url"] = publicBaseUrl + "/Payment/Success",
+                ["fail_url"] = publicBaseUrl + "/Payment/Fail",
+                ["cancel_url"] = publicBaseUrl + "/Payment/Cancel",
+                ["ipn_url"] = publicBaseUrl + "/Payment/Ipn",
+                ["cus_name"] = customer.FullName,
+                ["cus_email"] = customer.Email,
+                ["cus_add1"] = model.BillingAddress.Trim(),
+                ["cus_city"] = model.City.Trim(),
+                ["cus_postcode"] = model.PostCode.Trim(),
+                ["cus_country"] = "Bangladesh",
+                ["cus_phone"] = model.PhoneNumber.Trim(),
+                ["shipping_method"] = "NO",
+                ["num_of_item"] = "1",
+                ["product_name"] = $"Service request #{request.ServiceRequestId}",
+                ["product_category"] = "After-sales service",
+                ["product_profile"] = "general"
+            };
+
+            var gatewayResponse = await _gateway.InitiateAsync(fields);
+
+            if (gatewayResponse?.Status != "SUCCESS" ||
+                string.IsNullOrWhiteSpace(gatewayResponse.GatewayPageUrl) ||
+                !Uri.TryCreate(gatewayResponse.GatewayPageUrl, UriKind.Absolute, out var gatewayUri) ||
+                gatewayUri.Scheme != Uri.UriSchemeHttps ||
+                !gatewayUri.Host.EndsWith("sslcommerz.com", StringComparison.OrdinalIgnoreCase))
+            {
+                payment.Status = PaymentStatus.Failed;
+                payment.GatewayStatus = "SESSION_INIT_FAILED";
+                await _context.SaveChangesAsync();
+
+                _logger.LogWarning(
+                    "SSLCOMMERZ session initiation failed for transaction {TransactionId}: {Reason}",
+                    payment.TransactionId,
+                    gatewayResponse?.FailedReason);
+
+                TempData["ErrorMessage"] =
+                    "Unable to start the sandbox payment session. Check the gateway credentials and try again.";
+                return RedirectToAction("ServiceRequests", "Customer");
+            }
+
+            payment.SessionKey = gatewayResponse.SessionKey;
+            payment.GatewayStatus = "SESSION_CREATED";
+            await _context.SaveChangesAsync();
+
+            return Redirect(gatewayUri.AbsoluteUri);
+        }
+        catch (Exception exception)
+        {
+            payment.Status = PaymentStatus.Failed;
+            payment.GatewayStatus = "SESSION_ERROR";
+            await _context.SaveChangesAsync();
+
+            _logger.LogError(
+                exception,
+                "Could not initiate SSLCOMMERZ transaction {TransactionId}.",
+                payment.TransactionId);
+
+            TempData["ErrorMessage"] =
+                "Payment gateway is not available. Verify your sandbox settings and try again.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+    }
+
+    [AllowAnonymous]
+    [AcceptVerbs("GET", "POST")]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> Success()
+    {
+        var transactionId = await ReadGatewayValueAsync("tran_id");
+        var validationId = await ReadGatewayValueAsync("val_id");
+
+        var paid = await ValidateAndCompletePaymentAsync(transactionId, validationId);
+        TempData[paid ? "SuccessMessage" : "ErrorMessage"] = paid
+            ? "Payment verified successfully. Your service request is now marked as paid."
+            : "We could not verify this payment. Your request has not been marked as paid.";
+
+        return RedirectToAction("ServiceRequests", "Customer");
+    }
+
+    [AllowAnonymous]
+    [AcceptVerbs("GET", "POST")]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> Fail()
+    {
+        var transactionId = await ReadGatewayValueAsync("tran_id");
+        await MarkAttemptAsync(transactionId, PaymentStatus.Failed, "GATEWAY_FAILED");
+        TempData["ErrorMessage"] =
+            "The payment was not completed. You can try again from your service requests.";
+        return RedirectToAction("ServiceRequests", "Customer");
+    }
+
+    [AllowAnonymous]
+    [AcceptVerbs("GET", "POST")]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> Cancel()
+    {
+        var transactionId = await ReadGatewayValueAsync("tran_id");
+        await MarkAttemptAsync(transactionId, PaymentStatus.Cancelled, "GATEWAY_CANCELLED");
+        TempData["ErrorMessage"] =
+            "Payment was cancelled. You can try again from your service requests.";
+        return RedirectToAction("ServiceRequests", "Customer");
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> Ipn()
+    {
+        var transactionId = await ReadGatewayValueAsync("tran_id");
+        var gatewayStatus = await ReadGatewayValueAsync("status");
+
+        if (string.Equals(gatewayStatus, "VALID", StringComparison.OrdinalIgnoreCase))
+        {
+            var validationId = await ReadGatewayValueAsync("val_id");
+            var paid = await ValidateAndCompletePaymentAsync(transactionId, validationId);
+            return paid ? Ok("Payment notification validated.") : BadRequest("Payment validation failed.");
+        }
+
+        var paymentStatus = string.Equals(
+            gatewayStatus, "CANCELLED", StringComparison.OrdinalIgnoreCase)
+            ? PaymentStatus.Cancelled
+            : PaymentStatus.Failed;
+
+        await MarkAttemptAsync(
+            transactionId,
+            paymentStatus,
+            string.IsNullOrWhiteSpace(gatewayStatus) ? "IPN_UNSUCCESSFUL" : gatewayStatus);
+
+        return Ok("Payment notification received.");
+    }
+
+    private async Task<ServiceRequest?> GetCustomerRequestAsync(
+        int serviceRequestId,
+        int customerId)
+    {
+        return await _context.ServiceRequests
+            .Include(request => request.ProductRegistration)
+                .ThenInclude(registration => registration.Product)
+            .FirstOrDefaultAsync(request =>
+                request.ServiceRequestId == serviceRequestId &&
+                request.ProductRegistration.CustomerId == customerId);
+    }
+
+    private Task<bool> HasSuccessfulPaymentAsync(int serviceRequestId)
+    {
+        return _context.Payments.AnyAsync(payment =>
+            payment.ServiceRequestId == serviceRequestId &&
+            payment.Status == PaymentStatus.Success);
+    }
+
+    private async Task<bool> ValidateAndCompletePaymentAsync(
+        string transactionId,
+        string validationId)
+    {
+        if (string.IsNullOrWhiteSpace(transactionId) ||
+            string.IsNullOrWhiteSpace(validationId))
+        {
+            return false;
+        }
+
+        var payment = await _context.Payments
+            .Include(item => item.ServiceRequest)
+            .FirstOrDefaultAsync(item => item.TransactionId == transactionId);
+
+        if (payment == null)
+        {
+            _logger.LogWarning(
+                "Received an SSLCOMMERZ callback for unknown transaction {TransactionId}.",
+                transactionId);
+            return false;
+        }
+
+        if (payment.Status == PaymentStatus.Success)
+        {
+            return true;
+        }
+
+        if (payment.Status != PaymentStatus.Pending)
+        {
+            return false;
+        }
+
+        var validation = await _gateway.ValidateAsync(validationId);
+        if (validation == null ||
+            validation.ApiConnect != "DONE" ||
+            validation.Status is not ("VALID" or "VALIDATED") ||
+            !string.Equals(validation.TransactionId, payment.TransactionId, StringComparison.Ordinal) ||
+            !string.Equals(validation.ValidationId, validationId, StringComparison.Ordinal) ||
+            !string.Equals(validation.Currency, payment.Currency, StringComparison.OrdinalIgnoreCase) ||
+            !decimal.TryParse(
+                validation.Amount,
+                NumberStyles.Number,
+                CultureInfo.InvariantCulture,
+                out var validatedAmount) ||
+            validatedAmount != payment.Amount ||
+            payment.ServiceRequest.ServiceCharge != payment.Amount)
+        {
+            _logger.LogWarning(
+                "SSLCOMMERZ validation failed for transaction {TransactionId}.",
+                transactionId);
+            return false;
+        }
+
+        // SSLCOMMERZ instructs merchants to hold transactions with risk_level = 1 for review.
+        if (validation.RiskLevel == "1")
+        {
+            payment.GatewayStatus = "RISK_REVIEW";
+            await _context.SaveChangesAsync();
+            _logger.LogWarning(
+                "Transaction {TransactionId} requires manual risk review.",
+                transactionId);
+            return false;
+        }
+
+        payment.Status = PaymentStatus.Success;
+        payment.GatewayStatus = validation.Status;
+        payment.ValidationId = validation.ValidationId;
+        payment.BankTransactionId = validation.BankTransactionId;
+        payment.CardType = validation.CardType;
+        payment.PaidAt = DateTime.UtcNow;
+
+        _context.Notifications.Add(new Notification
+        {
+            UserId = payment.CustomerId,
+            Title = "Service payment received",
+            Message = $"Your payment of BDT {payment.Amount:N2} for service request #{payment.ServiceRequestId} was verified.",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    private async Task MarkAttemptAsync(
+        string transactionId,
+        PaymentStatus status,
+        string gatewayStatus)
+    {
+        if (string.IsNullOrWhiteSpace(transactionId))
+        {
+            return;
+        }
+
+        var payment = await _context.Payments.FirstOrDefaultAsync(item =>
+            item.TransactionId == transactionId &&
+            item.Status == PaymentStatus.Pending);
+
+        if (payment == null)
+        {
+            return;
+        }
+
+        payment.Status = status;
+        payment.GatewayStatus = gatewayStatus;
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task<string> ReadGatewayValueAsync(string key)
+    {
+        if (Request.HasFormContentType)
+        {
+            var form = await Request.ReadFormAsync();
+            return form[key].ToString();
+        }
+
+        return Request.Query[key].ToString();
+    }
+
+    private string GetPublicBaseUrl()
+    {
+        var baseUrl = string.IsNullOrWhiteSpace(_options.PublicBaseUrl)
+            ? $"{Request.Scheme}://{Request.Host}"
+            : _options.PublicBaseUrl;
+
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps)
+        {
+            throw new InvalidOperationException(
+                "SslCommerz:PublicBaseUrl must be a public HTTPS URL. For localhost testing, use your ngrok HTTPS URL.");
+        }
+
+        return uri.GetLeftPart(UriPartial.Authority).TrimEnd('/');
+    }
+}
