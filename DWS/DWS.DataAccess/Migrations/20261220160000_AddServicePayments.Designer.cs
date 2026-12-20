@@ -398,7 +398,8 @@ namespace DWS.DataAccess.Migrations
                     b.Property<int>("Status")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasDefaultValue(1);
+                        .HasDefaultValue(1)
+                        .HasSentinel(0);
 
                     b.HasKey("ServiceRequestId");
 
