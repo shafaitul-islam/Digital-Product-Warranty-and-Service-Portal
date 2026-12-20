@@ -5,6 +5,7 @@ using DWS.DataAccess.DependencyInjection;
 using DWS.Entities.Models;
 using DWS.Facade.DependencyInjection;
 using DWS.Web.UI.Seeders;
+using DWS.Web.UI.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication;
 using System.Threading.RateLimiting;
@@ -26,6 +27,11 @@ builder.Services.AddDataAccessServices(connectionString);
 
 // Registers application facade services such as email and brand operations.
 builder.Services.AddFacadeServices();
+
+// Registers the SSLCOMMERZ sandbox settings and typed HTTP gateway client.
+builder.Services.Configure<SslCommerzOptions>(
+    builder.Configuration.GetSection(SslCommerzOptions.SectionName));
+builder.Services.AddHttpClient<SslCommerzGatewayClient>();
 
 // Configures ASP.NET Core Identity with ApplicationUser and integer-based roles.
 builder.Services
