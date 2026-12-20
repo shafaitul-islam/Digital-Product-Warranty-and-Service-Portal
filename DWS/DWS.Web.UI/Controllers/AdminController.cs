@@ -1097,9 +1097,9 @@ namespace DWS.Web.UI.Controllers
                 payment.Status == PaymentStatus.Success);
 
             if (model.ServiceCharge > 0m &&
-                model.Status is ServiceRequestStatus.Assigned
+                (model.Status is ServiceRequestStatus.Assigned
                     or ServiceRequestStatus.InProgress
-                    or ServiceRequestStatus.Completed &&
+                    or ServiceRequestStatus.Completed) &&
                 !paymentAlreadySuccessful)
             {
                 ModelState.AddModelError(
