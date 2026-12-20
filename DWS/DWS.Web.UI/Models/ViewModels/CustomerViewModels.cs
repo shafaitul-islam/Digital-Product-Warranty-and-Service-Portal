@@ -82,6 +82,8 @@ public class CustomerServiceRequestItemViewModel
     public string? AdminRemarks { get; set; }
     public decimal ServiceCharge { get; set; }
     public bool HasSuccessfulPayment { get; set; }
+    public bool HasPendingPayment { get; set; }
+    public string? PendingPaymentUrl { get; set; }
 }
 
 // Stores all service requests for the current customer.
