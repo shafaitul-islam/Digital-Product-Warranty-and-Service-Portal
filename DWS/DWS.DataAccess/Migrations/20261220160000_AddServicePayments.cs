@@ -47,6 +47,10 @@ public partial class AddServicePayments : Migration
                     type: "nvarchar(100)",
                     maxLength: 100,
                     nullable: true),
+                GatewayPageUrl = table.Column<string>(
+                    type: "nvarchar(500)",
+                    maxLength: 500,
+                    nullable: true),
                 ValidationId = table.Column<string>(
                     type: "nvarchar(100)",
                     maxLength: 100,
