@@ -35,6 +35,12 @@ public class ServiceRequestConfiguration
             .HasColumnType("datetime2")
             .IsRequired();
 
+        // Stores the charge selected by Admin for this individual service request.
+        builder.Property(sr => sr.ServiceCharge)
+            .HasPrecision(18, 2)
+            .HasDefaultValue(0m)
+            .IsRequired();
+
         // Sets Pending as the default service request status.
         // Uses 0 as the sentinel value to distinguish an unset status.
         builder.Property(sr => sr.Status)
