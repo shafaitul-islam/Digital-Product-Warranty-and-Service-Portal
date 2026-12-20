@@ -184,7 +184,10 @@ public class PaymentController : Controller
                 string.IsNullOrWhiteSpace(gatewayResponse.GatewayPageUrl) ||
                 !Uri.TryCreate(gatewayResponse.GatewayPageUrl, UriKind.Absolute, out var gatewayUri) ||
                 gatewayUri.Scheme != Uri.UriSchemeHttps ||
-                !gatewayUri.Host.EndsWith("sslcommerz.com", StringComparison.OrdinalIgnoreCase))
+                !string.Equals(
+                    gatewayUri.Host,
+                    "sandbox.sslcommerz.com",
+                    StringComparison.OrdinalIgnoreCase))
             {
                 payment.Status = PaymentStatus.Failed;
                 payment.GatewayStatus = "SESSION_INIT_FAILED";
