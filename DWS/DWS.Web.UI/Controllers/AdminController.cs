@@ -1092,6 +1092,14 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
+            if (model.ServiceCharge > 0m && model.ServiceCharge < 10m)
+            {
+                ModelState.AddModelError(
+                    nameof(model.ServiceCharge),
+                    "SSLCOMMERZ requires a minimum payment of BDT 10.00.");
+                return View(model);
+            }
+
             var paymentAlreadySuccessful = await _context.Payments.AnyAsync(payment =>
                 payment.ServiceRequestId == request.ServiceRequestId &&
                 payment.Status == PaymentStatus.Success);
