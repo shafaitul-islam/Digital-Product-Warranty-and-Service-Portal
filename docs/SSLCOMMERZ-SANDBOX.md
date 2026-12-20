@@ -44,11 +44,12 @@ If the dotnet ef command is unavailable, install the EF CLI tool:
 
 SSLCOMMERZ must be able to reach the success, fail, cancel and IPN endpoints. A normal localhost URL is not publicly reachable.
 
-Run the DWS Web UI locally and note its HTTPS port. For an app listening on port 7128, start a tunnel in another terminal:
+Install the ngrok CLI, add your ngrok authtoken, and run the DWS Web UI locally. Note its HTTPS port. For an app listening on port 7128:
 
+    ngrok config add-authtoken YOUR_NGROK_AUTHTOKEN
     ngrok http https://localhost:7128
 
-Use the HTTPS forwarding URL shown by ngrok. It changes when a new free tunnel is created.
+Use the HTTPS forwarding URL printed by ngrok. Free accounts use an assigned development domain; confirm the exact domain in the ngrok dashboard.
 
 Important: open the DWS website in your browser using this ngrok HTTPS address (not localhost), and sign in there before starting the payment. This ensures the customer login cookie belongs to the same public host that receives the gateway callback.
 
