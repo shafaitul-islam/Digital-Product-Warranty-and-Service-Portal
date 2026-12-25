@@ -1,4 +1,5 @@
-﻿using DWS.DataAccess.Context;
+﻿// Purpose: Runs common database actions for any entity type.
+using DWS.DataAccess.Context;
 using DWS.DataAccess.Interfaces;
 using Microsoft.EntityFrameworkCore;
 

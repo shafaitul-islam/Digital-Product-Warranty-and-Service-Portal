@@ -13,4 +13,7 @@
   <Folder Name="/Presentation/">
     <Project Path="DWS.Web.UI/DWS.Web.UI.csproj" />
   </Folder>
+  <Folder Name="/Testing/">
+    <Project Path="DWS.Tests/DWS.Tests.csproj" />
+  </Folder>
 </Solution>

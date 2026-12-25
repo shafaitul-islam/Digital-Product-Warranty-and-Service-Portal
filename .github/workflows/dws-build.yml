@@ -1,0 +1,36 @@
+# Purpose: Restores, builds and tests every project in the DWS solution.
+name: DWS Build and Test
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Restore, build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore solution
+        run: dotnet restore DWS/DWS.slnx
+
+      - name: Build solution
+        run: dotnet build DWS/DWS.slnx --configuration Release --no-restore
+
+      - name: Run automated tests
+        run: dotnet test DWS/DWS.slnx --configuration Release --no-build --no-restore --logger "console;verbosity=normal"

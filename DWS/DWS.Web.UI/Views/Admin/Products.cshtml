@@ -1,6 +1,8 @@
 ﻿@model IEnumerable<DWS.Web.UI.Models.ViewModels.AdminProductViewModel>
+@* Purpose: Shows the product catalog and product management actions. *@
 
 @{
+    ViewData["Title"] = "Product Management";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 
     var products = Model?.ToList() ?? new List<DWS.Web.UI.Models.ViewModels.AdminProductViewModel>();
@@ -8,7 +10,6 @@
     var totalProducts = products.Count;
     var activeProducts = products.Count(p => p.IsActive);
     var inactiveProducts = totalProducts - activeProducts;
-    var totalValue = products.Sum(p => p.Price);
 }
 
 <div class="admin-products-page">
@@ -43,62 +44,11 @@
         </div>
     </div>
 
-    <!-- Statistics -->
-    <div class="products-stats-grid">
-
-        <!-- Total Products -->
-        <div class="product-stat-card">
-            <div class="product-stat-info">
-                <span class="stat-label">Total Products</span>
-                <h3>@totalProducts</h3>
-                <span class="stat-description">Products in catalog</span>
-            </div>
-
-            <div class="product-stat-icon blue">
-                <i class="bi bi-boxes"></i>
-            </div>
-        </div>
-
-        <!-- Active Products -->
-        <div class="product-stat-card">
-            <div class="product-stat-info">
-                <span class="stat-label">Active Products</span>
-                <h3>@activeProducts</h3>
-                <span class="stat-description">Available products</span>
-            </div>
-
-            <div class="product-stat-icon green">
-                <i class="bi bi-check-circle"></i>
-            </div>
-        </div>
-
-        <!-- Inactive Products -->
-        <div class="product-stat-card">
-            <div class="product-stat-info">
-                <span class="stat-label">Inactive Products</span>
-                <h3>@inactiveProducts</h3>
-                <span class="stat-description">Unavailable products</span>
-            </div>
-
-            <div class="product-stat-icon orange">
-                <i class="bi bi-pause-circle"></i>
-            </div>
-        </div>
-
-        <!-- Catalog Value -->
-        <div class="product-stat-card">
-            <div class="product-stat-info">
-                <span class="stat-label">Catalog Value</span>
-                <h3>৳@totalValue.ToString("N0")</h3>
-                <span class="stat-description">Combined product price</span>
-            </div>
-
-            <div class="product-stat-icon purple">
-                <i class="bi bi-currency-exchange"></i>
-            </div>
-        </div>
-
-    </div>
+    <dl class="admin-ops-counts" aria-label="Product catalog totals">
+        <div><dt>Total products</dt><dd>@totalProducts</dd></div>
+        <div><dt>Active</dt><dd>@activeProducts</dd></div>
+        <div><dt>Inactive</dt><dd>@inactiveProducts</dd></div>
+    </dl>
 
     <!-- Product Catalog -->
     <div class="products-content-card">
@@ -138,6 +88,7 @@
 
         <!-- Product Table -->
         <div class="products-table-wrapper">
+            @* Shows the records returned by the controller. *@
             <table class="products-table" id="productsTable">
 
                 <thead>
@@ -149,6 +100,7 @@
                         <th>Price</th>
                         <th>Status</th>
                         <th>Created</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
 
@@ -212,14 +164,14 @@
                                     @if (product.IsActive)
                                     {
                                         <span class="product-status-badge active">
-                                            <span class="status-dot"></span>
+                                            
                                             Active
                                         </span>
                                     }
                                     else
                                     {
                                         <span class="product-status-badge inactive">
-                                            <span class="status-dot"></span>
+                                            
                                             Inactive
                                         </span>
                                     }
@@ -231,6 +183,17 @@
                                         @product.CreatedAt.ToString("dd MMM yyyy")
                                     </span>
                                 </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-action="EditProduct" asp-route-id="@product.ProductId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        @* Sends the form data to the controller. *@
+                                        <form asp-action="DeleteProduct" method="post" onsubmit="return confirm('Delete this product? Products with registrations cannot be deleted.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@product.ProductId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
 
                             </tr>
                         }
@@ -238,11 +201,9 @@
                     else
                     {
                         <tr class="empty-product-row">
-                            <td colspan="7">
+                            <td colspan="8">
                                 <div class="products-empty-state">
-                                    <div class="empty-icon">
-                                        <i class="bi bi-box-seam"></i>
-                                    </div>
+                                    
 
                                     <h5>No Products Found</h5>
                                     <p>There are currently no products in your catalog.</p>
@@ -253,11 +214,9 @@
 
                     <!-- Search Results Empty State -->
                     <tr id="noSearchResults" style="display: none;">
-                        <td colspan="7">
+                        <td colspan="8">
                             <div class="products-empty-state">
-                                <div class="empty-icon">
-                                    <i class="bi bi-search"></i>
-                                </div>
+                                
 
                                 <h5>No Matching Products</h5>
                                 <p>Try changing your search term or status filter.</p>
@@ -281,513 +240,7 @@
 
 </div>
 
-<style>
-
-    /* Main Container */
-    .admin-products-page {
-        color: #1e293b;
-        padding: 5px;
-    }
-
-    /* Page Header */
-    .products-page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 20px;
-        margin-bottom: 24px;
-    }
-
-    .page-title-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-    }
-
-    .page-icon {
-        width: 48px;
-        height: 48px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #eef2ff;
-        color: #4f46e5;
-        border-radius: 12px;
-        font-size: 22px;
-        flex-shrink: 0;
-    }
-
-    .products-page-header h2 {
-        font-size: 26px;
-        font-weight: 700;
-        margin: 0;
-        color: #0f172a;
-    }
-
-    .products-page-header p {
-        font-size: 13px;
-        color: #64748b;
-        margin: 5px 0 0;
-    }
-
-    /* Header Buttons */
-    .page-header-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .header-action-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 10px 15px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        white-space: nowrap;
-    }
-
-    /* Dashboard Button */
-    .dashboard-btn {
-        background: #ffffff;
-        border: 1px solid #dbe3ee;
-        color: #475569;
-    }
-
-        .dashboard-btn:hover {
-            background: #f8fafc;
-            border-color: #cbd5e1;
-            color: #1e293b;
-        }
-
-    /* Add Product Button */
-    .add-product-btn {
-        background: #4f46e5;
-        border: 1px solid #4f46e5;
-        color: #ffffff;
-    }
-
-        .add-product-btn:hover {
-            background: #4338ca;
-            border-color: #4338ca;
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.20);
-        }
-
-    /* Statistics */
-    .products-stats-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
-        margin-bottom: 22px;
-    }
-
-    .product-stat-card {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        background: #ffffff;
-        border: 1px solid #e5eaf1;
-        border-radius: 12px;
-        padding: 20px;
-        box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
-    }
-
-    .stat-label {
-        display: block;
-        color: #64748b;
-        font-size: 12px;
-        font-weight: 500;
-    }
-
-    .product-stat-card h3 {
-        font-size: 25px;
-        font-weight: 700;
-        color: #0f172a;
-        margin: 8px 0;
-        word-break: break-word;
-    }
-
-    .stat-description {
-        display: block;
-        color: #94a3b8;
-        font-size: 11px;
-    }
-
-    .product-stat-icon {
-        width: 46px;
-        height: 46px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 11px;
-        font-size: 20px;
-    }
-
-        .product-stat-icon.blue {
-            background: #eff6ff;
-            color: #2563eb;
-        }
-
-        .product-stat-icon.green {
-            background: #ecfdf5;
-            color: #059669;
-        }
-
-        .product-stat-icon.orange {
-            background: #fff7ed;
-            color: #ea580c;
-        }
-
-        .product-stat-icon.purple {
-            background: #f5f3ff;
-            color: #7c3aed;
-        }
-
-    /* Main Catalog Card */
-    .products-content-card {
-        background: #ffffff;
-        border: 1px solid #e5eaf1;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
-    }
-
-    /* Catalog Header */
-    .products-card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        padding: 20px;
-        border-bottom: 1px solid #edf1f6;
-    }
-
-        .products-card-header h4 {
-            font-size: 16px;
-            font-weight: 700;
-            color: #0f172a;
-            margin: 0;
-        }
-
-        .products-card-header p {
-            font-size: 12px;
-            color: #64748b;
-            margin: 5px 0 0;
-        }
-
-    .products-total-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 11px;
-        border-radius: 20px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    /* Search and Filter Toolbar */
-    .products-toolbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 16px 20px;
-    }
-
-    .products-search-box {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        max-width: 420px;
-        padding: 10px 12px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        color: #94a3b8;
-        transition: 0.2s ease;
-    }
-
-        .products-search-box:focus-within {
-            border-color: #93c5fd;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08);
-        }
-
-        .products-search-box input {
-            width: 100%;
-            outline: none;
-            border: none;
-            background: transparent;
-            color: #334155;
-            font-size: 13px;
-        }
-
-            .products-search-box input::placeholder {
-                color: #94a3b8;
-            }
-
-    .product-status-filter {
-        min-width: 145px;
-        padding: 10px 12px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        color: #475569;
-        font-size: 12px;
-        outline: none;
-        cursor: pointer;
-    }
-
-        .product-status-filter:focus {
-            border-color: #93c5fd;
-        }
-
-    /* Table */
-    .products-table-wrapper {
-        overflow-x: auto;
-    }
-
-    .products-table {
-        width: 100%;
-        min-width: 900px;
-        border-collapse: collapse;
-        font-size: 12px;
-    }
-
-        .products-table thead {
-            background: #f8fafc;
-        }
-
-        .products-table th {
-            padding: 13px 16px;
-            text-align: left;
-            color: #64748b;
-            font-size: 11px;
-            font-weight: 600;
-            border-top: 1px solid #edf1f6;
-            border-bottom: 1px solid #edf1f6;
-            white-space: nowrap;
-        }
-
-        .products-table td {
-            padding: 14px 16px;
-            border-bottom: 1px solid #edf1f6;
-            vertical-align: middle;
-        }
-
-        .products-table tbody tr:not(.empty-product-row):hover {
-            background: #fafcff;
-        }
-
-    /* Product Identity */
-    .product-name-cell {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        min-width: 180px;
-    }
-
-    .product-avatar {
-        width: 38px;
-        height: 38px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #eff6ff;
-        color: #3b82f6;
-        border-radius: 9px;
-        font-size: 17px;
-    }
-
-    .product-name-info {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .product-main-name {
-        color: #1e293b;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .product-id {
-        color: #94a3b8;
-        font-size: 10px;
-    }
-
-    .product-table-text {
-        color: #475569;
-        white-space: nowrap;
-    }
-
-    /* Category */
-    .category-chip {
-        display: inline-block;
-        padding: 5px 8px;
-        background: #f1f5f9;
-        color: #475569;
-        border-radius: 6px;
-        font-size: 10px;
-        font-weight: 500;
-        white-space: nowrap;
-    }
-
-    /* Model Number */
-    .model-number {
-        color: #64748b;
-        font-family: monospace;
-        white-space: nowrap;
-    }
-
-    /* Price */
-    .product-price {
-        color: #0f172a;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    /* Status */
-    .product-status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 9px;
-        border-radius: 20px;
-        font-size: 10px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-        .product-status-badge.active {
-            background: #ecfdf5;
-            color: #047857;
-        }
-
-        .product-status-badge.inactive {
-            background: #f1f5f9;
-            color: #64748b;
-        }
-
-    .status-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: currentColor;
-    }
-
-    /* Date */
-    .product-date {
-        color: #64748b;
-        white-space: nowrap;
-    }
-
-    /* Empty State */
-    .products-empty-state {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        min-height: 230px;
-        padding: 30px 15px;
-    }
-
-    .empty-icon {
-        width: 58px;
-        height: 58px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f1f5f9;
-        color: #94a3b8;
-        border-radius: 16px;
-        font-size: 25px;
-        margin-bottom: 15px;
-    }
-
-    .products-empty-state h5 {
-        color: #334155;
-        font-size: 14px;
-        font-weight: 600;
-        margin: 0 0 6px;
-    }
-
-    .products-empty-state p {
-        color: #94a3b8;
-        font-size: 12px;
-        margin: 0;
-    }
-
-    /* Table Footer */
-    .products-table-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 14px 20px;
-        color: #64748b;
-        font-size: 11px;
-    }
-
-    /* Responsive - Tablet */
-    @@media (max-width: 1200px) {
-        .products-stats-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    /* Responsive - Mobile */
-    @@media (max-width: 600px) {
-        .products-page-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .page-header-actions {
-            width: 100%;
-        }
-
-        .header-action-btn {
-            flex: 1;
-        }
-
-        .products-stats-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .products-card-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .products-toolbar {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .products-search-box {
-            max-width: none;
-        }
-
-        .product-status-filter {
-            width: 100%;
-        }
-    }
-
-</style>
+<link rel="stylesheet" href="~/css/admin-operations.css" asp-append-version="true" />
 
 <script>
     // Product table search and status filtering.

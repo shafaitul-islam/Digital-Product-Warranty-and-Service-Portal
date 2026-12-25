@@ -1,8 +1,229 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@* Public homepage. It explains the real DWS workflow and account types. *@
+@{
+    ViewData["Title"] = "Digital Warranty & Service Portal";
+    ViewData["FullWidthPage"] = true;
+    ViewData["LandingPage"] = true;
 }
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="dws-landing">
+    <section class="dws-hero">
+        <div class="dws-container dws-hero-grid">
+            <div class="dws-hero-copy">
+                <p class="dws-eyebrow">DIGITAL WARRANTY AND SERVICE PORTAL</p>
+                <h1>Product records, warranty cover and service updates.</h1>
+                <p class="dws-hero-description">
+                    Register a product after purchase. Once it is reviewed, its warranty
+                    and service requests stay connected to the same product record.
+                </p>
+
+                <div class="dws-hero-actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Admin" asp-action="Dashboard" class="dws-button dws-button-primary">Open admin dashboard</a>
+                        }
+                        else if (User.IsInRole("Customer"))
+                        {
+                            <a asp-controller="Customer" asp-action="Index" class="dws-button dws-button-primary">Open customer portal</a>
+                        }
+                        else if (User.IsInRole("Service Staff"))
+                        {
+                            <a asp-controller="ServiceStaff" asp-action="Dashboard" class="dws-button dws-button-primary">View assigned work</a>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="dws-button dws-button-primary">Create your account</a>
+                        <a asp-controller="Account" asp-action="Login" class="dws-button dws-button-secondary">Sign in</a>
+                    }
+                </div>
+
+                <p class="dws-hero-note">One sign-in opens the workspace assigned to your account.</p>
+            </div>
+
+            <aside class="dws-record-sheet" aria-label="DWS product and service process">
+                <div class="dws-record-sheet-header">
+                    <span>DWS / PRODUCT RECORD</span>
+                    <span>WORKFLOW</span>
+                </div>
+                <h2>From registration to service</h2>
+                <ol class="dws-record-steps">
+                    <li>
+                        <span class="dws-record-number">01</span>
+                        <div>
+                            <h3>Register a product</h3>
+                            <p>The customer adds the product, serial number and purchase date.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="dws-record-number">02</span>
+                        <div>
+                            <h3>Review and issue warranty</h3>
+                            <p>An administrator reviews the registration and can issue a warranty after approval.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="dws-record-number">03</span>
+                        <div>
+                            <h3>Submit a service request</h3>
+                            <p>The customer reports an issue for an approved product.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="dws-record-number">04</span>
+                        <div>
+                            <h3>Complete assigned work</h3>
+                            <p>Service staff records notes and updates the request status.</p>
+                        </div>
+                    </li>
+                </ol>
+                <p class="dws-record-footnote">This is the workflow supported by the DWS portal.</p>
+            </aside>
+        </div>
+    </section>
+
+    <section class="dws-section dws-capabilities" id="features">
+        <div class="dws-container dws-capabilities-layout">
+            <div class="dws-section-intro">
+                <p class="dws-section-kicker">PORTAL FEATURES</p>
+                <h2>Keep every product detail in its place.</h2>
+                <p>
+                    DWS connects the product registration, warranty record and service
+                    activity so customers and staff can refer to the same information.
+                </p>
+            </div>
+
+            <div class="dws-feature-list">
+                <article>
+                    <span class="dws-list-number">01</span>
+                    <div>
+                        <h3>Product registration</h3>
+                        <p>Customers submit a product, serial number and purchase date for review.</p>
+                    </div>
+                </article>
+                <article>
+                    <span class="dws-list-number">02</span>
+                    <div>
+                        <h3>Warranty records</h3>
+                        <p>Approved registrations can be linked to a warranty period and status.</p>
+                    </div>
+                </article>
+                <article>
+                    <span class="dws-list-number">03</span>
+                    <div>
+                        <h3>Service requests</h3>
+                        <p>Customers report product issues and follow each request from their portal.</p>
+                    </div>
+                </article>
+                <article>
+                    <span class="dws-list-number">04</span>
+                    <div>
+                        <h3>Service history</h3>
+                        <p>Staff notes and status changes are saved against the service request.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="dws-section dws-process" id="how-it-works">
+        <div class="dws-container">
+            <div class="dws-process-heading">
+                <p class="dws-section-kicker">HOW IT WORKS</p>
+                <h2>Three stages for customers.</h2>
+                <p>Each stage uses the product information already saved in the portal.</p>
+            </div>
+
+            <ol class="dws-process-steps">
+                <li>
+                    <span class="dws-list-number">01</span>
+                    <h3>Create an account</h3>
+                    <p>Choose Customer during registration and sign in to your portal.</p>
+                </li>
+                <li>
+                    <span class="dws-list-number">02</span>
+                    <h3>Register your product</h3>
+                    <p>Submit the product and purchase details for administrator review.</p>
+                </li>
+                <li>
+                    <span class="dws-list-number">03</span>
+                    <h3>Use your product record</h3>
+                    <p>Check warranty information and submit a service request when needed.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="dws-section dws-account-types" id="account-types">
+        <div class="dws-container">
+            <div class="dws-account-heading">
+                <p class="dws-section-kicker">ACCOUNT TYPES</p>
+                <h2>Choose the account that matches your work.</h2>
+            </div>
+
+            <div class="dws-account-list">
+                <article>
+                    <span class="dws-list-number">01</span>
+                    <div>
+                        <h3>Customer</h3>
+                        <p>Register products, check warranty details, submit service requests and read updates.</p>
+                    </div>
+                    <span class="dws-account-note">Available after registration</span>
+                </article>
+                <article>
+                    <span class="dws-list-number">02</span>
+                    <div>
+                        <h3>Service Man</h3>
+                        <p>View assigned requests, review product issues, add work notes and update request status.</p>
+                    </div>
+                    <span class="dws-account-note">Admin approval required</span>
+                </article>
+            </div>
+            <p class="dws-admin-note">Administrator accounts are created through a controlled setup process. They are not available through public registration.</p>
+        </div>
+    </section>
+
+    <section class="dws-start">
+        <div class="dws-container dws-start-inner">
+            <div>
+                <p class="dws-section-kicker">GET STARTED</p>
+                <h2>Start with your DWS account.</h2>
+                <p>Choose Customer or Service Man on the registration page.</p>
+            </div>
+            <div class="dws-start-actions">
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Register" class="dws-button dws-button-light">Create your account</a>
+                    <a asp-controller="Account" asp-action="Login" class="dws-start-signin">Already registered? Sign in</a>
+                }
+                else
+                {
+                    <a asp-controller="Home" asp-action="Index" class="dws-button dws-button-light">Back to top</a>
+                }
+            </div>
+        </div>
+    </section>
 </div>
+
+<footer class="dws-footer">
+    <div class="dws-container dws-footer-main">
+        <a asp-controller="Home" asp-action="Index" class="dws-footer-brand">
+            <span aria-hidden="true">DWS</span>
+            <strong>Digital Warranty &amp; Service</strong>
+        </a>
+        <p>Product registration, warranty records and service requests.</p>
+        <nav class="dws-footer-links" aria-label="Footer navigation">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <a asp-controller="Home" asp-action="Index" asp-fragment="features">Features</a>
+            <a asp-controller="Home" asp-action="Index" asp-fragment="account-types">Account types</a>
+            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <a asp-controller="Account" asp-action="Login">Sign in</a>
+        </nav>
+    </div>
+    <div class="dws-container dws-footer-bottom">
+        <span>© @DateTime.Now.Year Digital Warranty &amp; Service Portal</span>
+        <span>Product and service records in one portal.</span>
+    </div>
+</footer>

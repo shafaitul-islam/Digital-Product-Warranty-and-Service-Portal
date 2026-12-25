@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the ServiceRequest data stored by the DWS application.
+
 using System;
 using DWS.Entities.Enums;
 
@@ -24,6 +25,9 @@ public class ServiceRequest
 
     // Stores the current status of the service request.
     public ServiceRequestStatus Status { get; set; } = ServiceRequestStatus.Pending;
+
+    // Service charge set by Admin for this specific request. Zero means no payment is required.
+    public decimal ServiceCharge { get; set; } = 0m;
 
     // Stores the customer's additional notes, if provided.
     public string? CustomerNotes { get; set; }
@@ -54,4 +58,7 @@ public class ServiceRequest
 
     // Navigation property representing the admin who assigned the request.
     public ApplicationUser? AssignedBy { get; set; }
+
+    // Payment attempts made by the customer for this service request.
+    public ICollection<Payment> Payments { get; set; } = new List<Payment>();
 }

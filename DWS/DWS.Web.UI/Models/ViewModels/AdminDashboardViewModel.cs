@@ -1,4 +1,5 @@
-﻿using System;
+﻿// Purpose: Holds data used by the admin page and its controller.
+using System;
 using System.Collections.Generic;
 
 namespace DWS.Web.UI.Models.ViewModels

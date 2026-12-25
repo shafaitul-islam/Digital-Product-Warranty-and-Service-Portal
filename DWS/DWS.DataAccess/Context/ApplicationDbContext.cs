@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the database tables and their links.
+
 using DWS.Entities.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -35,6 +36,9 @@ public class ApplicationDbContext
 
     // Represents the ServiceRequests table.
     public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
+
+    // Represents individual payment attempts for service requests.
+    public DbSet<Payment> Payments => Set<Payment>();
 
     // Represents the ServiceHistories table.
     public DbSet<ServiceHistory> ServiceHistories => Set<ServiceHistory>();

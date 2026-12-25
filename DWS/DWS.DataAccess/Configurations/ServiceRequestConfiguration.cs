@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Maps this entity to its database table, keys and field rules.
+
 using DWS.Entities.Enums;
 using DWS.Entities.Models;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,12 @@ public class ServiceRequestConfiguration
         // Configures the request date as a required datetime2 column.
         builder.Property(sr => sr.RequestDate)
             .HasColumnType("datetime2")
+            .IsRequired();
+
+        // Stores the charge selected by Admin for this individual service request.
+        builder.Property(sr => sr.ServiceCharge)
+            .HasPrecision(18, 2)
+            .HasDefaultValue(0m)
             .IsRequired();
 
         // Sets Pending as the default service request status.

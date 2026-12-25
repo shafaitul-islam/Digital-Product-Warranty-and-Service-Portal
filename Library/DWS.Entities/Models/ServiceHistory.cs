@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the ServiceHistory data stored by the DWS application.
+
 using System;
 using DWS.Entities.Enums;
 

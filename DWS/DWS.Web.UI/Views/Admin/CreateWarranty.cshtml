@@ -1,0 +1,52 @@
+@model DWS.Web.UI.Models.ViewModels.WarrantyFormViewModel
+@* Purpose: Shows the form to issue a warranty for an approved registration. *@
+@{
+    ViewData["Title"] = "Create Warranty";
+    Layout = "_AdminLayout";
+}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm mx-auto" style="max-width:760px">
+        <div class="card-body p-4 p-lg-5">
+            <h2 class="fw-bold mb-1">Create Warranty</h2>
+            <p class="text-muted mb-4">Only approved registrations without an existing warranty are available.</p>
+            @* Sends the entered data to the controller for validation and saving. *@
+            <form asp-action="CreateWarranty" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="ProductRegistrationId" class="form-label">Approved registration</label>
+                    <select asp-for="ProductRegistrationId" asp-items="Model.Registrations" class="form-select">
+                        <option value="0">Select a registration</option>
+                    </select>
+                    <span asp-validation-for="ProductRegistrationId" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="StartDate" class="form-label">Warranty start date</label>
+                        <input asp-for="StartDate" type="date" class="form-control" />
+                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DurationInMonths" class="form-label">Duration (months)</label>
+                        <input asp-for="DurationInMonths" type="number" min="1" max="120" class="form-control" />
+                        <span asp-validation-for="DurationInMonths" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">Activate warranty immediately</label>
+                </div>
+                @if (Model.Registrations.Count == 0)
+                {
+                    <div class="alert alert-warning">There are no eligible registrations. Approve a product registration first.</div>
+                }
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Registrations" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary" disabled="@(Model.Registrations.Count == 0 ? "disabled" : null)">Create Warranty</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@* Loads page scripts and form validation. *@
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

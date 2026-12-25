@@ -1,4 +1,5 @@
-﻿namespace DWS.Web.UI.Models.ViewModels
+﻿// Purpose: Holds data used by the admin page and its controller.
+namespace DWS.Web.UI.Models.ViewModels
 {
     // ViewModel for managing brands and categories together.
     public class AdminBrandsCategoriesViewModel
