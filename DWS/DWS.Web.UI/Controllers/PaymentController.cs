@@ -450,7 +450,7 @@ public class PaymentController : Controller
         if (string.IsNullOrWhiteSpace(_options.PublicBaseUrl))
         {
             throw new InvalidOperationException(
-                "Set SslCommerz:PublicBaseUrl to the public ngrok HTTPS URL before starting a sandbox payment.");
+                "Set SslCommerz:PublicBaseUrl to your public HTTPS website URL before starting a sandbox payment.");
         }
 
         var baseUrl = _options.PublicBaseUrl;
@@ -461,7 +461,7 @@ public class PaymentController : Controller
             IPAddress.TryParse(uri.Host, out var address) && IPAddress.IsLoopback(address))
         {
             throw new InvalidOperationException(
-                "SslCommerz:PublicBaseUrl must be a public HTTPS URL. For localhost testing, use your ngrok HTTPS URL.");
+                "SslCommerz:PublicBaseUrl must be a public HTTPS URL. For localhost testing, use a public HTTPS tunnel URL such as ngrok.");
         }
 
         return uri.GetLeftPart(UriPartial.Authority).TrimEnd('/');
