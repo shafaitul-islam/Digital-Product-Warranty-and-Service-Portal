@@ -1,5 +1,8 @@
 # SSLCOMMERZ Sandbox – Service Request Payments
 
+> **Hosted on MonsterASP?** Follow [MonsterASP SSLCOMMERZ deployment](MONSTERASP-SSLCOMMERZ-DEPLOYMENT.md)
+> for the hosted database migration, HTTPS callback URL, and environment variables.
+
 This integration is for the DWS ASP.NET Core MVC application and uses SSLCOMMERZ hosted checkout in **sandbox mode only**.
 
 ## Payment rule
