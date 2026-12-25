@@ -11,8 +11,8 @@ public class SslCommerzOptions
     public string BaseUrl { get; set; } = "https://sandbox.sslcommerz.com";
 
     /// <summary>
-    /// Public HTTPS URL that SSLCOMMERZ can call.
-    /// For local development, set this to the current ngrok HTTPS URL.
+    /// Public HTTPS base URL that SSLCOMMERZ can call for payment callbacks.
+    /// Use the deployed website URL when hosted; use an HTTPS tunnel only for local testing.
     /// </summary>
     public string PublicBaseUrl { get; set; } = string.Empty;
 }
