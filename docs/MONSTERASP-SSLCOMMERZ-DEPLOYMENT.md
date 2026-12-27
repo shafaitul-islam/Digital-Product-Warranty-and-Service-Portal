@@ -32,27 +32,27 @@ SELECT COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') AS ServiceChargeColu
 If the migration `20261220160000_AddServicePayments` is already recorded and
 the `Payments` table/column exist, skip this section.
 
-For this branch, the preceding migration is
-`20261124121719_SeedCourses`. Only generate the script below when that is the
-latest migration recorded on the hosted database. If the history query returns
-a different migration, stop and generate the script from the actual last
-applied migration instead.
+The repository includes a guarded, transactional SQL script at
+`docs/sql/20261220160000_AddServicePayments_MonsterASP.sql`. It checks that
+`20261124121719_SeedCourses` is the latest applied migration before making
+changes. If the database has a different latest migration, the script stops
+without changing the schema; do not bypass that guard.
 
-From the repository root, create the SQL migration script:
-
-```powershell
-dotnet ef migrations script 20261124121719_SeedCourses 20261220160000_AddServicePayments --project DWS/DWS.DataAccess --startup-project DWS/DWS.Web.UI --output DWS_ServicePayments_Migration.sql
-```
-
-Then:
+To apply it:
 
 1. Open MonsterASP → **Databases** → the DWS database → **Manage**.
-2. Select **Import SQL file** and upload `DWS_ServicePayments_Migration.sql`.
+2. Choose **Import SQL file** and upload
+   `docs/sql/20261220160000_AddServicePayments_MonsterASP.sql` from this branch.
 3. Start the import once and inspect its result/log.
-4. Confirm the `Payments` table and `ServiceRequests.ServiceCharge` column now exist.
+4. Confirm the output shows migration
+   `20261220160000_AddServicePayments`, a non-null
+   `PaymentsTableObjectId`, and a `ServiceChargeColumnLength` of 9.
+5. Re-run the preflight query above to confirm the migration is recorded and
+   the objects exist.
 
-Do not re-run the migration script after it succeeds. If the import reports an
-error, inspect the detail log first rather than importing the full script again.
+The script runs inside a transaction and stops if it detects a partial schema.
+Do not import it repeatedly after an error; inspect the import detail log first.
+
 
 ## 2. Add the SSLCOMMERZ Sandbox environment variables
 
