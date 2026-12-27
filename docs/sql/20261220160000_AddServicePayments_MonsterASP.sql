@@ -23,6 +23,7 @@ DECLARE @HasPayments bit = CASE
     WHEN OBJECT_ID(N'dbo.Payments', N'U') IS NOT NULL THEN 1 ELSE 0 END;
 DECLARE @HasServiceCharge bit = CASE
     WHEN COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') IS NOT NULL THEN 1 ELSE 0 END;
+DECLARE @LatestMigrationId nvarchar(150);
 
 BEGIN TRY
     BEGIN TRANSACTION;
@@ -55,6 +56,13 @@ BEGIN TRY
     BEGIN
         IF @HasPayments = 1 OR @HasServiceCharge = 1
             THROW 51004, 'Partial payment schema found without the migration history row. No changes were made; inspect the database first.', 1;
+
+        SELECT TOP (1) @LatestMigrationId = MigrationId
+        FROM dbo.__EFMigrationsHistory
+        ORDER BY MigrationId DESC;
+
+        IF ISNULL(@LatestMigrationId, N'') <> N'20261124121719_SeedCourses'
+            THROW 51005, 'The latest applied migration is not 20261124121719_SeedCourses. Stop and generate a migration script from the actual database migration state.', 1;
 
         /* Add the admin-defined service charge. Existing requests start at BDT 0. */
         ALTER TABLE dbo.ServiceRequests
