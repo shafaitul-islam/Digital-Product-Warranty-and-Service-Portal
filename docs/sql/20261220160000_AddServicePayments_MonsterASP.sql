@@ -2,28 +2,26 @@
   DWS Service Payments migration for the existing MonsterASP SQL Server database.
 
   Source EF migration: 20261220160000_AddServicePayments
-  Expected previous migration: 20261124121719_SeedCourses
-  EF Core ProductVersion recorded by DatabaseSetup.sql: 10.0.14
+  Expected latest hosted migration: 20261111134538_InitialCreate
+  EF Core ProductVersion: 10.0.14
 
   This script is guarded and transactional:
-  - If the migration and schema are already present, it does nothing.
-  - If only part of the schema exists, it stops instead of guessing.
-  - If the migration is not applied, it adds ServiceCharge and Payments,
-    then records the migration in __EFMigrationsHistory.
+  - It does nothing when the migration and required schema already exist.
+  - It stops if only part of the payment schema exists.
+  - It stops if the hosted migration history differs from the observed baseline.
+  - It adds ServiceCharge, the complete Payments table, indexes and foreign keys.
 
-  Run once against the DWS database (db90405) after confirming that
-  20261124121719_SeedCourses is the latest applied migration.
+  Run only against the DWS database (db90405), after retaining your backup.
 */
 
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
 DECLARE @MigrationId nvarchar(150) = N'20261220160000_AddServicePayments';
-DECLARE @HasPayments bit = CASE
-    WHEN OBJECT_ID(N'dbo.Payments', N'U') IS NOT NULL THEN 1 ELSE 0 END;
-DECLARE @HasServiceCharge bit = CASE
-    WHEN COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') IS NOT NULL THEN 1 ELSE 0 END;
+DECLARE @ExpectedLatestMigrationId nvarchar(150) = N'20261111134538_InitialCreate';
 DECLARE @LatestMigrationId nvarchar(150);
+DECLARE @HasPayments bit;
+DECLARE @HasServiceCharge bit;
 
 BEGIN TRY
     BEGIN TRANSACTION;
@@ -36,6 +34,31 @@ BEGIN TRY
 
     IF OBJECT_ID(N'dbo.AspNetUsers', N'U') IS NULL
         THROW 51002, 'dbo.AspNetUsers was not found. Stop and confirm the target database.', 1;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM sys.columns AS c
+        INNER JOIN sys.types AS t ON t.user_type_id = c.user_type_id
+        WHERE c.object_id = OBJECT_ID(N'dbo.AspNetUsers')
+          AND c.name = N'Id'
+          AND t.name = N'int'
+    )
+        THROW 51006, 'dbo.AspNetUsers.Id is not int as required by the DWS payment model. No changes were made.', 1;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM sys.columns AS c
+        INNER JOIN sys.types AS t ON t.user_type_id = c.user_type_id
+        WHERE c.object_id = OBJECT_ID(N'dbo.ServiceRequests')
+          AND c.name = N'ServiceRequestId'
+          AND t.name = N'int'
+    )
+        THROW 51007, 'dbo.ServiceRequests.ServiceRequestId is not int as required by the DWS payment model. No changes were made.', 1;
+
+    SET @HasPayments = CASE
+        WHEN OBJECT_ID(N'dbo.Payments', N'U') IS NOT NULL THEN 1 ELSE 0 END;
+    SET @HasServiceCharge = CASE
+        WHEN COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') IS NOT NULL THEN 1 ELSE 0 END;
 
     IF EXISTS (
         SELECT 1
@@ -61,15 +84,15 @@ BEGIN TRY
         FROM dbo.__EFMigrationsHistory
         ORDER BY MigrationId DESC;
 
-        IF ISNULL(@LatestMigrationId, N'') <> N'20261124121719_SeedCourses'
-            THROW 51005, 'The latest applied migration is not 20261124121719_SeedCourses. Stop and generate a migration script from the actual database migration state.', 1;
+        IF ISNULL(@LatestMigrationId, N'') <> @ExpectedLatestMigrationId
+            THROW 51005, 'The latest applied migration differs from the observed hosted baseline. No changes were made; inspect __EFMigrationsHistory first.', 1;
 
-        /* Add the admin-defined service charge. Existing requests start at BDT 0. */
+        /* Existing requests start with a zero service charge. */
         ALTER TABLE dbo.ServiceRequests
             ADD ServiceCharge decimal(18,2) NOT NULL
                 CONSTRAINT DF_ServiceRequests_ServiceCharge_AddServicePayments DEFAULT (0.0);
 
-        /* Store each SSLCOMMERZ payment attempt. */
+        /* Store each SSLCOMMERZ payment attempt and its validation metadata. */
         CREATE TABLE dbo.Payments
         (
             PaymentId int IDENTITY(1,1) NOT NULL,
@@ -90,9 +113,9 @@ BEGIN TRY
             PaidAt datetime2 NULL,
             CONSTRAINT PK_Payments PRIMARY KEY (PaymentId),
             CONSTRAINT FK_Payments_AspNetUsers_CustomerId
-                FOREIGN KEY (CustomerId) REFERENCES dbo.AspNetUsers (Id),
+                FOREIGN KEY (CustomerId) REFERENCES dbo.AspNetUsers (Id) ON DELETE NO ACTION,
             CONSTRAINT FK_Payments_ServiceRequests_ServiceRequestId
-                FOREIGN KEY (ServiceRequestId) REFERENCES dbo.ServiceRequests (ServiceRequestId)
+                FOREIGN KEY (ServiceRequestId) REFERENCES dbo.ServiceRequests (ServiceRequestId) ON DELETE NO ACTION
         );
 
         CREATE INDEX IX_Payments_CustomerId
@@ -127,3 +150,12 @@ WHERE MigrationId = N'20261220160000_AddServicePayments';
 SELECT
     OBJECT_ID(N'dbo.Payments', N'U') AS PaymentsTableObjectId,
     COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') AS ServiceChargeColumnLength;
+
+SELECT
+    c.name AS PaymentsColumn,
+    TYPE_NAME(c.user_type_id) AS DataType,
+    c.max_length AS MaxLength,
+    c.is_nullable AS IsNullable
+FROM sys.columns AS c
+WHERE c.object_id = OBJECT_ID(N'dbo.Payments')
+ORDER BY c.column_id;
