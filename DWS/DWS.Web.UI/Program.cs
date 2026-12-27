@@ -56,7 +56,9 @@ builder.Services
         options.SignIn.RequireConfirmedEmail = false;
     })
     // Stores Identity users and roles in the application's SQL Server database.
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    // Registers the default token provider required for password reset tokens.
+    .AddDefaultTokenProviders();
 
 // Configures the authentication cookie while keeping Identity's default
 // security-stamp validation event intact.
