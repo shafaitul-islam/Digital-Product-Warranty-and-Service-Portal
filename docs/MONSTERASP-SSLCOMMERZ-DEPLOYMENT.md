@@ -32,26 +32,37 @@ SELECT COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') AS ServiceChargeColu
 If the migration `20261220160000_AddServicePayments` is already recorded and
 the `Payments` table/column exist, skip this section.
 
+The hosted database's migration query showed this current baseline:
+
+`20261111134538_InitialCreate` (EF Core ProductVersion `10.0.14`).
+
 The repository includes a guarded, transactional SQL script at
 `docs/sql/20261220160000_AddServicePayments_MonsterASP.sql`. It checks that
-`20261124121719_SeedCourses` is the latest applied migration before making
-changes. If the database has a different latest migration, the script stops
-without changing the schema; do not bypass that guard.
+the observed hosted baseline remains the latest migration before making
+changes. If the migration history differs, or the expected base tables/keys
+are not present, the script stops without changing the schema.
 
 To apply it:
 
-1. Open MonsterASP → **Databases** → the DWS database → **Manage**.
-2. Choose **Import SQL file** and upload
-   `docs/sql/20261220160000_AddServicePayments_MonsterASP.sql` from this branch.
-3. Start the import once and inspect its result/log.
-4. Confirm the output shows migration
-   `20261220160000_AddServicePayments`, a non-null
+1. Keep the original database export/backup. Do not delete it.
+2. Download the corrected SQL file from this branch.
+3. Open MonsterASP → **Databases** → the DWS database → **Import**.
+4. Upload the corrected SQL file and import that file only.
+5. Inspect the import detail log. On success, confirm the output shows
+   migration `20261220160000_AddServicePayments`, a non-null
    `PaymentsTableObjectId`, and a `ServiceChargeColumnLength` of 9.
-5. Re-run the preflight query above to confirm the migration is recorded and
-   the objects exist.
+6. Confirm the `Payments` table is listed in MonsterASP.
 
-The script runs inside a transaction and stops if it detects a partial schema.
-Do not import it repeatedly after an error; inspect the import detail log first.
+The previous upload failed at the baseline check and reported zero rows
+imported, so it did not apply the payment schema. Leave that failed log for
+reference; do not re-run the old file.
+
+**Migration-history note:** this hosted database records `InitialCreate`,
+while the repository's current migration set contains `SeedCourses` as its
+baseline. The current web startup does not automatically call
+`Database.Migrate()`. Do not run EF migrations against this hosted database
+until the local and hosted migration baselines have been reconciled.
+
 
 
 ## 2. Add the SSLCOMMERZ Sandbox environment variables
