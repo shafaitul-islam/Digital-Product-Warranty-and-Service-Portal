@@ -264,7 +264,6 @@ namespace DWS.Web.UI.Controllers
                 CustomerNotes = request.CustomerNotes ?? string.Empty,
                 RequestDate = request.RequestDate,
                 Status = request.Status.ToString(),
-                ServiceCharge = request.ServiceCharge,
                 IsPhysicalDamage = request.IsPhysicalDamage,
                 CashPaymentPending = latestPayment?.Status == PaymentStatus.Pending &&
                     latestPayment?.GatewayStatus == "CASH_PENDING",
