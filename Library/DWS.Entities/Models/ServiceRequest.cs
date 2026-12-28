@@ -26,6 +26,9 @@ public class ServiceRequest
     // Stores the current status of the service request.
     public ServiceRequestStatus Status { get; set; } = ServiceRequestStatus.Pending;
 
+    // Physical damage is excluded from warranty coverage.
+    public bool IsPhysicalDamage { get; set; }
+
     // Service charge set by Admin for this specific request. Zero means no payment is required.
     public decimal ServiceCharge { get; set; } = 0m;
 
