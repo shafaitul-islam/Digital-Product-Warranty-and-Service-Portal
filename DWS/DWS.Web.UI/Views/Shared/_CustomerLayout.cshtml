@@ -61,6 +61,12 @@
                     </span>
                     <span>Service requests</span>
                 </a>
+                <a asp-controller="Customer" asp-action="WarrantyPolicy" class="@(currentAction == "WarrantyPolicy" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3 20 6v5.5c0 4.8-3.2 8-8 9.5-4.8-1.5-8-4.7-8-9.5V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></svg>
+                    </span>
+                    <span>Warranty policy</span>
+                </a>
                 <a asp-controller="Customer" asp-action="Notifications" class="@(currentAction == "Notifications" ? "active" : "")">
                     <span class="nav-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></svg>
