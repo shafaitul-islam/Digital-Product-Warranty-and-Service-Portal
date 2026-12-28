@@ -250,6 +250,63 @@ public class PaymentController : Controller
         }
     }
 
+    // Records the customer's choice to pay cash after service completion.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RequestCashPayment(int serviceRequestId)
+    {
+        var customer = await _userManager.GetUserAsync(User);
+        if (customer == null)
+        {
+            return Challenge();
+        }
+
+        var request = await GetCustomerRequestAsync(serviceRequestId, customer.Id);
+        if (request == null)
+        {
+            return NotFound();
+        }
+
+        if (request.Status != ServiceRequestStatus.Completed || request.ServiceCharge < 10m)
+        {
+            TempData["ErrorMessage"] = "Cash payment is available after service completion and a valid service charge.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
+        if (await HasSuccessfulPaymentAsync(serviceRequestId))
+        {
+            TempData["SuccessMessage"] = "This service request has already been paid.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
+        var pendingExists = await _context.Payments.AnyAsync(payment =>
+            payment.ServiceRequestId == serviceRequestId &&
+            payment.CustomerId == customer.Id &&
+            payment.Status == PaymentStatus.Pending);
+
+        if (pendingExists)
+        {
+            TempData["ErrorMessage"] = "A payment is already awaiting processing for this service request.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
+        _context.Payments.Add(new Payment
+        {
+            ServiceRequestId = serviceRequestId,
+            CustomerId = customer.Id,
+            Amount = request.ServiceCharge,
+            Currency = "BDT",
+            TransactionId = "CASH" + Guid.NewGuid().ToString("N")[..24],
+            Status = PaymentStatus.Pending,
+            GatewayStatus = "CASH_PENDING",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = "Cash payment selected. The administrator will confirm it after receiving the cash.";
+        return RedirectToAction("ServiceRequests", "Customer");
+    }
+
     [AllowAnonymous]
     [AcceptVerbs("GET", "POST")]
     [IgnoreAntiforgeryToken]
