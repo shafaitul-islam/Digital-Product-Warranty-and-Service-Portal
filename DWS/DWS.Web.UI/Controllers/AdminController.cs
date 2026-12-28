@@ -1221,7 +1221,7 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
         }
 
-        // Sets the service charge after the service has been completed.
+        // Sets an estimated service charge after the service has been completed.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SetServiceCharge(int serviceRequestId, decimal serviceCharge)
@@ -1229,33 +1229,26 @@ namespace DWS.Web.UI.Controllers
             var request = await _context.ServiceRequests
                 .FirstOrDefaultAsync(item => item.ServiceRequestId == serviceRequestId);
 
-            if (request == null)
-            {
-                return NotFound();
-            }
+            if (request == null) return NotFound();
 
-            if (request.Status != ServiceRequestStatus.Completed)
+            if (request.Status != ServiceRequestStatus.Completed || request.FinalServiceCharge.HasValue)
             {
-                TempData["ErrorMessage"] = "A service charge can be added only after the service is completed.";
+                TempData["ErrorMessage"] = "An estimate can be set only for a completed request before the final charge is approved.";
                 return RedirectToAction(nameof(Details), new { id = serviceRequestId });
             }
 
-            var hasPaymentAttempts = await _context.Payments
-                .AnyAsync(payment => payment.ServiceRequestId == serviceRequestId);
-
-            if (hasPaymentAttempts)
+            var hasPendingPayment = await _context.Payments.AnyAsync(payment =>
+                payment.ServiceRequestId == serviceRequestId && payment.Status == PaymentStatus.Pending);
+            if (hasPendingPayment)
             {
-                TempData["ErrorMessage"] = "The service charge cannot be changed after a payment attempt has been created.";
+                TempData["ErrorMessage"] = "Wait until the pending payment is completed or cancelled before changing the estimate.";
                 return RedirectToAction(nameof(Details), new { id = serviceRequestId });
             }
 
             var today = DateTime.UtcNow.Date;
             var hasActiveWarranty = await _context.Warranties.AnyAsync(warranty =>
                 warranty.ProductRegistrationId == request.ProductRegistrationId &&
-                warranty.IsActive &&
-                warranty.StartDate <= today &&
-                warranty.EndDate >= today);
-
+                warranty.IsActive && warranty.StartDate <= today && warranty.EndDate >= today);
             var requiresPaidService = !hasActiveWarranty || request.IsPhysicalDamage;
 
             if (!requiresPaidService)
@@ -1264,19 +1257,70 @@ namespace DWS.Web.UI.Controllers
             }
             else if (serviceCharge < 10m || serviceCharge > 500000m)
             {
-                TempData["ErrorMessage"] = "Enter a service charge between BDT 10.00 and BDT 500,000.00.";
+                TempData["ErrorMessage"] = "Enter an estimated charge between BDT 10.00 and BDT 500,000.00.";
                 return RedirectToAction(nameof(Details), new { id = serviceRequestId });
             }
             else
             {
+                var alreadyPaid = await _context.Payments
+                    .Where(payment => payment.ServiceRequestId == serviceRequestId &&
+                                      payment.Status == PaymentStatus.Success)
+                    .SumAsync(payment => (decimal?)payment.Amount) ?? 0m;
+                if (serviceCharge < alreadyPaid)
+                {
+                    TempData["ErrorMessage"] = "The estimate cannot be lower than the amount already paid.";
+                    return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+                }
                 request.ServiceCharge = serviceCharge;
             }
 
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = requiresPaidService
-                ? "Service charge added successfully."
+                ? "Estimated service charge saved. This is not the final amount."
                 : "This request is covered by warranty. No service charge is required.";
+            return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+        }
 
+        // Approves the final service charge after reviewing the actual repair condition.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> FinalizeServiceCharge(int serviceRequestId, decimal finalServiceCharge)
+        {
+            var request = await _context.ServiceRequests
+                .FirstOrDefaultAsync(item => item.ServiceRequestId == serviceRequestId);
+
+            if (request == null) return NotFound();
+
+            if (request.Status != ServiceRequestStatus.Completed || request.ServiceCharge <= 0m ||
+                request.FinalServiceCharge.HasValue)
+            {
+                TempData["ErrorMessage"] = "A final charge can be approved only after an estimate has been saved and before it is finalized.";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+
+            var hasPendingPayment = await _context.Payments.AnyAsync(payment =>
+                payment.ServiceRequestId == serviceRequestId && payment.Status == PaymentStatus.Pending);
+            if (hasPendingPayment)
+            {
+                TempData["ErrorMessage"] = "Wait until the pending payment is completed or cancelled before finalizing the charge.";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+
+            var alreadyPaid = await _context.Payments
+                .Where(payment => payment.ServiceRequestId == serviceRequestId &&
+                                  payment.Status == PaymentStatus.Success)
+                .SumAsync(payment => (decimal?)payment.Amount) ?? 0m;
+
+            if (finalServiceCharge < 10m || finalServiceCharge > 500000m ||
+                finalServiceCharge < alreadyPaid)
+            {
+                TempData["ErrorMessage"] = $"The final charge must be between BDT 10.00 and BDT 500,000.00, and cannot be below the amount already paid (BDT {alreadyPaid:N2}).";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+
+            request.FinalServiceCharge = finalServiceCharge;
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Final service charge approved. The customer can pay the remaining balance.";
             return RedirectToAction(nameof(Details), new { id = serviceRequestId });
         }
 
@@ -1298,10 +1342,16 @@ namespace DWS.Web.UI.Controllers
                 return RedirectToAction(nameof(ServiceRequests));
             }
 
+            var chargeLimit = payment.ServiceRequest.FinalServiceCharge ?? payment.ServiceRequest.ServiceCharge;
+            var alreadyPaid = await _context.Payments
+                .Where(item => item.ServiceRequestId == payment.ServiceRequestId &&
+                               item.Status == PaymentStatus.Success)
+                .SumAsync(item => (decimal?)item.Amount) ?? 0m;
+
             if (payment.ServiceRequest.Status != ServiceRequestStatus.Completed ||
-                payment.Amount != payment.ServiceRequest.ServiceCharge)
+                payment.Amount <= 0m || alreadyPaid + payment.Amount > chargeLimit)
             {
-                TempData["ErrorMessage"] = "The service must be completed and the payment amount must match the approved service charge.";
+                TempData["ErrorMessage"] = "The service must be completed and the cash amount must not exceed the remaining charge.";
                 return RedirectToAction(nameof(Details), new { id = payment.ServiceRequestId });
             }
 
