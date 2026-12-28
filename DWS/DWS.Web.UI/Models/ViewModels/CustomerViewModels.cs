@@ -83,6 +83,8 @@ public class CustomerServiceRequestItemViewModel
     public decimal ServiceCharge { get; set; }
     public bool HasSuccessfulPayment { get; set; }
     public bool HasPendingPayment { get; set; }
+    public bool HasPendingCashPayment { get; set; }
+    public bool IsPhysicalDamage { get; set; }
     public string? PendingPaymentUrl { get; set; }
 }
 
@@ -153,6 +155,9 @@ public class CreateCustomerServiceRequestViewModel
     [StringLength(1000)]
     [Display(Name = "Additional notes")]
     public string? CustomerNotes { get; set; }
+
+    [Display(Name = "This issue is caused by physical damage")]
+    public bool IsPhysicalDamage { get; set; }
 
     public List<SelectListItem> AvailableProducts { get; set; } = new();
 }
