@@ -435,6 +435,7 @@ public class PaymentController : Controller
             !string.Equals(validation.ValidationId, validationId, StringComparison.Ordinal) ||
             !string.Equals(validation.Currency, payment.Currency, StringComparison.OrdinalIgnoreCase) ||
             payment.CustomerId != payment.ServiceRequest.ProductRegistration.CustomerId ||
+            payment.ServiceRequest.Status != ServiceRequestStatus.Completed ||
             !decimal.TryParse(
                 validation.Amount,
                 NumberStyles.Number,
