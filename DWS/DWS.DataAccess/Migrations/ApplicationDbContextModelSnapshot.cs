@@ -381,6 +381,9 @@ namespace DWS.DataAccess.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<bool>("IsPhysicalDamage")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ProductRegistrationId")
                         .HasColumnType("int");
 
