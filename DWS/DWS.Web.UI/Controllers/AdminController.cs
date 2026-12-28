@@ -1105,18 +1105,6 @@ namespace DWS.Web.UI.Controllers
                 return NotFound();
             }
 
-            // Do not alter the agreed amount after a gateway attempt has been created.
-            var hasPaymentAttempts = await _context.Payments.AnyAsync(payment =>
-                payment.ServiceRequestId == request.ServiceRequestId);
-
-            if (hasPaymentAttempts && request.ServiceCharge != model.ServiceCharge)
-            {
-                ModelState.AddModelError(
-                    nameof(model.ServiceCharge),
-                    "The service charge cannot be changed after a payment attempt has been created.");
-                return View(model);
-            }
-
             var today = DateTime.UtcNow.Date;
             var hasActiveWarranty = await _context.Warranties.AnyAsync(warranty =>
                 warranty.ProductRegistrationId == request.ProductRegistrationId &&
@@ -1125,18 +1113,6 @@ namespace DWS.Web.UI.Controllers
                 warranty.EndDate >= today);
 
             var requiresPaidService = !hasActiveWarranty || model.IsPhysicalDamage;
-            if (requiresPaidService && model.ServiceCharge < 10m)
-            {
-                ModelState.AddModelError(
-                    nameof(model.ServiceCharge),
-                    "A paid service charge of at least BDT 10.00 is required for expired warranties or physical damage.");
-                return View(model);
-            }
-
-            if (!requiresPaidService)
-            {
-                model.ServiceCharge = 0m;
-            }
 
             if (model.AssignedStaffId.HasValue)
             {
@@ -1164,7 +1140,12 @@ namespace DWS.Web.UI.Controllers
 
             var previousStatus = request.Status;
             var previousStaffId = request.AssignedStaffId;
-            request.ServiceCharge = model.ServiceCharge;
+            // Keep paid-service charges unset until the service is completed.
+            if (!requiresPaidService)
+            {
+                request.ServiceCharge = 0m;
+            }
+
             request.IsPhysicalDamage = model.IsPhysicalDamage;
             request.Status = model.Status;
             request.AdminRemarks = model.AdminRemarks?.Trim();
@@ -1240,6 +1221,65 @@ namespace DWS.Web.UI.Controllers
 
             TempData["SuccessMessage"] = "Service request updated successfully.";
             return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+        }
+
+        // Sets the service charge after the service has been completed.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetServiceCharge(int serviceRequestId, decimal serviceCharge)
+        {
+            var request = await _context.ServiceRequests
+                .FirstOrDefaultAsync(item => item.ServiceRequestId == serviceRequestId);
+
+            if (request == null)
+            {
+                return NotFound();
+            }
+
+            if (request.Status != ServiceRequestStatus.Completed)
+            {
+                TempData["ErrorMessage"] = "A service charge can be added only after the service is completed.";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+
+            var hasPaymentAttempts = await _context.Payments
+                .AnyAsync(payment => payment.ServiceRequestId == serviceRequestId);
+
+            if (hasPaymentAttempts)
+            {
+                TempData["ErrorMessage"] = "The service charge cannot be changed after a payment attempt has been created.";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+
+            var today = DateTime.UtcNow.Date;
+            var hasActiveWarranty = await _context.Warranties.AnyAsync(warranty =>
+                warranty.ProductRegistrationId == request.ProductRegistrationId &&
+                warranty.IsActive &&
+                warranty.StartDate <= today &&
+                warranty.EndDate >= today);
+
+            var requiresPaidService = !hasActiveWarranty || request.IsPhysicalDamage;
+
+            if (!requiresPaidService)
+            {
+                request.ServiceCharge = 0m;
+            }
+            else if (serviceCharge < 10m || serviceCharge > 500000m)
+            {
+                TempData["ErrorMessage"] = "Enter a service charge between BDT 10.00 and BDT 500,000.00.";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+            else
+            {
+                request.ServiceCharge = serviceCharge;
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = requiresPaidService
+                ? "Service charge added successfully."
+                : "This request is covered by warranty. No service charge is required.";
+
+            return RedirectToAction(nameof(Details), new { id = serviceRequestId });
         }
 
         // Confirms cash received by an administrator after the service is completed.
