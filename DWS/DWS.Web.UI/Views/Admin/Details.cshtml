@@ -244,6 +244,26 @@
                     <label>Service Charge</label>
                     <strong>৳@Model.ServiceCharge.ToString("N2")</strong>
 
+                    @if (Model.Status == "Completed" &&
+                        (!Model.IsWarrantyActive || Model.IsPhysicalDamage) &&
+                        Model.ServiceCharge <= 0 &&
+                        !Model.PaymentId.HasValue)
+                    {
+                        <form asp-controller="Admin" asp-action="SetServiceCharge" method="post" class="mt-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="serviceRequestId" value="@Model.ServiceRequestId" />
+                            <label for="serviceCharge" class="form-label">Add service charge (BDT)</label>
+                            <input id="serviceCharge" name="serviceCharge" type="number"
+                                   min="10" max="500000" step="0.01" required class="form-control" />
+                            <button type="submit" class="btn btn-primary btn-sm mt-2">Save Service Charge</button>
+                        </form>
+                    }
+                    else if (Model.Status != "Completed" &&
+                        (!Model.IsWarrantyActive || Model.IsPhysicalDamage))
+                    {
+                        <small class="text-muted">The admin can add the charge after the service is completed.</small>
+                    }
+
                     <label>Payment Status</label>
                     <strong>@Model.PaymentStatus</strong>
 
