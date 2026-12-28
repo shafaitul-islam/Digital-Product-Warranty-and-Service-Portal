@@ -53,6 +53,15 @@
             </div>
 
             <div class="customer-form-field">
+                <label class="form-label">Issue type</label>
+                <div class="form-check">
+                    <input asp-for="IsPhysicalDamage" type="checkbox" class="form-check-input" />
+                    <label asp-for="IsPhysicalDamage" class="form-check-label">This issue involves physical damage (for example, a cracked screen or liquid damage).</label>
+                </div>
+                <p class="customer-form-help">Physical damage is not covered by warranty and cannot be claimed as a free warranty repair. You can still request paid service.</p>
+            </div>
+
+            <div class="customer-form-field">
                 <label asp-for="CustomerNotes"></label>
                 <textarea asp-for="CustomerNotes" class="form-control" placeholder="Add any helpful details (optional)."></textarea>
                 <span asp-validation-for="CustomerNotes" class="customer-form-error"></span>
@@ -60,7 +69,7 @@
 
             <div class="customer-form-note">
                 <strong>What happens next?</strong>
-                <p>Your request will be saved with a Pending status. You can follow its progress from the Service requests page.</p>
+                <p>Your request will be reviewed by an administrator. Eligible manufacturing defects under an active warranty may receive free service. Physical damage and expired or unavailable warranties require paid service. Payment is due only after the service is completed.</p>
             </div>
 
             <div class="customer-form-actions">
