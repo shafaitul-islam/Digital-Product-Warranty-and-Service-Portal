@@ -32,6 +32,9 @@ public class ServiceRequest
     // Service charge set by Admin for this specific request. Zero means no payment is required.
     public decimal ServiceCharge { get; set; } = 0m;
 
+    // Final approved charge. Null means the current service charge is still an estimate.
+    public decimal? FinalServiceCharge { get; set; }
+
     // Stores the customer's additional notes, if provided.
     public string? CustomerNotes { get; set; }
 
