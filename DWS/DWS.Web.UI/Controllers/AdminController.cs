@@ -246,6 +246,12 @@ namespace DWS.Web.UI.Controllers
                 })
                 .FirstOrDefaultAsync();
 
+            var totalPaid = await _context.Payments
+                .Where(payment => payment.ServiceRequestId == request.ServiceRequestId &&
+                                  payment.Status == PaymentStatus.Success)
+                .SumAsync(payment => (decimal?)payment.Amount) ?? 0m;
+            var effectiveCharge = request.FinalServiceCharge ?? request.ServiceCharge;
+
             // Prepares the data shown on the request details page.
             var viewModel = new ServiceRequestDetailsViewModel
             {
@@ -265,13 +271,20 @@ namespace DWS.Web.UI.Controllers
                 RequestDate = request.RequestDate,
                 Status = request.Status.ToString(),
                 IsPhysicalDamage = request.IsPhysicalDamage,
+                FinalServiceCharge = request.FinalServiceCharge,
+                TotalPaid = totalPaid,
+                RemainingCharge = Math.Max(0m, effectiveCharge - totalPaid),
                 CashPaymentPending = latestPayment?.Status == PaymentStatus.Pending &&
                     latestPayment?.GatewayStatus == "CASH_PENDING",
-                PaymentStatus = request.ServiceCharge <= 0m
+                PaymentStatus = effectiveCharge <= 0m
                     ? "Not required"
-                    : latestPayment?.GatewayStatus == "CASH_PENDING"
-                        ? "Cash pending confirmation"
-                        : latestPayment?.Status.ToString() ?? "Unpaid",
+                    : totalPaid >= effectiveCharge
+                        ? "Paid"
+                        : latestPayment?.GatewayStatus == "CASH_PENDING"
+                            ? "Cash pending confirmation"
+                            : totalPaid > 0m
+                                ? "Partially paid"
+                                : latestPayment?.Status.ToString() ?? "Unpaid",
                 PaymentId = latestPayment?.PaymentId,
                 PaidAt = latestPayment?.PaidAt,
                 PaymentTransactionId = latestPayment?.TransactionId,
