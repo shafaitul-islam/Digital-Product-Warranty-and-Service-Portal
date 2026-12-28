@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DWS.DataAccess.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261228190000_AddFinalServiceCharge")]
+[Migration("20261228200000_AddFinalServiceCharge")]
 public partial class AddFinalServiceCharge : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
