@@ -319,10 +319,26 @@ public class CustomerController : Controller
                     StaffNotes = s.StaffNotes,
                     AdminRemarks = s.AdminRemarks,
                     ServiceCharge = s.ServiceCharge,
-                    HasSuccessfulPayment = _context.Payments.Any(payment =>
-                        payment.ServiceRequestId == s.ServiceRequestId &&
-                        payment.CustomerId == customer.Id &&
-                        payment.Status == PaymentStatus.Success),
+                    FinalServiceCharge = s.FinalServiceCharge,
+                    ChargeToPay = s.FinalServiceCharge ?? s.ServiceCharge,
+                    TotalPaid = _context.Payments
+                        .Where(payment => payment.ServiceRequestId == s.ServiceRequestId &&
+                                          payment.CustomerId == customer.Id &&
+                                          payment.Status == PaymentStatus.Success)
+                        .Sum(payment => (decimal?)payment.Amount) ?? 0m,
+                    RemainingAmount = (s.FinalServiceCharge ?? s.ServiceCharge) -
+                        (_context.Payments
+                            .Where(payment => payment.ServiceRequestId == s.ServiceRequestId &&
+                                              payment.CustomerId == customer.Id &&
+                                              payment.Status == PaymentStatus.Success)
+                            .Sum(payment => (decimal?)payment.Amount) ?? 0m),
+                    IsChargeFinal = s.FinalServiceCharge.HasValue,
+                    HasSuccessfulPayment = (_context.Payments
+                        .Where(payment => payment.ServiceRequestId == s.ServiceRequestId &&
+                                          payment.CustomerId == customer.Id &&
+                                          payment.Status == PaymentStatus.Success)
+                        .Sum(payment => (decimal?)payment.Amount) ?? 0m) >=
+                        (s.FinalServiceCharge ?? s.ServiceCharge),
                     HasPendingPayment = _context.Payments.Any(payment =>
                         payment.ServiceRequestId == s.ServiceRequestId &&
                         payment.CustomerId == customer.Id &&
