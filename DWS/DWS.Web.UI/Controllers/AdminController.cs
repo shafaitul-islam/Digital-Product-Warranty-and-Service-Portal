@@ -779,7 +779,6 @@ namespace DWS.Web.UI.Controllers
                     PurchaseDate = registration.PurchaseDate,
                     RegistrationDate = registration.RegistrationDate,
                     Status = registration.Status.ToString(),
-                    InvoiceImagePath = registration.InvoiceImagePath,
                     AdminRemarks = registration.AdminRemarks,
                     HasWarranty = _context.Warranties.Any(warranty =>
                         warranty.ProductRegistrationId == registration.ProductRegistrationId)
