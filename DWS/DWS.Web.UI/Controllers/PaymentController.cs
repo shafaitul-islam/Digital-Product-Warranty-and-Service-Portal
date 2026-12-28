@@ -57,6 +57,12 @@ public class PaymentController : Controller
             return NotFound();
         }
 
+        if (request.Status != ServiceRequestStatus.Completed)
+        {
+            TempData["ErrorMessage"] = "Payment is available only after the service has been completed.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
         if (request.ServiceCharge <= 0)
         {
             TempData["ErrorMessage"] = "No service charge has been set for this request.";
@@ -111,6 +117,12 @@ public class PaymentController : Controller
         model.ProductName = request.ProductRegistration.Product.Name;
         model.IssueTitle = request.IssueTitle;
         model.Amount = request.ServiceCharge;
+
+        if (request.Status != ServiceRequestStatus.Completed)
+        {
+            ModelState.AddModelError(string.Empty,
+                "Payment is available only after the service has been completed.");
+        }
 
         if (request.ServiceCharge <= 0)
         {
