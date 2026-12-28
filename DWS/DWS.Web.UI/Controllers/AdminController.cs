@@ -812,12 +812,6 @@ namespace DWS.Web.UI.Controllers
                 return RedirectToAction(nameof(Registrations));
             }
 
-            if (string.IsNullOrWhiteSpace(registration.InvoiceImagePath))
-            {
-                TempData["ErrorMessage"] = "A purchase invoice or proof of purchase must be uploaded before approval.";
-                return RedirectToAction(nameof(Registrations));
-            }
-
             registration.Status = RegistrationStatus.Approved;
             registration.ReviewedById = int.TryParse(
                 _userManager.GetUserId(User), out var adminId) ? adminId : null;
