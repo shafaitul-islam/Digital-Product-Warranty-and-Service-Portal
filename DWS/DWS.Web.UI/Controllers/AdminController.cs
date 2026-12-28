@@ -238,6 +238,7 @@ namespace DWS.Web.UI.Controllers
                 .OrderByDescending(payment => payment.CreatedAt)
                 .Select(payment => new
                 {
+                    payment.PaymentId,
                     payment.Status,
                     payment.PaidAt,
                     payment.TransactionId,
@@ -272,6 +273,7 @@ namespace DWS.Web.UI.Controllers
                     : latestPayment?.GatewayStatus == "CASH_PENDING"
                         ? "Cash pending confirmation"
                         : latestPayment?.Status.ToString() ?? "Unpaid",
+                PaymentId = latestPayment?.PaymentId,
                 PaidAt = latestPayment?.PaidAt,
                 PaymentTransactionId = latestPayment?.TransactionId,
 
