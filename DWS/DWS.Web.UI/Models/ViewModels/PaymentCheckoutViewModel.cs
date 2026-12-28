@@ -12,6 +12,10 @@ public class PaymentCheckoutViewModel
     public string ProductName { get; set; } = string.Empty;
     public string IssueTitle { get; set; } = string.Empty;
     public decimal Amount { get; set; }
+    [Range(typeof(decimal), "0.01", "500000")]
+    [Display(Name = "Amount to pay (BDT)")]
+    public decimal PaymentAmount { get; set; }
+
 
     [Required, StringLength(200)]
     [Display(Name = "Billing address")]
