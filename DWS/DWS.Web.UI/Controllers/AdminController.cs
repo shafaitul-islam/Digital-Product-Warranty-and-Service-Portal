@@ -240,7 +240,8 @@ namespace DWS.Web.UI.Controllers
                 {
                     payment.Status,
                     payment.PaidAt,
-                    payment.TransactionId
+                    payment.TransactionId,
+                    payment.GatewayStatus
                 })
                 .FirstOrDefaultAsync();
 
@@ -263,9 +264,14 @@ namespace DWS.Web.UI.Controllers
                 RequestDate = request.RequestDate,
                 Status = request.Status.ToString(),
                 ServiceCharge = request.ServiceCharge,
+                IsPhysicalDamage = request.IsPhysicalDamage,
+                CashPaymentPending = latestPayment?.Status == PaymentStatus.Pending &&
+                    latestPayment?.GatewayStatus == "CASH_PENDING",
                 PaymentStatus = request.ServiceCharge <= 0m
                     ? "Not required"
-                    : latestPayment?.Status.ToString() ?? "Unpaid",
+                    : latestPayment?.GatewayStatus == "CASH_PENDING"
+                        ? "Cash pending confirmation"
+                        : latestPayment?.Status.ToString() ?? "Unpaid",
                 PaidAt = latestPayment?.PaidAt,
                 PaymentTransactionId = latestPayment?.TransactionId,
 
@@ -804,6 +810,12 @@ namespace DWS.Web.UI.Controllers
                 return RedirectToAction(nameof(Registrations));
             }
 
+            if (string.IsNullOrWhiteSpace(registration.InvoiceImagePath))
+            {
+                TempData["ErrorMessage"] = "A purchase invoice or proof of purchase must be uploaded before approval.";
+                return RedirectToAction(nameof(Registrations));
+            }
+
             registration.Status = RegistrationStatus.Approved;
             registration.ReviewedById = int.TryParse(
                 _userManager.GetUserId(User), out var adminId) ? adminId : null;
@@ -1064,6 +1076,7 @@ namespace DWS.Web.UI.Controllers
             {
                 ServiceRequestId = request.ServiceRequestId,
                 Status = request.Status,
+                IsPhysicalDamage = request.IsPhysicalDamage,
                 AssignedStaffId = request.AssignedStaffId,
                 AdminRemarks = request.AdminRemarks,
                 StaffNotes = request.StaffNotes,
@@ -1109,29 +1122,25 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
-            if (model.ServiceCharge > 0m && model.ServiceCharge < 10m)
+            var today = DateTime.UtcNow.Date;
+            var hasActiveWarranty = await _context.Warranties.AnyAsync(warranty =>
+                warranty.ProductRegistrationId == request.ProductRegistrationId &&
+                warranty.IsActive &&
+                warranty.StartDate <= today &&
+                warranty.EndDate >= today);
+
+            var requiresPaidService = !hasActiveWarranty || model.IsPhysicalDamage;
+            if (requiresPaidService && model.ServiceCharge < 10m)
             {
                 ModelState.AddModelError(
                     nameof(model.ServiceCharge),
-                    "SSLCOMMERZ requires a minimum payment of BDT 10.00.");
+                    "A paid service charge of at least BDT 10.00 is required for expired warranties or physical damage.");
                 return View(model);
             }
 
-            var paymentAlreadySuccessful = await _context.Payments.AnyAsync(payment =>
-                payment.ServiceRequestId == request.ServiceRequestId &&
-                payment.Status == PaymentStatus.Success);
-
-            if (model.ServiceCharge > 0m &&
-                (model.AssignedStaffId.HasValue ||
-                 model.Status is ServiceRequestStatus.Assigned
-                    or ServiceRequestStatus.InProgress
-                    or ServiceRequestStatus.Completed) &&
-                !paymentAlreadySuccessful)
+            if (!requiresPaidService)
             {
-                ModelState.AddModelError(
-                    nameof(model.ServiceCharge),
-                    "The customer must complete and verify payment before this request can be assigned or progressed.");
-                return View(model);
+                model.ServiceCharge = 0m;
             }
 
             if (model.AssignedStaffId.HasValue)
@@ -1161,6 +1170,7 @@ namespace DWS.Web.UI.Controllers
             var previousStatus = request.Status;
             var previousStaffId = request.AssignedStaffId;
             request.ServiceCharge = model.ServiceCharge;
+            request.IsPhysicalDamage = model.IsPhysicalDamage;
             request.Status = model.Status;
             request.AdminRemarks = model.AdminRemarks?.Trim();
             request.StaffNotes = model.StaffNotes?.Trim();
@@ -1235,6 +1245,47 @@ namespace DWS.Web.UI.Controllers
 
             TempData["SuccessMessage"] = "Service request updated successfully.";
             return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+        }
+
+        // Confirms cash received by an administrator after the service is completed.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmCashPayment(int paymentId)
+        {
+            var payment = await _context.Payments
+                .Include(item => item.ServiceRequest)
+                .FirstOrDefaultAsync(item =>
+                    item.PaymentId == paymentId &&
+                    item.Status == PaymentStatus.Pending &&
+                    item.GatewayStatus == "CASH_PENDING");
+
+            if (payment == null)
+            {
+                TempData["ErrorMessage"] = "This cash payment is no longer awaiting confirmation.";
+                return RedirectToAction(nameof(ServiceRequests));
+            }
+
+            if (payment.ServiceRequest.Status != ServiceRequestStatus.Completed ||
+                payment.Amount != payment.ServiceRequest.ServiceCharge)
+            {
+                TempData["ErrorMessage"] = "The service must be completed and the payment amount must match the approved service charge.";
+                return RedirectToAction(nameof(Details), new { id = payment.ServiceRequestId });
+            }
+
+            payment.Status = PaymentStatus.Success;
+            payment.GatewayStatus = "CASH_RECEIVED";
+            payment.PaidAt = DateTime.UtcNow;
+            _context.Notifications.Add(new Notification
+            {
+                UserId = payment.CustomerId,
+                Title = "Cash payment confirmed",
+                Message = $"Your cash payment of BDT {payment.Amount:N2} for service request #{payment.ServiceRequestId} has been confirmed.",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Cash payment confirmed successfully.";
+            return RedirectToAction(nameof(Details), new { id = payment.ServiceRequestId });
         }
 
         // Loads service staff for the assignment list.
