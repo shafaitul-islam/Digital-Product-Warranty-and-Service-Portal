@@ -34,6 +34,9 @@ namespace DWS.Web.UI.Models.ViewModels
 
         // Admin-defined charge for this service request.
         public decimal ServiceCharge { get; set; }
+        public decimal? FinalServiceCharge { get; set; }
+        public decimal TotalPaid { get; set; }
+        public decimal RemainingCharge { get; set; }
 
         // Shows whether the issue was confirmed as physical damage.
         public bool IsPhysicalDamage { get; set; }
