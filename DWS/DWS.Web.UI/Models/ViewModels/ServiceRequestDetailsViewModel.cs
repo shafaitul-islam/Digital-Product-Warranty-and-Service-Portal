@@ -35,6 +35,12 @@ namespace DWS.Web.UI.Models.ViewModels
         // Admin-defined charge for this service request.
         public decimal ServiceCharge { get; set; }
 
+        // Shows whether the issue was confirmed as physical damage.
+        public bool IsPhysicalDamage { get; set; }
+
+        // Shows whether a cash payment is waiting for admin confirmation.
+        public bool CashPaymentPending { get; set; }
+
         // Most recent payment attempt details for this service request.
         public string PaymentStatus { get; set; } = "Not required";
         public DateTime? PaidAt { get; set; }
