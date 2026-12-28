@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Warranty policy";
+    Layout = "_CustomerLayout";
+}
+<section class="customer-page-heading">
+    <div>
+        <span class="eyebrow">WARRANTY COVERAGE</span>
+        <h1>Warranty claim policy</h1>
+        <p>Review the conditions before submitting a warranty-related service request.</p>
+    </div>
+</section>
+<section class="customer-form-panel">
+    <div class="customer-form-intro">
+        <h2>Proof of purchase and approval</h2>
+        <p>A purchase invoice or other valid proof of purchase is required when registering a product. An administrator reviews the uploaded document. Warranty coverage is activated only after the registration is approved and a warranty is issued.</p>
+    </div>
+    <div class="customer-form-note">
+        <strong>Eligible warranty claims</strong>
+        <p>Manufacturing defects may qualify for free service when the product has an active warranty and the administrator approves the claim.</p>
+    </div>
+    <div class="customer-form-note">
+        <strong>Physical damage is excluded</strong>
+        <p>Cracked screens, broken parts, liquid or water damage, accidental damage and damage caused by misuse are not covered. These issues cannot be claimed for free warranty service, even if the warranty period is still active.</p>
+    </div>
+    <div class="customer-form-note">
+        <strong>Expired or unavailable warranty</strong>
+        <p>Products without an active warranty can still be submitted for paid service. The administrator reviews the request and sets the service charge.</p>
+    </div>
+    <div class="customer-form-note">
+        <strong>Service and payment process</strong>
+        <p>The administrator reviews the service request and assigns a service person. The service is carried out first. After the request is marked Completed, the customer can pay the approved service charge by cash or through the existing SSLCOMMERZ online payment gateway. Cash payments must be confirmed by an administrator.</p>
+    </div>
+    <div class="customer-form-actions">
+        <a asp-controller="Customer" asp-action="CreateServiceRequest" class="customer-btn customer-btn-primary">Create service request</a>
+    </div>
+</section>
