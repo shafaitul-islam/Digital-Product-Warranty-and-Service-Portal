@@ -1074,7 +1074,6 @@ namespace DWS.Web.UI.Controllers
                 AssignedStaffId = request.AssignedStaffId,
                 AdminRemarks = request.AdminRemarks,
                 StaffNotes = request.StaffNotes,
-                ServiceCharge = request.ServiceCharge,
                 StaffMembers = await GetStaffOptionsAsync()
             };
 
