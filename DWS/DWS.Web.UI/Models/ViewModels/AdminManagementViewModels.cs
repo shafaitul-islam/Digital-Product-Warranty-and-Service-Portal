@@ -60,8 +60,6 @@ public class AdminRegistrationItemViewModel
     public DateTime RegistrationDate { get; set; }
     // Stores the status.
     public string Status { get; set; } = string.Empty;
-    // Stores the invoice image path.
-    public string? InvoiceImagePath { get; set; }
     // Stores the admin remarks.
     public string? AdminRemarks { get; set; }
     // Stores the has warranty.
