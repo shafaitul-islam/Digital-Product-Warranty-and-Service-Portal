@@ -85,7 +85,7 @@
                     {
                         <tr>
                             <td><strong>#@request.ServiceRequestId · @request.IssueTitle</strong></td>
-                            <td><strong>@request.ProductName</strong><small>@request.SerialNumber</small></td>
+                            <td><strong>@request.ProductName</strong><small>@request.SerialNumber</small><small>@(request.IsPhysicalDamage ? "Physical damage · paid service" : "Manufacturing issue / warranty review")</small></td>
                             <td>@request.RequestDate.ToLocalTime().ToString("dd MMM yyyy")</td>
                             <td><span class="customer-status @StatusClass(request.Status)">@DisplayStatus(request.Status)</span></td>
                             <td>
@@ -103,6 +103,10 @@
                                 {
                                     <span class="customer-muted">Not required</span>
                                 }
+                                else if (request.Status != "Completed")
+                                {
+                                    <span class="customer-muted">Available after service completion</span>
+                                }
                                 else if (request.HasSuccessfulPayment)
                                 {
                                     <span class="customer-status customer-status-completed">Paid</span>
@@ -114,12 +118,21 @@
                                        rel="noopener noreferrer"
                                        class="customer-btn customer-btn-primary">Continue Payment</a>
                                 }
+                                else if (request.HasPendingCashPayment)
+                                {
+                                    <span class="customer-status customer-status-assigned">Cash awaiting admin confirmation</span>
+                                }
                                 else if (request.HasPendingPayment)
                                 {
                                     <span class="customer-status customer-status-assigned">Payment pending</span>
                                 }
                                 else
                                 {
+                                    <form asp-controller="Payment" asp-action="RequestCashPayment" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="serviceRequestId" value="@request.ServiceRequestId" />
+                                        <button type="submit" class="customer-btn">Pay Cash</button>
+                                    </form>
                                     <a asp-controller="Payment"
                                        asp-action="Checkout"
                                        asp-route-serviceRequestId="@request.ServiceRequestId"
