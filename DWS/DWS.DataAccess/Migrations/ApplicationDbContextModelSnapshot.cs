@@ -395,6 +395,10 @@ namespace DWS.DataAccess.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasDefaultValue(0m);
 
+                    b.Property<decimal?>("FinalServiceCharge")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("StaffNotes")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
