@@ -63,15 +63,13 @@ public class PaymentController : Controller
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
-        if (request.ServiceCharge <= 0)
-        {
-            TempData["ErrorMessage"] = "No service charge has been set for this request.";
-            return RedirectToAction("ServiceRequests", "Customer");
-        }
+        var chargeLimit = request.FinalServiceCharge ?? request.ServiceCharge;
+        var totalPaid = await GetTotalPaidAsync(serviceRequestId);
+        var remainingAmount = chargeLimit - totalPaid;
 
-        if (await HasSuccessfulPaymentAsync(serviceRequestId))
+        if (chargeLimit <= 0m || remainingAmount <= 0m)
         {
-            TempData["SuccessMessage"] = "This service request has already been paid.";
+            TempData["SuccessMessage"] = "No remaining payment is due for this service request.";
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
@@ -92,7 +90,8 @@ public class PaymentController : Controller
             ServiceRequestId = request.ServiceRequestId,
             ProductName = request.ProductRegistration.Product.Name,
             IssueTitle = request.IssueTitle,
-            Amount = request.ServiceCharge,
+            Amount = remainingAmount,
+            PaymentAmount = remainingAmount,
             PhoneNumber = customer.PhoneNumber ?? string.Empty
         });
     }
@@ -113,10 +112,13 @@ public class PaymentController : Controller
             return NotFound();
         }
 
-        // Never trust an amount sent by the browser. Reload the amount from SQL Server.
+        // Reload the approved charge and paid total from the database.
         model.ProductName = request.ProductRegistration.Product.Name;
         model.IssueTitle = request.IssueTitle;
-        model.Amount = request.ServiceCharge;
+        var chargeLimit = request.FinalServiceCharge ?? request.ServiceCharge;
+        var totalPaid = await GetTotalPaidAsync(request.ServiceRequestId);
+        var remainingAmount = chargeLimit - totalPaid;
+        model.Amount = Math.Max(0m, remainingAmount);
 
         if (request.Status != ServiceRequestStatus.Completed)
         {
@@ -124,16 +126,16 @@ public class PaymentController : Controller
                 "Payment is available only after the service has been completed.");
         }
 
-        if (request.ServiceCharge <= 0)
+        if (remainingAmount <= 0m)
         {
-            ModelState.AddModelError(string.Empty,
-                "The admin has not set a valid service charge for this request.");
+            TempData["SuccessMessage"] = "No remaining payment is due for this service request.";
+            return RedirectToAction("ServiceRequests", "Customer");
         }
 
-        if (await HasSuccessfulPaymentAsync(request.ServiceRequestId))
+        if (model.PaymentAmount <= 0m || model.PaymentAmount > remainingAmount)
         {
-            TempData["SuccessMessage"] = "This service request has already been paid.";
-            return RedirectToAction("ServiceRequests", "Customer");
+            ModelState.AddModelError(nameof(model.PaymentAmount),
+                $"Enter an amount from BDT 0.01 up to the remaining balance of BDT {remainingAmount:N2}.");
         }
 
         if (string.IsNullOrWhiteSpace(customer.Email))
@@ -163,7 +165,7 @@ public class PaymentController : Controller
         {
             ServiceRequestId = request.ServiceRequestId,
             CustomerId = customer.Id,
-            Amount = request.ServiceCharge,
+            Amount = model.PaymentAmount,
             Currency = "BDT",
             TransactionId = "DWS" + Guid.NewGuid().ToString("N")[..24],
             Status = PaymentStatus.Pending,
@@ -253,7 +255,7 @@ public class PaymentController : Controller
     // Records the customer's choice to pay cash after service completion.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RequestCashPayment(int serviceRequestId)
+    public async Task<IActionResult> RequestCashPayment(int serviceRequestId, decimal amount)
     {
         var customer = await _userManager.GetUserAsync(User);
         if (customer == null)
@@ -267,15 +269,19 @@ public class PaymentController : Controller
             return NotFound();
         }
 
-        if (request.Status != ServiceRequestStatus.Completed || request.ServiceCharge < 10m)
+        var chargeLimit = request.FinalServiceCharge ?? request.ServiceCharge;
+        var totalPaid = await GetTotalPaidAsync(serviceRequestId);
+        var remainingAmount = chargeLimit - totalPaid;
+
+        if (request.Status != ServiceRequestStatus.Completed || remainingAmount <= 0m)
         {
-            TempData["ErrorMessage"] = "Cash payment is available after service completion and a valid service charge.";
+            TempData["ErrorMessage"] = "Cash payment is available only for the remaining balance after service completion.";
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
-        if (await HasSuccessfulPaymentAsync(serviceRequestId))
+        if (amount <= 0m || amount > remainingAmount)
         {
-            TempData["SuccessMessage"] = "This service request has already been paid.";
+            TempData["ErrorMessage"] = $"Enter a cash amount up to the remaining balance of BDT {remainingAmount:N2}.";
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
@@ -294,7 +300,7 @@ public class PaymentController : Controller
         {
             ServiceRequestId = serviceRequestId,
             CustomerId = customer.Id,
-            Amount = request.ServiceCharge,
+            Amount = amount,
             Currency = "BDT",
             TransactionId = "CASH" + Guid.NewGuid().ToString("N")[..24],
             Status = PaymentStatus.Pending,
@@ -387,11 +393,12 @@ public class PaymentController : Controller
                 request.ProductRegistration.CustomerId == customerId);
     }
 
-    private Task<bool> HasSuccessfulPaymentAsync(int serviceRequestId)
+    private async Task<decimal> GetTotalPaidAsync(int serviceRequestId)
     {
-        return _context.Payments.AnyAsync(payment =>
-            payment.ServiceRequestId == serviceRequestId &&
-            payment.Status == PaymentStatus.Success);
+        return await _context.Payments
+            .Where(payment => payment.ServiceRequestId == serviceRequestId &&
+                              payment.Status == PaymentStatus.Success)
+            .SumAsync(payment => (decimal?)payment.Amount) ?? 0m;
     }
 
     private async Task<bool> ValidateAndCompletePaymentAsync(
@@ -442,7 +449,9 @@ public class PaymentController : Controller
                 CultureInfo.InvariantCulture,
                 out var validatedAmount) ||
             validatedAmount != payment.Amount ||
-            payment.ServiceRequest.ServiceCharge != payment.Amount)
+            payment.Amount <= 0m ||
+            payment.Amount + (await GetTotalPaidAsync(payment.ServiceRequestId)) >
+                (payment.ServiceRequest.FinalServiceCharge ?? payment.ServiceRequest.ServiceCharge))
         {
             _logger.LogWarning(
                 "SSLCOMMERZ validation failed for transaction {TransactionId}.",
