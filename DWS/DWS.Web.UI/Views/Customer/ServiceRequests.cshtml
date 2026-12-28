@@ -89,17 +89,23 @@
                             <td>@request.RequestDate.ToLocalTime().ToString("dd MMM yyyy")</td>
                             <td><span class="customer-status @StatusClass(request.Status)">@DisplayStatus(request.Status)</span></td>
                             <td>
-                                @if (request.ServiceCharge <= 0m)
+                                @if (request.ChargeToPay <= 0m)
                                 {
                                     <span class="customer-muted">No charge set</span>
                                 }
                                 else
                                 {
-                                    <strong>৳@request.ServiceCharge.ToString("N2")</strong>
+                                    <strong>@(request.IsChargeFinal ? "Final charge" : "Estimated charge"): ৳@request.ChargeToPay.ToString("N2")</strong>
+                                    <small>Paid: ৳@request.TotalPaid.ToString("N2")</small>
+                                    <small>Remaining: ৳@Math.Max(0m, request.RemainingAmount).ToString("N2")</small>
+                                    @if (!request.IsChargeFinal)
+                                    {
+                                        <small class="text-muted">Estimate only. The final amount may increase or decrease after the repair assessment.</small>
+                                    }
                                 }
                             </td>
                             <td>
-                                @if (request.ServiceCharge <= 0m)
+                                @if (request.ChargeToPay <= 0m)
                                 {
                                     <span class="customer-muted">Not required</span>
                                 }
@@ -109,7 +115,7 @@
                                 }
                                 else if (request.HasSuccessfulPayment)
                                 {
-                                    <span class="customer-status customer-status-completed">Paid</span>
+                                    <span class="customer-status customer-status-completed">Fully paid</span>
                                 }
                                 else if (request.HasPendingPayment && !string.IsNullOrWhiteSpace(request.PendingPaymentUrl))
                                 {
@@ -126,17 +132,21 @@
                                 {
                                     <span class="customer-status customer-status-assigned">Payment pending</span>
                                 }
-                                else
+                                else if (request.RemainingAmount > 0m)
                                 {
-                                    <form asp-controller="Payment" asp-action="RequestCashPayment" method="post" class="d-inline">
+                                    <form asp-controller="Payment" asp-action="RequestCashPayment" method="post" class="mb-2">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="serviceRequestId" value="@request.ServiceRequestId" />
-                                        <button type="submit" class="customer-btn">Pay Cash</button>
+                                        <label class="small" for="cash-amount-@request.ServiceRequestId">Cash amount (BDT)</label>
+                                        <input id="cash-amount-@request.ServiceRequestId" name="amount" type="number"
+                                               min="0.01" max="@request.RemainingAmount" step="0.01"
+                                               value="@request.RemainingAmount" class="form-control form-control-sm mb-1" required />
+                                        <button type="submit" class="customer-btn">Pay Partial / Full Cash</button>
                                     </form>
                                     <a asp-controller="Payment"
                                        asp-action="Checkout"
                                        asp-route-serviceRequestId="@request.ServiceRequestId"
-                                       class="customer-btn customer-btn-primary">Pay Now</a>
+                                       class="customer-btn customer-btn-primary">Pay Partial / Full Online</a>
                                 }
                             </td>
                             <td>
