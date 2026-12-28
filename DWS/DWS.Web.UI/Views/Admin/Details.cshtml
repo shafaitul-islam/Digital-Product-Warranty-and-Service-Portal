@@ -81,6 +81,11 @@
                         <span class="details-issue-title">@Model.IssueTitle</span>
                     </div>
 
+                    <div class="details-info-item">
+                        <label>Issue Type</label>
+                        <span>@(Model.IsPhysicalDamage ? "Physical damage · paid service" : "Manufacturing issue / warranty review")</span>
+                    </div>
+
                     <div class="details-info-item full-width">
                         <label>Issue Description</label>
                         <div class="details-description">
