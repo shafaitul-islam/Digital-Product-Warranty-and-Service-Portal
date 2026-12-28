@@ -16,6 +16,7 @@
         <div>
             <h2>Request #@Model.ServiceRequestId</h2>
             <p>@Model.ProductName · @Model.IssueTitle</p>
+            <small class="text-muted">This may be a partial payment. The remaining balance will be recalculated after each successful payment.</small>
         </div>
     </header>
 
@@ -30,6 +31,13 @@
             <input asp-for="ServiceRequestId" type="hidden" />
 
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="PaymentAmount" class="form-label"></label>
+                <input asp-for="PaymentAmount" type="number" min="0.01" max="@Model.Amount" step="0.01" class="form-control" />
+                <span asp-validation-for="PaymentAmount" class="text-danger"></span>
+                <div class="form-text">You can pay any amount up to the remaining balance of ৳@Model.Amount.ToString("N2").</div>
+            </div>
 
             <div class="mb-3">
                 <label asp-for="PhoneNumber" class="form-label"></label>
@@ -62,7 +70,7 @@
 
             <div class="d-flex flex-wrap gap-2">
                 <button type="submit" class="customer-btn customer-btn-primary">
-                    Pay ৳@Model.Amount.ToString("N2")
+                    Pay ৳@Model.PaymentAmount.ToString("N2")
                 </button>
                 <a asp-controller="Customer" asp-action="ServiceRequests" class="customer-btn customer-btn-secondary">
                     Cancel
