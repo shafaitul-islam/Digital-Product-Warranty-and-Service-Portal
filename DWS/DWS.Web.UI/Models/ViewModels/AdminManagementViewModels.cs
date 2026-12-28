@@ -140,6 +140,10 @@ public class UpdateServiceRequestViewModel
     // Stores the service request id.
     public int ServiceRequestId { get; set; }
 
+    // Admin confirms whether the reported issue is physical damage.
+    [Display(Name = "Physical damage confirmed")]
+    public bool IsPhysicalDamage { get; set; }
+
     [Required]
     // Stores the status.
     public DWS.Entities.Enums.ServiceRequestStatus Status { get; set; }
