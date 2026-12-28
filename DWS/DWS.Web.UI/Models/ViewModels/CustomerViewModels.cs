@@ -126,6 +126,10 @@ public class RegisterProductViewModel
     [Display(Name = "Purchase date")]
     public DateTime PurchaseDate { get; set; } = DateTime.Today;
 
+    [Required(ErrorMessage = "Upload your purchase invoice or proof of purchase.")]
+    [Display(Name = "Purchase invoice / proof of purchase")]
+    public IFormFile? InvoiceFile { get; set; }
+
     public List<SelectListItem> AvailableProducts { get; set; } = new();
 }
 
