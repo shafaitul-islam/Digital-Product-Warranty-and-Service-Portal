@@ -43,6 +43,7 @@ namespace DWS.Web.UI.Models.ViewModels
 
         // Most recent payment attempt details for this service request.
         public string PaymentStatus { get; set; } = "Not required";
+        public int? PaymentId { get; set; }
         public DateTime? PaidAt { get; set; }
         public string? PaymentTransactionId { get; set; }
 
