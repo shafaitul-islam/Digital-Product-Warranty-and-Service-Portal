@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Hosting;
 
 namespace DWS.Web.UI.Controllers;
 
@@ -20,16 +19,12 @@ public class CustomerController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IWebHostEnvironment _environment;
-
     public CustomerController(
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment environment)
+        UserManager<ApplicationUser> userManager)
     {
         _context = context;
         _userManager = userManager;
-        _environment = environment;
     }
 
     // Shows live product, warranty, service and notification information.
@@ -227,27 +222,6 @@ public class CustomerController : Controller
                 "Select an active product from the list.");
         }
 
-        if (model.InvoiceFile == null || model.InvoiceFile.Length == 0)
-        {
-            ModelState.AddModelError(nameof(model.InvoiceFile),
-                "Purchase invoice or proof of purchase is required.");
-        }
-        else
-        {
-            var extension = Path.GetExtension(model.InvoiceFile.FileName).ToLowerInvariant();
-            var allowedExtensions = new[] { ".pdf", ".jpg", ".jpeg", ".png" };
-            if (!allowedExtensions.Contains(extension))
-            {
-                ModelState.AddModelError(nameof(model.InvoiceFile),
-                    "Upload an invoice as PDF, JPG or PNG.");
-            }
-            if (model.InvoiceFile.Length > 5 * 1024 * 1024)
-            {
-                ModelState.AddModelError(nameof(model.InvoiceFile),
-                    "The invoice file cannot exceed 5 MB.");
-            }
-        }
-
         var serialNumber = model.SerialNumber.Trim();
         if (product != null && await _context.ProductRegistrations.AnyAsync(r =>
                 r.ProductId == model.ProductId &&
@@ -264,17 +238,6 @@ public class CustomerController : Controller
             return View(model);
         }
 
-        var invoiceExtension = Path.GetExtension(model.InvoiceFile!.FileName).ToLowerInvariant();
-        var invoiceFolder = Path.Combine(_environment.WebRootPath, "uploads", "invoices");
-        Directory.CreateDirectory(invoiceFolder);
-        var invoiceFileName = Guid.NewGuid().ToString("N") + invoiceExtension;
-        var invoicePhysicalPath = Path.Combine(invoiceFolder, invoiceFileName);
-
-        await using (var invoiceStream = new FileStream(invoicePhysicalPath, FileMode.CreateNew))
-        {
-            await model.InvoiceFile.CopyToAsync(invoiceStream);
-        }
-
         var registration = new ProductRegistration
         {
             ProductId = model.ProductId,
@@ -282,8 +245,7 @@ public class CustomerController : Controller
             SerialNumber = serialNumber,
             PurchaseDate = model.PurchaseDate.Date,
             RegistrationDate = DateTime.UtcNow,
-            Status = RegistrationStatus.Pending,
-            InvoiceImagePath = $"/uploads/invoices/{invoiceFileName}"
+            Status = RegistrationStatus.Pending
         };
 
         _context.ProductRegistrations.Add(registration);
