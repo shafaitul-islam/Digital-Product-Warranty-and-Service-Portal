@@ -81,6 +81,11 @@ public class CustomerServiceRequestItemViewModel
     public string? StaffNotes { get; set; }
     public string? AdminRemarks { get; set; }
     public decimal ServiceCharge { get; set; }
+    public decimal? FinalServiceCharge { get; set; }
+    public decimal ChargeToPay { get; set; }
+    public decimal TotalPaid { get; set; }
+    public decimal RemainingAmount { get; set; }
+    public bool IsChargeFinal { get; set; }
     public bool HasSuccessfulPayment { get; set; }
     public bool HasPendingPayment { get; set; }
     public bool HasPendingCashPayment { get; set; }
