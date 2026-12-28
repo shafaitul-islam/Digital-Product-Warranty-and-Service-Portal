@@ -268,9 +268,8 @@ public class CreateStaffViewModel
     // Stores the phone number.
     public string? PhoneNumber { get; set; }
 
-    [Required, MinLength(8)]
-    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
-        ErrorMessage = "Password must contain uppercase, lowercase and a digit.")]
+    [Required, MinLength(6)]
+    [DataType(DataType.Password)]
     // Stores the password.
     public string Password { get; set; } = string.Empty;
 
@@ -299,9 +298,7 @@ public class AdminChangePasswordViewModel
     // Stores the current password.
     public string CurrentPassword { get; set; } = string.Empty;
 
-    [Required, MinLength(8), DataType(DataType.Password)]
-    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
-        ErrorMessage = "Password must contain uppercase, lowercase and a digit.")]
+    [Required, MinLength(6), DataType(DataType.Password)]
     // Stores the new password.
     public string NewPassword { get; set; } = string.Empty;
 
