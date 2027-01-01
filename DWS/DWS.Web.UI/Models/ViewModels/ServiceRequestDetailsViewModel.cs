@@ -43,6 +43,10 @@ namespace DWS.Web.UI.Models.ViewModels
 
         // Shows whether a cash payment is waiting for admin confirmation.
         public bool CashPaymentPending { get; set; }
+        // Shows whether a gateway payment requires manual risk review.
+        public bool RiskPaymentPending { get; set; }
+        public string? PaymentGatewayStatus { get; set; }
+        public string? PaymentBankTransactionId { get; set; }
 
         // Most recent payment attempt details for this service request.
         public string PaymentStatus { get; set; } = "Not required";
