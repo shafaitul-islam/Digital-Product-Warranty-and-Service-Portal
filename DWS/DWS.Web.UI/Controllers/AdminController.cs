@@ -6,6 +6,7 @@ using DWS.Entities.Enums;
 using DWS.Entities.Models;
 using DWS.Facade.Interfaces;
 using DWS.Framework.Constants;
+using DWS.Framework.Validation;
 using Microsoft.AspNetCore.Identity;
 using DWS.Web.UI.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -1386,6 +1387,13 @@ namespace DWS.Web.UI.Controllers
                 .Where(payment => payment.ServiceRequestId == serviceRequestId &&
                                   payment.Status == PaymentStatus.Success)
                 .SumAsync(payment => (decimal?)payment.Amount) ?? 0m;
+
+            if (!MoneyRules.HasAtMostTwoDecimalPlaces(finalServiceCharge))
+            {
+                TempData["ErrorMessage"] =
+                    "Enter a final service charge with no more than two decimal places.";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
 
             if (finalServiceCharge < 10m || finalServiceCharge > 500000m ||
                 finalServiceCharge < alreadyPaid)
