@@ -35,8 +35,10 @@ public class RegisterViewModel
 
     // Stores the password chosen by the user.
     [Required(ErrorMessage = "Password is required.")]
-    [StringLength(100, MinimumLength = 6,
-        ErrorMessage = "Password must be at least 6 characters long.")]
+    [StringLength(100, MinimumLength = 8,
+        ErrorMessage = "Password must be at least 8 characters long.")]
+    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
+        ErrorMessage = "Password must include an uppercase letter, a lowercase letter and a number.")]
     [DataType(DataType.Password)]
     // Stores the password.
     public string Password { get; set; } = string.Empty;
