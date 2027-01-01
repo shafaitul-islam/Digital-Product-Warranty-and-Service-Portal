@@ -29,15 +29,21 @@ A role-based warranty and product service system built with ASP.NET Core MVC, AS
 
 ## Database setup
 
-For a new development database:
+For a **new, empty development database**:
 
 1. Create a database named `DigitalProductWarrantyPortalDb` in SQL Server Management Studio.
-2. Select it as the active database.
-3. Execute the repository's `DatabaseSetup.sql` script.
+2. Execute the repository's current `DatabaseSetup.sql` script once.
 
-The script creates the DWS tables, relationships and indexes and records migration `20261124121719_SeedCourses`. The application creates the Admin, Customer and Service Staff roles at startup.
+The script creates the current DWS schema, including service payments, physical-damage classification and final service charges. It also records all four checked-in EF Core migrations in `__EFMigrationsHistory`. The application creates the Admin, Customer and Service Staff roles at startup.
 
-**Do not run this setup script against a database that already contains DWS tables.** A database created using an earlier version of the script may contain the old migration-history ID `20261111134538_InitialCreate`. Back up that database and inspect its schema and `__EFMigrationsHistory` before using EF Core migration commands. Do not simply rerun the setup script or change its migration-history row without confirming that the existing schema matches the checked-in migration.
+For an existing database that was originally created from an earlier DWS schema, back it up first and use EF Core migrations from the repository root:
+
+```powershell
+dotnet restore .\DWS\DWS.slnx
+dotnet ef database update --project .\DWS\DWS.DataAccess --startup-project .\DWS\DWS.Web.UI
+```
+
+**Never run `DatabaseSetup.sql` against a database that already contains DWS tables.** Do not manually change migration-history rows to make a database appear current. If the database has an older or custom schema, compare its tables, columns and `__EFMigrationsHistory` with the checked-in migrations before updating it.
 
 The Development configuration currently uses:
 
