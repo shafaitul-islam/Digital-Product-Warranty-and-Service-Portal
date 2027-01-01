@@ -71,6 +71,11 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasIndex(payment => payment.ServiceRequestId);
+        // Only one payment attempt may remain pending for a service request at a time.
+        builder.HasIndex(payment => payment.ServiceRequestId)
+            .IsUnique()
+            .HasDatabaseName("IX_Payments_ServiceRequestId_Pending")
+            .HasFilter("[Status] = 1");
         builder.HasIndex(payment => payment.CustomerId);
     }
 }
