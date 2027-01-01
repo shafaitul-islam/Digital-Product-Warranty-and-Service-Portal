@@ -91,7 +91,7 @@
                             <td>
                                 @if (request.ChargeToPay <= 0m)
                                 {
-                                    <span class="customer-muted">No charge set</span>
+                                    <span class="customer-muted">No estimated charge set yet (or no charge is due under warranty)</span>
                                 }
                                 else
                                 {
@@ -107,11 +107,11 @@
                             <td>
                                 @if (request.ChargeToPay <= 0m)
                                 {
-                                    <span class="customer-muted">Not required</span>
+                                    <span class="customer-muted">No payment due yet</span>
                                 }
-                                else if (request.Status != "Completed")
+                                else if (request.Status is not ("Assigned" or "InProgress" or "Completed"))
                                 {
-                                    <span class="customer-muted">Available after service completion</span>
+                                    <span class="customer-muted">Available after the request is assigned and estimated</span>
                                 }
                                 else if (request.HasSuccessfulPayment)
                                 {
