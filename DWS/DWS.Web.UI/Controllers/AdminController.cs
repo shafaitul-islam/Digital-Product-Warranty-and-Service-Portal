@@ -1157,6 +1157,15 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
+            // Rejected and cancelled requests are closed and cannot be reopened from this form.
+            if (request.Status is ServiceRequestStatus.Rejected or ServiceRequestStatus.Cancelled &&
+                model.Status != request.Status)
+            {
+                ModelState.AddModelError(nameof(model.Status),
+                    "Rejected or cancelled requests are closed and cannot be reopened.");
+                return View(model);
+            }
+
             // Do not change ownership after the service staff has started or completed the work.
             if (staffControlsCurrentStatus &&
                 model.AssignedStaffId != request.AssignedStaffId)
