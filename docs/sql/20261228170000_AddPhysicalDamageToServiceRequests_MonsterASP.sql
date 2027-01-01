@@ -20,10 +20,14 @@ BEGIN TRY
     BEGIN TRANSACTION;
 
     IF OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NULL
-        ;THROW 51100, 'EF migrations history table was not found. No changes were made.', 1;
+    BEGIN
+        THROW 51100, 'EF migrations history table was not found. No changes were made.', 1;
+    END;
 
     IF OBJECT_ID(N'dbo.ServiceRequests', N'U') IS NULL
-        ;THROW 51101, 'dbo.ServiceRequests was not found. No changes were made.', 1;
+    BEGIN
+        THROW 51101, 'dbo.ServiceRequests was not found. No changes were made.', 1;
+    END;
 
     SET @HasColumn = CASE
         WHEN COL_LENGTH(N'dbo.ServiceRequests', N'IsPhysicalDamage') IS NOT NULL
@@ -35,7 +39,9 @@ BEGIN TRY
     )
     BEGIN
         IF @HasColumn = 0
-            ;THROW 51102, 'Migration history says the physical-damage migration is applied, but the column is missing. Inspect the database.', 1;
+        BEGIN
+            THROW 51102, 'Migration history says the physical-damage migration is applied, but the column is missing. Inspect the database.', 1;
+        END;
 
         IF NOT EXISTS (
             SELECT 1
@@ -46,21 +52,27 @@ BEGIN TRY
               AND t.name = N'bit'
               AND c.is_nullable = 0
         )
-            ;THROW 51103, 'IsPhysicalDamage exists but its type/nullability differs from the expected schema. Inspect the database.', 1;
+        BEGIN
+            THROW 51103, 'IsPhysicalDamage exists but its type/nullability differs from the expected schema. Inspect the database.', 1;
+        END;
 
         PRINT 'Already applied: AddPhysicalDamageToServiceRequests and its column are present.';
     END
     ELSE
     BEGIN
         IF @HasColumn = 1
-            ;THROW 51104, 'IsPhysicalDamage exists without its migration-history row. Inspect the database; no changes were made.', 1;
+        BEGIN
+            THROW 51104, 'IsPhysicalDamage exists without its migration-history row. Inspect the database; no changes were made.', 1;
+        END;
 
         SELECT TOP (1) @LatestMigrationId = MigrationId
         FROM dbo.__EFMigrationsHistory
         ORDER BY MigrationId DESC;
 
         IF ISNULL(@LatestMigrationId, N'') <> @ExpectedLatestMigrationId
-            ;THROW 51105, 'The latest migration is not AddServicePayments. Apply migrations in order and inspect the database.', 1;
+        BEGIN
+            THROW 51105, 'The latest migration is not AddServicePayments. Apply migrations in order and inspect the database.', 1;
+        END;
 
         ALTER TABLE dbo.ServiceRequests
             ADD IsPhysicalDamage bit NOT NULL
