@@ -303,6 +303,7 @@ public class CustomerController : Controller
             return Challenge();
         }
 
+        var today = DateTime.UtcNow.Date;
         var viewModel = new CustomerServiceRequestsViewModel
         {
             Requests = await _context.ServiceRequests
@@ -349,6 +350,12 @@ public class CustomerController : Controller
                         payment.Status == PaymentStatus.Pending &&
                         payment.GatewayStatus == "CASH_PENDING"),
                     IsPhysicalDamage = s.IsPhysicalDamage,
+                    RequiresPaidService = s.IsPhysicalDamage ||
+                        !_context.Warranties.Any(warranty =>
+                            warranty.ProductRegistrationId == s.ProductRegistrationId &&
+                            warranty.IsActive &&
+                            warranty.StartDate <= today &&
+                            warranty.EndDate >= today),
                     PendingPaymentUrl = _context.Payments
                         .Where(payment =>
                             payment.ServiceRequestId == s.ServiceRequestId &&
