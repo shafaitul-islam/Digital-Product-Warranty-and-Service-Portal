@@ -1158,7 +1158,7 @@ namespace DWS.Web.UI.Controllers
             }
 
             // Rejected and cancelled requests are closed and cannot be reopened from this form.
-            if (request.Status is ServiceRequestStatus.Rejected or ServiceRequestStatus.Cancelled &&
+            if ((request.Status is ServiceRequestStatus.Rejected or ServiceRequestStatus.Cancelled) &&
                 model.Status != request.Status)
             {
                 ModelState.AddModelError(nameof(model.Status),
@@ -1196,7 +1196,7 @@ namespace DWS.Web.UI.Controllers
             if (model.IsPhysicalDamage != request.IsPhysicalDamage)
             {
                 var classificationIsLocked =
-                    request.Status is ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed ||
+                    (request.Status is ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed) ||
                     request.ServiceCharge > 0m ||
                     request.FinalServiceCharge.HasValue ||
                     await _context.Payments.AnyAsync(payment =>
