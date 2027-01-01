@@ -1291,6 +1291,9 @@ namespace DWS.Web.UI.Controllers
 
             var previousStatus = request.Status;
             var previousStaffId = request.AssignedStaffId;
+            var previousPhysicalDamage = request.IsPhysicalDamage;
+            var previousAdminRemarks = request.AdminRemarks ?? string.Empty;
+
             // The assigned service staff submits the estimate after inspecting the product.
             if (!requiresPaidService)
             {
@@ -1299,7 +1302,9 @@ namespace DWS.Web.UI.Controllers
 
             request.IsPhysicalDamage = model.IsPhysicalDamage;
             request.Status = model.Status;
-            request.AdminRemarks = model.AdminRemarks?.Trim();
+            request.AdminRemarks = string.IsNullOrWhiteSpace(model.AdminRemarks)
+                ? null
+                : model.AdminRemarks.Trim();
 
             if (model.AssignedStaffId.HasValue)
             {
@@ -1330,8 +1335,68 @@ namespace DWS.Web.UI.Controllers
             }
 
             var assignmentChanged = previousStaffId != request.AssignedStaffId;
-            if (previousStatus != request.Status || assignmentChanged)
+            var classificationChanged = previousPhysicalDamage != request.IsPhysicalDamage;
+            var remarksChanged = !string.Equals(
+                previousAdminRemarks,
+                request.AdminRemarks ?? string.Empty,
+                StringComparison.Ordinal);
+
+            var auditDetails = new List<string>();
+            var customerMessages = new List<string>();
+
+            if (previousStatus != request.Status)
             {
+                auditDetails.Add($"Status changed from {previousStatus} to {request.Status}.");
+                customerMessages.Add($"Status: {request.Status}.");
+            }
+
+            if (assignmentChanged)
+            {
+                auditDetails.Add(request.AssignedStaffId.HasValue
+                    ? $"Assigned to service staff user #{request.AssignedStaffId.Value}."
+                    : "Service staff assignment was removed.");
+
+                customerMessages.Add(request.AssignedStaffId.HasValue
+                    ? "A service staff member has been assigned to your request."
+                    : "Your request is no longer assigned to a service staff member and is back with the administrator.");
+            }
+
+            if (classificationChanged)
+            {
+                auditDetails.Add(request.IsPhysicalDamage
+                    ? "Admin confirmed that the issue involves physical damage."
+                    : "Admin changed the issue classification to non-physical damage.");
+
+                customerMessages.Add(request.IsPhysicalDamage
+                    ? "Admin confirmed physical damage. This service request requires paid service."
+                    : "Admin updated the issue classification. The request will continue through warranty review.");
+            }
+
+            if (remarksChanged)
+            {
+                auditDetails.Add(string.IsNullOrWhiteSpace(request.AdminRemarks)
+                    ? "Admin remarks were cleared."
+                    : $"Admin remarks: {request.AdminRemarks}");
+
+                if (!string.IsNullOrWhiteSpace(request.AdminRemarks))
+                {
+                    customerMessages.Add($"Admin note: {request.AdminRemarks}");
+                }
+                else
+                {
+                    customerMessages.Add("The administrator updated the remarks on your request.");
+                }
+            }
+
+            var requestDetailsChanged = auditDetails.Count > 0;
+            if (requestDetailsChanged)
+            {
+                var auditRemarks = string.Join(" | ", auditDetails);
+                if (auditRemarks.Length > 1000)
+                {
+                    auditRemarks = auditRemarks[..1000];
+                }
+
                 _context.ServiceHistories.Add(new ServiceHistory
                 {
                     ServiceRequestId = request.ServiceRequestId,
@@ -1341,7 +1406,7 @@ namespace DWS.Web.UI.Controllers
                         _userManager.GetUserId(User), out var updatedById)
                         ? updatedById
                         : null,
-                    Remarks = request.AdminRemarks,
+                    Remarks = auditRemarks,
                     UpdatedAt = DateTime.UtcNow
                 });
 
@@ -1352,11 +1417,32 @@ namespace DWS.Web.UI.Controllers
 
                 if (registration != null)
                 {
+                    var notificationMessage =
+                        $"Admin updated service request #{request.ServiceRequestId}. " +
+                        string.Join(" ", customerMessages);
+
+                    if (notificationMessage.Length > 2000)
+                    {
+                        notificationMessage = notificationMessage[..2000];
+                    }
+
                     _context.Notifications.Add(new Notification
                     {
                         UserId = registration.CustomerId,
                         Title = "Service request updated",
-                        Message = $"Your service request #{request.ServiceRequestId} is now {request.Status}.",
+                        Message = notificationMessage,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+
+                // Tell the previous technician when work is removed from their queue.
+                if (assignmentChanged && previousStaffId.HasValue)
+                {
+                    _context.Notifications.Add(new Notification
+                    {
+                        UserId = previousStaffId.Value,
+                        Title = "Service request assignment changed",
+                        Message = $"Service request #{request.ServiceRequestId} is no longer assigned to you.",
                         CreatedAt = DateTime.UtcNow
                     });
                 }
