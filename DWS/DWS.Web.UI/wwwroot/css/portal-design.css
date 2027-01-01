@@ -1,0 +1,294 @@
+/* Shared design rules keep every DWS portal visually related. */
+:root {
+    --portal-pine: #1b4030;
+    --portal-pine-dark: #173728;
+    --portal-ink: #202a22;
+    --portal-muted: #687468;
+    --portal-paper: #f3f1e8;
+    --portal-line: #d8ddd2;
+    --portal-white: #ffffff;
+    --portal-ochre: #a8753d;
+}
+
+body:not(.dws-home-body) {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body:not(.dws-home-body) h1,
+body:not(.dws-home-body) h2,
+body:not(.dws-home-body) h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    letter-spacing: -.025em;
+}
+
+.btn,
+button,
+.form-control,
+.form-select,
+.dropdown-menu,
+.modal-content,
+.alert,
+.badge {
+    border-radius: 3px !important;
+}
+
+.btn-primary,
+.btn-success {
+    color: #fff !important;
+    background: var(--portal-pine) !important;
+    background-image: none !important;
+    border: 1px solid var(--portal-pine) !important;
+    box-shadow: none !important;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    background: var(--portal-pine-dark) !important;
+    border-color: var(--portal-pine-dark) !important;
+}
+
+.card,
+.modal-content,
+.dropdown-menu {
+    border-color: var(--portal-line) !important;
+    box-shadow: none !important;
+}
+
+/* Admin workspace */
+.dws-admin-theme {
+    color: var(--portal-ink) !important;
+    background: var(--portal-paper) !important;
+}
+
+.dws-admin-theme .admin-sidebar {
+    background: var(--portal-pine) !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-sidebar .brand-icon {
+    background: #315f43 !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-sidebar .sidebar-menu a,
+.dws-admin-theme .admin-sidebar .sidebar-logout {
+    border-radius: 3px !important;
+}
+
+.dws-admin-theme .admin-sidebar .sidebar-menu a.active {
+    background: #315f43 !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-navbar {
+    background: #fff !important;
+    border-bottom: 1px solid var(--portal-line) !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-content {
+    color: var(--portal-ink);
+    background: var(--portal-paper) !important;
+}
+
+.dws-admin-theme .admin-content h1,
+.dws-admin-theme .admin-content h2,
+.dws-admin-theme .admin-content h3 {
+    color: var(--portal-ink) !important;
+}
+
+.dws-admin-theme .admin-content .card,
+.dws-admin-theme .admin-content .dashboard-panel,
+.dws-admin-theme .admin-content .recent-requests-panel,
+.dws-admin-theme .admin-content .products-content-card,
+.dws-admin-theme .admin-content .service-requests-panel,
+.dws-admin-theme .admin-content .bc-section-card,
+.dws-admin-theme .admin-content .stat-card,
+.dws-admin-theme .admin-content .product-stat-card,
+.dws-admin-theme .admin-content .service-stat-card,
+.dws-admin-theme .admin-content .bc-stat-card {
+    border: 1px solid var(--portal-line) !important;
+    border-radius: 3px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-content .card-header,
+.dws-admin-theme .admin-content .card-footer,
+.dws-admin-theme .admin-content .products-card-header,
+.dws-admin-theme .admin-content .service-table-header,
+.dws-admin-theme .admin-content .bc-section-header {
+    color: var(--portal-ink) !important;
+    background: #eeeee6 !important;
+    border-color: var(--portal-line) !important;
+}
+
+.dws-admin-theme .admin-content .stat-card:hover,
+.dws-admin-theme .admin-content .product-stat-card:hover,
+.dws-admin-theme .admin-content .service-stat-card:hover,
+.dws-admin-theme .admin-content .bc-stat-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-content .purple {
+    color: #6d6254 !important;
+    background: #f0ede6 !important;
+}
+
+.dws-admin-theme .admin-content .form-control,
+.dws-admin-theme .admin-content .form-select,
+.dws-admin-theme .admin-content input,
+.dws-admin-theme .admin-content select,
+.dws-admin-theme .admin-content textarea {
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+.dws-admin-theme .admin-content .form-control:focus,
+.dws-admin-theme .admin-content .form-select:focus,
+.dws-admin-theme .admin-content input:focus,
+.dws-admin-theme .admin-content select:focus,
+.dws-admin-theme .admin-content textarea:focus {
+    border-color: #66856e !important;
+    box-shadow: 0 0 0 2px rgba(43, 91, 60, .13) !important;
+}
+
+/* Customer workspace */
+.dws-customer-theme,
+body.staff-theme {
+    color: var(--portal-ink) !important;
+    background: var(--portal-paper) !important;
+}
+
+.dws-customer-theme .customer-sidebar,
+body.staff-theme .staff-sidebar {
+    background: var(--portal-pine) !important;
+    box-shadow: none !important;
+}
+
+.dws-customer-theme .customer-brand-mark,
+body.staff-theme .staff-brand-mark {
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+.dws-customer-theme .customer-nav a,
+body.staff-theme .staff-nav a {
+    border-radius: 3px !important;
+}
+
+.dws-customer-theme .customer-nav a.active,
+body.staff-theme .staff-nav a.active {
+    background: #315f43 !important;
+    box-shadow: none !important;
+}
+
+.dws-customer-theme .customer-content,
+body.staff-theme .staff-content {
+    background: var(--portal-paper);
+}
+
+.dws-customer-theme .customer-panel,
+.dws-customer-theme .customer-stat,
+body.staff-theme .staff-panel,
+body.staff-theme .staff-stat {
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+.dws-customer-theme .customer-btn,
+body.staff-theme .staff-btn {
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+/* Account pages use flat surfaces and a single solid brand colour. */
+.auth-layout {
+    color: var(--portal-ink) !important;
+    background: var(--portal-paper) !important;
+}
+
+.auth-layout .auth-card {
+    border: 1px solid var(--portal-line) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+.auth-layout .auth-brand-panel,
+.auth-layout .register-brand-panel {
+    color: #fff !important;
+    background: var(--portal-pine) !important;
+    background-image: none !important;
+}
+
+.auth-layout .auth-brand-panel::before,
+.auth-layout .auth-brand-panel::after {
+    display: none !important;
+}
+
+.auth-layout .auth-logo,
+.auth-layout .feature-icon,
+.auth-layout .security-icon {
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+.auth-layout .auth-brand-title,
+.auth-layout .auth-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400 !important;
+    letter-spacing: -.035em;
+}
+
+.auth-layout .auth-title {
+    color: var(--portal-ink) !important;
+}
+
+.auth-layout .auth-input {
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+.auth-layout .auth-input:focus {
+    border-color: #66856e !important;
+    box-shadow: 0 0 0 2px rgba(43, 91, 60, .13) !important;
+}
+
+.auth-layout .auth-submit {
+    color: #fff !important;
+    background: var(--portal-pine) !important;
+    background-image: none !important;
+    border: 1px solid var(--portal-pine) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+.auth-layout .auth-submit:hover {
+    background: var(--portal-pine-dark) !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.auth-layout .auth-form-badge,
+.auth-layout .account-role-option:has(input:checked) {
+    border-radius: 3px !important;
+}
+
+.auth-layout :focus-visible,
+.dws-home-body :focus-visible,
+.dws-admin-theme :focus-visible,
+.dws-customer-theme :focus-visible,
+body.staff-theme :focus-visible {
+    outline: 2px solid var(--portal-ochre);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .dws-admin-theme .admin-content {
+        padding: 18px 13px !important;
+    }
+}

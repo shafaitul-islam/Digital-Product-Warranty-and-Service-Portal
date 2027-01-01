@@ -1,3 +1,4 @@
+// Purpose: Lists the review states for a customer product registration.
 ﻿
 namespace DWS.Entities.Enums;
 

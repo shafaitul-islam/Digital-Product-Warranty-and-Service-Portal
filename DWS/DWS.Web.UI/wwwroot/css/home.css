@@ -1,0 +1,737 @@
+/* Styles the public homepage with an editorial, service-manual layout. */
+:root {
+    --dws-pine: #1d4935;
+    --dws-pine-dark: #173728;
+    --dws-ink: #202a22;
+    --dws-muted: #667267;
+    --dws-paper: #f3f1e8;
+    --dws-white: #ffffff;
+    --dws-line: #d8ddd2;
+    --dws-ochre: #a8753d;
+}
+
+.dws-full-width-shell,
+.dws-full-width-main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+body.dws-home-body {
+    margin: 0;
+    color: var(--dws-ink);
+    background: var(--dws-white);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.dws-container,
+.dws-global-navbar .container-fluid {
+    width: min(100% - 40px, 1160px);
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* The public navigation stays plain and readable. */
+.dws-global-navbar {
+    min-height: 70px;
+    margin: 0 !important;
+    padding: 0;
+    background: var(--dws-white);
+    border-bottom: 1px solid var(--dws-line);
+    position: relative;
+    z-index: 20;
+}
+
+.dws-navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--dws-ink) !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.dws-navbar-mark {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: var(--dws-pine);
+    border-radius: 3px;
+}
+
+.dws-navbar-mark svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dws-navbar-links {
+    align-items: center;
+    gap: 26px;
+}
+
+.dws-navbar-links .nav-link {
+    padding: 10px 0 !important;
+    color: var(--dws-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dws-navbar-links .nav-link:hover,
+.dws-navbar-links .nav-link:focus-visible {
+    color: var(--dws-pine);
+}
+
+.dws-navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: 20px;
+}
+
+.dws-nav-signin,
+.dws-nav-primary,
+.dws-nav-dashboard {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    border: 1px solid var(--dws-line);
+    border-radius: 3px;
+    color: var(--dws-pine);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.dws-nav-primary,
+.dws-nav-dashboard {
+    color: #fff;
+    background: var(--dws-pine);
+    border-color: var(--dws-pine);
+}
+
+.dws-nav-primary:hover,
+.dws-nav-dashboard:hover {
+    color: #fff;
+    background: var(--dws-pine-dark);
+    border-color: var(--dws-pine-dark);
+}
+
+.dws-nav-signin:hover {
+    color: var(--dws-pine-dark);
+    background: var(--dws-paper);
+}
+
+.dws-nav-logout {
+    padding: 8px 3px;
+    color: var(--dws-muted);
+    background: transparent;
+    border: 0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dws-nav-logout:hover {
+    color: #963f35;
+}
+
+/* The first section introduces the product and shows its real workflow. */
+.dws-hero {
+    padding: clamp(56px, 8vw, 104px) 0;
+    background: var(--dws-paper);
+    border-bottom: 1px solid var(--dws-line);
+}
+
+.dws-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+    align-items: center;
+    gap: clamp(35px, 6vw, 82px);
+}
+
+.dws-hero-copy {
+    max-width: 630px;
+}
+
+.dws-eyebrow,
+.dws-section-kicker {
+    margin: 0 0 15px;
+    color: var(--dws-pine);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.dws-hero h1 {
+    max-width: 660px;
+    margin: 0 0 22px;
+    color: var(--dws-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(42px, 5.1vw, 68px);
+    font-weight: 400;
+    letter-spacing: -.045em;
+    line-height: 1.04;
+}
+
+.dws-hero-description {
+    max-width: 545px;
+    margin: 0;
+    color: var(--dws-muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.dws-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+.dws-button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.dws-button-primary {
+    color: #fff;
+    background: var(--dws-pine);
+    border-color: var(--dws-pine);
+}
+
+.dws-button-primary:hover {
+    color: #fff;
+    background: var(--dws-pine-dark);
+    border-color: var(--dws-pine-dark);
+}
+
+.dws-button-secondary {
+    color: var(--dws-pine);
+    background: transparent;
+    border-color: #aeb9ac;
+}
+
+.dws-button-secondary:hover {
+    color: var(--dws-pine-dark);
+    background: #fff;
+}
+
+.dws-hero-note {
+    margin: 18px 0 0;
+    color: #798378;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* This panel describes the actual system steps, not sample customer data. */
+.dws-record-sheet {
+    padding: 24px 25px 19px;
+    background: var(--dws-white);
+    border: 1px solid #cfd6ca;
+    border-top: 4px solid var(--dws-pine);
+}
+
+.dws-record-sheet-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--dws-line);
+    color: #7a8479;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+.dws-record-sheet h2 {
+    margin: 22px 0 5px;
+    color: var(--dws-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 27px;
+    font-weight: 400;
+    letter-spacing: -.03em;
+}
+
+.dws-record-steps {
+    padding: 0;
+    margin: 17px 0 0;
+    list-style: none;
+}
+
+.dws-record-steps li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 12px;
+    padding: 15px 0;
+    border-top: 1px solid #e5e8e1;
+}
+
+.dws-record-number,
+.dws-list-number {
+    color: var(--dws-ochre);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    line-height: 1.25;
+}
+
+.dws-record-steps h3 {
+    margin: 0 0 4px;
+    color: var(--dws-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.dws-record-steps p {
+    margin: 0;
+    color: var(--dws-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.dws-record-footnote {
+    padding-top: 13px;
+    margin: 0;
+    border-top: 1px solid var(--dws-line);
+    color: #7b857b;
+    font-size: 10px;
+}
+
+/* Feature content uses a simple list instead of repeated cards. */
+.dws-section {
+    padding: clamp(58px, 7vw, 92px) 0;
+}
+
+.dws-capabilities-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    gap: clamp(35px, 7vw, 100px);
+}
+
+.dws-section-intro {
+    max-width: 400px;
+}
+
+.dws-section-intro h2,
+.dws-process-heading h2,
+.dws-account-heading h2,
+.dws-start h2 {
+    margin: 0 0 15px;
+    color: var(--dws-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 3.3vw, 43px);
+    font-weight: 400;
+    letter-spacing: -.04em;
+    line-height: 1.12;
+}
+
+.dws-section-intro > p:last-child,
+.dws-process-heading > p:last-child {
+    margin: 0;
+    color: var(--dws-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.dws-feature-list article {
+    display: grid;
+    grid-template-columns: 37px minmax(0, 1fr);
+    gap: 13px;
+    padding: 18px 0;
+    border-top: 1px solid var(--dws-line);
+}
+
+.dws-feature-list article:last-child {
+    border-bottom: 1px solid var(--dws-line);
+}
+
+.dws-feature-list h3,
+.dws-account-list h3 {
+    margin: 0 0 5px;
+    color: var(--dws-ink);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dws-feature-list p,
+.dws-account-list p {
+    margin: 0;
+    color: var(--dws-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* The process section uses numbered columns with rules, not boxed steps. */
+.dws-process {
+    background: #e9ede5;
+    border-top: 1px solid #d9dfd5;
+    border-bottom: 1px solid #d9dfd5;
+}
+
+.dws-process-heading {
+    max-width: 620px;
+    margin-bottom: 34px;
+}
+
+.dws-process-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.dws-process-steps li {
+    min-width: 0;
+    padding: 18px 24px 4px 0;
+    border-top: 2px solid var(--dws-pine);
+}
+
+.dws-process-steps li + li {
+    padding-left: 24px;
+    border-left: 1px solid #cbd3c8;
+}
+
+.dws-process-steps h3 {
+    margin: 17px 0 8px;
+    color: var(--dws-ink);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dws-process-steps p {
+    max-width: 280px;
+    margin: 0;
+    color: var(--dws-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Account types explain who can use the public registration form. */
+.dws-account-heading {
+    max-width: 610px;
+    margin-bottom: 30px;
+}
+
+.dws-account-list article {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) minmax(170px, auto);
+    align-items: start;
+    gap: 16px;
+    padding: 20px 0;
+    border-top: 1px solid var(--dws-line);
+}
+
+.dws-account-list article:last-child {
+    border-bottom: 1px solid var(--dws-line);
+}
+
+.dws-account-note {
+    color: #6e786e;
+    font-size: 10px;
+    text-align: right;
+}
+
+.dws-admin-note {
+    margin: 17px 0 0;
+    color: #7b857b;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+/* One clear action closes the homepage. */
+.dws-start {
+    padding: 42px 0;
+    color: #fff;
+    background: var(--dws-pine);
+}
+
+.dws-start-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.dws-start .dws-section-kicker {
+    color: #d0dfd2;
+}
+
+.dws-start h2 {
+    margin-bottom: 8px;
+    color: #fff;
+    font-size: clamp(27px, 3vw, 36px);
+}
+
+.dws-start-inner > div:first-child > p:last-child {
+    margin: 0;
+    color: #d6e0d6;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.dws-start-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.dws-button-light {
+    color: var(--dws-pine);
+    background: #fff;
+    border-color: #fff;
+}
+
+.dws-button-light:hover {
+    color: var(--dws-pine-dark);
+    background: var(--dws-paper);
+}
+
+.dws-start-signin {
+    color: #e0e8df;
+    font-size: 11px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Footer uses text and links only. */
+.dws-footer {
+    color: #e0e7df;
+    background: #172e23;
+}
+
+.dws-footer-main {
+    display: grid;
+    grid-template-columns: minmax(190px, .9fr) minmax(200px, 1fr) minmax(260px, 1.2fr);
+    align-items: center;
+    gap: 22px;
+    padding-top: 27px;
+    padding-bottom: 25px;
+}
+
+.dws-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.dws-footer-brand > span {
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #829b84;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .08em;
+}
+
+.dws-footer-brand strong {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.dws-footer-main > p {
+    margin: 0;
+    color: #b9c8b9;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.dws-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 13px 18px;
+}
+
+.dws-footer-links a {
+    color: #d5dfd4;
+    font-size: 10px;
+    text-decoration: none;
+}
+
+.dws-footer-links a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.dws-footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    padding-top: 13px;
+    padding-bottom: 15px;
+    border-top: 1px solid rgba(255, 255, 255, .15);
+    color: #a8b8a8;
+    font-size: 10px;
+}
+
+/* Keep the layout readable on tablets and phones. */
+@media (max-width: 900px) {
+    .dws-hero-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dws-hero-copy {
+        max-width: 720px;
+    }
+
+    .dws-record-sheet {
+        max-width: 680px;
+    }
+
+    .dws-capabilities-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .dws-section-intro {
+        max-width: 620px;
+    }
+
+    .dws-footer-main {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .dws-footer-links {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 760px) {
+    .dws-global-navbar .container-fluid,
+    .dws-container {
+        width: min(100% - 32px, 1160px);
+    }
+
+    .dws-navbar-links {
+        align-items: stretch;
+        gap: 2px;
+        padding-top: 10px;
+    }
+
+    .dws-navbar-links .nav-link {
+        padding: 8px 0 !important;
+    }
+
+    .dws-navbar-actions {
+        margin: 8px 0 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--dws-line);
+    }
+
+    .dws-process-steps {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .dws-process-steps li {
+        padding: 15px 0 0;
+    }
+
+    .dws-process-steps li + li {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .dws-account-list article {
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .dws-account-note {
+        grid-column: 2;
+        text-align: left;
+    }
+
+    .dws-start-inner {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dws-footer-main {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .dws-footer-links {
+        grid-column: auto;
+    }
+
+    .dws-footer-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dws-hero h1 {
+        font-size: clamp(38px, 11vw, 48px);
+    }
+
+    .dws-hero-description {
+        font-size: 13px;
+    }
+
+    .dws-hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dws-button {
+        width: 100%;
+    }
+
+    .dws-record-sheet {
+        padding: 19px 17px 16px;
+    }
+
+    .dws-record-sheet h2 {
+        font-size: 24px;
+    }
+
+    .dws-start-actions {
+        width: 100%;
+    }
+
+    .dws-start-signin {
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

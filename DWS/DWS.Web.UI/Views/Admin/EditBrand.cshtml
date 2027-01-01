@@ -1,0 +1,40 @@
+@model DWS.Web.UI.Models.ViewModels.CreateBrandViewModel
+@* Purpose: Shows the form to update an existing product brand. *@
+@{
+    ViewData["Title"] = "Edit Brand";
+    Layout = "_AdminLayout";
+}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm mx-auto" style="max-width:850px">
+        <div class="card-body p-4 p-lg-5">
+            <h2 class="fw-bold mb-1">Edit Brand</h2>
+            <p class="text-muted mb-4">Update brand details and availability.</p>
+            @* Sends the changed data to the controller for validation and saving. *@
+            <form asp-action="EditBrand" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="BrandId" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Brand name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">Active brand</label>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="BrandsCategories" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@* Loads page scripts and form validation. *@
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

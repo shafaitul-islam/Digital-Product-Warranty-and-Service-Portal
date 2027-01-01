@@ -1,13 +1,17 @@
+/* Purpose: Holds small shared styles used by the web app. */
+/* Sets the base page font size. */
 html {
   font-size: 14px;
 }
 
+/* Adjusts shared styles on wider screens. */
 @media (min-width: 768px) {
   html {
     font-size: 16px;
   }
 }
 
+/* Shows a clear focus ring for keyboard users. */
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
@@ -17,6 +21,7 @@ html {
   min-height: 100%;
 }
 
+/* Sets the default page spacing. */
 body {
   margin-bottom: 60px;
 }

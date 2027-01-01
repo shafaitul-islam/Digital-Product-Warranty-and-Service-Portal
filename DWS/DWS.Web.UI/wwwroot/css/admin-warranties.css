@@ -1,0 +1,28 @@
+/* Keeps the QR code clear on screen and when it is printed. */
+.warranty-admin-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.warranty-admin-qr img {
+    display: block;
+    width: 92px;
+    height: 92px;
+    padding: 3px;
+    background: #fff;
+    border: 1px solid #d8ddd2;
+}
+
+.warranty-admin-qr a {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+@media print {
+    .warranty-admin-qr img {
+        width: 110px;
+        height: 110px;
+    }
+}

@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the ApplicationUser data stored by the DWS application.
+
 using System;
 using Microsoft.AspNetCore.Identity;
 

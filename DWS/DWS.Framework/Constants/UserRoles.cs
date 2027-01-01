@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Stores the role names used to control access to each part of the app.
+
 namespace DWS.Framework.Constants;
 
 // Stores the role names used throughout the application.

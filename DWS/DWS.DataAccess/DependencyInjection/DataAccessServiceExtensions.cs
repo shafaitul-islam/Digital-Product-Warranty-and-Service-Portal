@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Registers database services and repositories for the application.
+
 using DWS.DataAccess.Context;
 using DWS.DataAccess.Interfaces;
 using DWS.DataAccess.Repositories;

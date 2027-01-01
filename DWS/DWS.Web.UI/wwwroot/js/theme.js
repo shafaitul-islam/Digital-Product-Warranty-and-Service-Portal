@@ -1,4 +1,5 @@
-﻿
+// Legacy file: The current app no longer loads this script because Dark Mode was removed.
+
 /*
     DWS Global Theme Manager
     Controls Light and Dark themes across the entire application.

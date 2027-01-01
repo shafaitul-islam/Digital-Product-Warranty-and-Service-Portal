@@ -1,0 +1,77 @@
+@model DWS.Web.UI.Models.ViewModels.UpdateServiceRequestViewModel
+@* Purpose: Shows the form used to assign staff and update a service request. *@
+@{
+    ViewData["Title"] = "Update Service Request";
+    Layout = "_AdminLayout";
+}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm mx-auto" style="max-width:760px">
+        <div class="card-body p-4 p-lg-5">
+            <h2 class="fw-bold mb-1">Update Service Request #@Model.ServiceRequestId</h2>
+            <p class="text-muted mb-4">Assign a staff member and update the request workflow.</p>
+            @* Sends the form data to the controller. *@
+            <form asp-action="UpdateServiceRequest" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="ServiceRequestId" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="form-check mb-3">
+                    <input asp-for="IsPhysicalDamage" class="form-check-input" />
+                    <label asp-for="IsPhysicalDamage" class="form-check-label">Physical damage confirmed by admin</label>
+                    <div class="form-text">Physical damage is excluded from warranty coverage and requires paid service.</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Status" class="form-label">Request status</label>
+                    @if (Model.Status is DWS.Entities.Enums.ServiceRequestStatus.InProgress
+                        or DWS.Entities.Enums.ServiceRequestStatus.Completed)
+                    {
+                        <input type="hidden" asp-for="Status" />
+                        <div class="form-control bg-light">@Model.Status</div>
+                        <div class="form-text">The assigned service staff controls In Progress and Completed status.</div>
+                    }
+                    else
+                    {
+                        <select asp-for="Status" class="form-select">
+                            <option value="Pending">Pending</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    }
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="AssignedStaffId" class="form-label">Assigned service staff</label>
+                    @if (Model.Status is DWS.Entities.Enums.ServiceRequestStatus.InProgress
+                        or DWS.Entities.Enums.ServiceRequestStatus.Completed)
+                    {
+                        <input type="hidden" asp-for="AssignedStaffId" />
+                        <div class="form-control bg-light">
+                            @(string.IsNullOrWhiteSpace(Model.AssignedStaffName) ? "Assigned staff" : Model.AssignedStaffName)
+                        </div>
+                        <div class="form-text">Staff assignment is locked after work starts.</div>
+                    }
+                    else
+                    {
+                        <select asp-for="AssignedStaffId" asp-items="Model.StaffMembers" class="form-select">
+                            <option value="">Not assigned</option>
+                        </select>
+                        <div class="form-text">Only active users with the Service Staff role are listed.</div>
+                    }
+                    <span asp-validation-for="AssignedStaffId" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="AdminRemarks" class="form-label">Admin remarks</label>
+                    <textarea asp-for="AdminRemarks" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="AdminRemarks" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Details" asp-route-id="@Model.ServiceRequestId" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@* Loads page scripts and form validation. *@
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

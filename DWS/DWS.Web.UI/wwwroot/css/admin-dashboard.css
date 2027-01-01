@@ -1,0 +1,361 @@
+/* Styles the Admin dashboard as a report page, not a grid of feature cards. */
+.admin-dashboard {
+    max-width: 1480px;
+    margin: 0 auto;
+    color: #202a22;
+}
+
+.admin-dashboard-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 4px 0 22px;
+    border-bottom: 1px solid #d8ddd2;
+}
+
+.admin-dashboard-kicker {
+    margin: 0 0 8px;
+    color: #56705a;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .14em;
+}
+
+.admin-dashboard-header h1 {
+    margin: 0;
+    color: #202a22;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 3.5vw, 40px);
+    font-weight: 400;
+    letter-spacing: -.04em;
+}
+
+.admin-dashboard-description {
+    margin: 7px 0 0;
+    color: #687468;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.admin-export-link,
+.admin-section-link {
+    display: inline-flex;
+    align-items: center;
+    color: #1b4933;
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.admin-export-link {
+    min-height: 38px;
+    padding: 0 13px;
+    border: 1px solid #bfcbbd;
+    text-decoration: none;
+}
+
+.admin-export-link:hover {
+    color: #173728;
+    background: #fff;
+}
+
+.admin-summary-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 29px;
+    border-bottom: 1px solid #d8ddd2;
+}
+
+.admin-summary-list dl {
+    min-width: 0;
+    padding: 18px 18px 17px 0;
+    margin: 0;
+}
+
+.admin-summary-list dl + dl {
+    padding-left: 18px;
+    border-left: 1px solid #d8ddd2;
+}
+
+.admin-summary-list dt {
+    color: #6e796e;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.admin-summary-list dd {
+    margin: 7px 0 0;
+    color: #202a22;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 31px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard-analysis {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+    gap: 34px;
+    margin-bottom: 31px;
+}
+
+.admin-dashboard-section {
+    min-width: 0;
+    padding-top: 15px;
+    border-top: 2px solid #274b35;
+}
+
+.admin-dashboard-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 19px;
+}
+
+.admin-dashboard-section-heading .admin-dashboard-kicker {
+    margin-bottom: 6px;
+}
+
+.admin-dashboard-section-heading h2 {
+    margin: 0;
+    color: #202a22;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -.025em;
+}
+
+.admin-dashboard-section-heading > span {
+    color: #7a8579;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.admin-monthly-chart {
+    min-width: 0;
+    height: 210px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(24px, 1fr));
+    align-items: end;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 0 4px;
+}
+
+.admin-month-column {
+    height: 100%;
+    min-width: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.admin-month-value {
+    min-height: 12px;
+    color: #647064;
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-month-track {
+    width: 100%;
+    height: 145px;
+    display: flex;
+    align-items: flex-end;
+    background: #eeeee7;
+}
+
+.admin-month-track span {
+    width: 100%;
+    min-height: 0;
+    background: #315d40;
+}
+
+.admin-month-label {
+    width: 100%;
+    overflow: hidden;
+    color: #778176;
+    font-size: 8px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-dashboard-empty {
+    padding: 30px 0;
+    color: #768176;
+    font-size: 12px;
+}
+
+.admin-request-summary {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-status-row {
+    margin: 0 0 20px;
+}
+
+.admin-status-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 7px;
+    color: #58665a;
+    font-size: 11px;
+}
+
+.admin-status-label strong {
+    color: #202a22;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-status-track {
+    height: 7px;
+    overflow: hidden;
+    background: #e9ebe4;
+}
+
+.admin-status-track span {
+    height: 100%;
+    display: block;
+    min-width: 0;
+}
+
+.admin-status-pending {
+    background: #a8753d;
+}
+
+.admin-status-progress {
+    background: #647f70;
+}
+
+.admin-status-completed {
+    background: #315d40;
+}
+
+.admin-request-summary .admin-section-link {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.admin-recent-section {
+    margin-top: 2px;
+}
+
+.admin-recent-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #39473c;
+    font-size: 11px;
+}
+
+.admin-recent-table th {
+    padding: 10px 12px;
+    color: #6d786d;
+    background: #eeeee7;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.admin-recent-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e4e7df;
+    vertical-align: middle;
+}
+
+.admin-table-empty {
+    padding: 28px 12px !important;
+    color: #7a857a;
+    text-align: center;
+}
+
+.admin-request-status {
+    display: inline-flex;
+    padding: 4px 7px;
+    border: 1px solid #d8ddd2;
+    color: #536154;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.admin-request-pending {
+    color: #875d2d;
+    background: #f6f0e6;
+    border-color: #e7dac3;
+}
+
+.admin-request-assigned,
+.admin-request-progress {
+    color: #3f6552;
+    background: #edf2ec;
+    border-color: #d4dfd2;
+}
+
+.admin-request-completed {
+    color: #2f6542;
+    background: #eaf2e9;
+    border-color: #cfdfca;
+}
+
+.admin-request-rejected {
+    color: #8a4038;
+    background: #f8eeeb;
+    border-color: #ead2cb;
+}
+
+@media (max-width: 900px) {
+    .admin-dashboard-analysis {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+}
+
+@media (max-width: 650px) {
+    .admin-dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .admin-summary-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-summary-list dl:nth-child(3) {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .admin-summary-list dl:nth-child(n + 3) {
+        border-top: 1px solid #d8ddd2;
+    }
+
+    .admin-dashboard-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .admin-monthly-chart {
+        grid-template-columns: repeat(12, minmax(32px, 1fr));
+    }
+}
+
+
+.admin-report-title {
+    margin: 0;
+    color: #202a22;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 3.5vw, 40px);
+    font-weight: 400;
+    letter-spacing: -.04em;
+}

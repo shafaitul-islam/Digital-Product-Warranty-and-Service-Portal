@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the Category data stored by the DWS application.
+
 namespace DWS.Entities.Models;
 
 // Represents a product category in the application.

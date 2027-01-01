@@ -1,4 +1,5 @@
-﻿
+﻿// Purpose: Defines the Product data stored by the DWS application.
+
 namespace DWS.Entities.Models;
 
 // Represents a product available in the warranty portal.
