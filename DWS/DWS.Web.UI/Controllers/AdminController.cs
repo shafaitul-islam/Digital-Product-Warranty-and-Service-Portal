@@ -1166,7 +1166,7 @@ namespace DWS.Web.UI.Controllers
 
             var previousStatus = request.Status;
             var previousStaffId = request.AssignedStaffId;
-            // Keep paid-service charges unset until the service is completed.
+            // The assigned service staff submits the estimate after inspecting the product.
             if (!requiresPaidService)
             {
                 request.ServiceCharge = 0m;
@@ -1189,6 +1189,16 @@ namespace DWS.Web.UI.Controllers
                 }
             }
             else
+            {
+                request.AssignedStaffId = null;
+                request.AssignedById = null;
+                request.AssignedAt = null;
+            }
+
+            // Requests returned to the queue or closed by admin should no longer remain assigned.
+            if (request.Status is ServiceRequestStatus.Pending
+                or ServiceRequestStatus.Rejected
+                or ServiceRequestStatus.Cancelled)
             {
                 request.AssignedStaffId = null;
                 request.AssignedById = null;
@@ -1288,7 +1298,7 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(Details), new { id = serviceRequestId });
         }
 
-        // Confirms cash received by an administrator after the service is completed.
+        // Confirms cash received by an administrator for an active or completed request.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ConfirmCashPayment(int paymentId)
