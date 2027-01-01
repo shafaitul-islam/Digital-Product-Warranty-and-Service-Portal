@@ -89,6 +89,7 @@ public class CustomerServiceRequestItemViewModel
     public bool HasSuccessfulPayment { get; set; }
     public bool HasPendingPayment { get; set; }
     public bool HasPendingCashPayment { get; set; }
+    public bool HasRiskReviewPayment { get; set; }
     public bool IsPhysicalDamage { get; set; }
     public bool RequiresPaidService { get; set; }
     public string? PendingPaymentUrl { get; set; }
