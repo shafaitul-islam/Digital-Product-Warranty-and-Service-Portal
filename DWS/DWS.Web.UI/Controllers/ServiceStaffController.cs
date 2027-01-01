@@ -4,6 +4,7 @@ using DWS.DataAccess.Context;
 using DWS.Entities.Enums;
 using DWS.Entities.Models;
 using DWS.Framework.Constants;
+using DWS.Framework.Validation;
 using DWS.Web.UI.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -403,6 +404,13 @@ public class ServiceStaffController : Controller
         }
         else
         {
+            if (!MoneyRules.HasAtMostTwoDecimalPlaces(serviceCharge))
+            {
+                TempData["ErrorMessage"] =
+                    "Enter an estimated charge with no more than two decimal places.";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+
             if (serviceCharge < 10m || serviceCharge > 500000m)
             {
                 TempData["ErrorMessage"] =
