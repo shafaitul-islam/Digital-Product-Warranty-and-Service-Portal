@@ -95,6 +95,9 @@ public class ServiceStaffController : Controller
                 AdminRemarks = item.AdminRemarks ?? string.Empty,
                 StaffNotes = item.StaffNotes ?? string.Empty,
                 Status = item.Status.ToString(),
+                IsPhysicalDamage = item.IsPhysicalDamage,
+                ServiceCharge = item.ServiceCharge,
+                FinalServiceCharge = item.FinalServiceCharge,
                 RequestDate = item.RequestDate,
                 AssignedAt = item.AssignedAt,
                 CompletedAt = item.CompletedAt,
@@ -124,6 +127,13 @@ public class ServiceStaffController : Controller
         {
             return NotFound();
         }
+
+        request.TotalPaid = await _context.Payments
+            .Where(payment => payment.ServiceRequestId == id &&
+                              payment.Status == PaymentStatus.Success)
+            .SumAsync(payment => (decimal?)payment.Amount) ?? 0m;
+        request.RemainingAmount =
+            (request.FinalServiceCharge ?? request.ServiceCharge) - request.TotalPaid;
 
         request.History = await _context.ServiceHistories
             .AsNoTracking()
@@ -198,17 +208,6 @@ public class ServiceStaffController : Controller
             return NotFound();
         }
 
-        // A charged request must have a validated successful payment before staff can work on it.
-        if (request.ServiceCharge > 0m &&
-            !await _context.Payments.AnyAsync(payment =>
-                payment.ServiceRequestId == request.ServiceRequestId &&
-                payment.Status == PaymentStatus.Success))
-        {
-            TempData["ErrorMessage"] =
-                "This service request cannot be updated until the customer payment is verified.";
-            return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
-        }
-
         var allowedStatuses = new[]
         {
             ServiceRequestStatus.Assigned,
@@ -226,13 +225,41 @@ public class ServiceStaffController : Controller
             return View(model);
         }
 
+        var today = DateTime.UtcNow.Date;
+        var hasActiveWarranty = await _context.Warranties.AnyAsync(warranty =>
+            warranty.ProductRegistrationId == request.ProductRegistrationId &&
+            warranty.IsActive &&
+            warranty.StartDate <= today &&
+            warranty.EndDate >= today);
+        var requiresPaidService = !hasActiveWarranty || request.IsPhysicalDamage;
+
+        // Paid repairs need an estimate and at least one verified customer payment before work starts.
+        if ((model.Status is ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed) &&
+            requiresPaidService &&
+            request.ServiceCharge <= 0m)
+        {
+            TempData["ErrorMessage"] =
+                "Submit the estimated service charge before starting or completing this paid service.";
+            return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+        }
+
+        if ((model.Status is ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed) &&
+            request.ServiceCharge > 0m &&
+            !await _context.Payments.AnyAsync(payment =>
+                payment.ServiceRequestId == request.ServiceRequestId &&
+                payment.Status == PaymentStatus.Success))
+        {
+            TempData["ErrorMessage"] =
+                "The customer must make at least one verified full or partial payment before service work can continue.";
+            return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+        }
+
         // Staff can move work forward, but cannot roll a request back.
         var validTransition = request.Status switch
         {
             ServiceRequestStatus.Assigned =>
                 model.Status is ServiceRequestStatus.Assigned
-                    or ServiceRequestStatus.InProgress
-                    or ServiceRequestStatus.Completed,
+                    or ServiceRequestStatus.InProgress,
             ServiceRequestStatus.InProgress =>
                 model.Status is ServiceRequestStatus.InProgress
                     or ServiceRequestStatus.Completed,
@@ -315,6 +342,104 @@ public class ServiceStaffController : Controller
 
         TempData["SuccessMessage"] = "Service request updated. The customer has been notified.";
         return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+    }
+
+    // Saves or updates an estimated charge for a request assigned to the signed-in staff member.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetServiceCharge(
+        int serviceRequestId,
+        decimal serviceCharge)
+    {
+        var staff = await GetCurrentStaffAsync();
+        if (staff == null || !staff.IsActive)
+        {
+            return Forbid();
+        }
+
+        var request = await _context.ServiceRequests
+            .Include(item => item.ProductRegistration)
+            .FirstOrDefaultAsync(item =>
+                item.ServiceRequestId == serviceRequestId &&
+                item.AssignedStaffId == staff.Id);
+
+        if (request == null)
+        {
+            return NotFound();
+        }
+
+        if (request.Status is not (ServiceRequestStatus.Assigned or ServiceRequestStatus.InProgress) ||
+            request.FinalServiceCharge.HasValue)
+        {
+            TempData["ErrorMessage"] =
+                "An estimate can only be submitted while the request is assigned or in progress and before final approval.";
+            return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+        }
+
+        var hasPendingPayment = await _context.Payments.AnyAsync(payment =>
+            payment.ServiceRequestId == serviceRequestId &&
+            payment.Status == PaymentStatus.Pending);
+
+        if (hasPendingPayment)
+        {
+            TempData["ErrorMessage"] =
+                "A payment is pending. Wait until it is completed or cancelled before changing the estimate.";
+            return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+        }
+
+        var today = DateTime.UtcNow.Date;
+        var hasActiveWarranty = await _context.Warranties.AnyAsync(warranty =>
+            warranty.ProductRegistrationId == request.ProductRegistrationId &&
+            warranty.IsActive &&
+            warranty.StartDate <= today &&
+            warranty.EndDate >= today);
+        var requiresPaidService = !hasActiveWarranty || request.IsPhysicalDamage;
+
+        if (!requiresPaidService)
+        {
+            request.ServiceCharge = 0m;
+        }
+        else
+        {
+            if (serviceCharge < 10m || serviceCharge > 500000m)
+            {
+                TempData["ErrorMessage"] =
+                    "Enter an estimated charge between BDT 10.00 and BDT 500,000.00.";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+
+            var alreadyPaid = await _context.Payments
+                .Where(payment => payment.ServiceRequestId == serviceRequestId &&
+                                  payment.Status == PaymentStatus.Success)
+                .SumAsync(payment => (decimal?)payment.Amount) ?? 0m;
+
+            if (serviceCharge < alreadyPaid)
+            {
+                TempData["ErrorMessage"] =
+                    $"The estimate cannot be lower than the amount already paid (BDT {alreadyPaid:N2}).";
+                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
+            }
+
+            request.ServiceCharge = serviceCharge;
+        }
+
+        _context.Notifications.Add(new Notification
+        {
+            UserId = request.ProductRegistration.CustomerId,
+            Title = "Service estimate updated",
+            Message = requiresPaidService
+                ? $"Service staff submitted an estimated charge of BDT {request.ServiceCharge:N2} for request #{serviceRequestId}. This is not the final charge. You can pay in full or in part from your service requests page."
+                : $"Request #{serviceRequestId} is covered by the active warranty. No service charge is required.",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = requiresPaidService
+            ? "Estimated service charge saved. The customer can now make a full or partial payment."
+            : "This request is covered by warranty. No service charge is required.";
+
+        return RedirectToAction(nameof(Details), new { id = serviceRequestId });
     }
 
     private Task<ApplicationUser?> GetCurrentStaffAsync()
