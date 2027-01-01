@@ -349,6 +349,11 @@ public class CustomerController : Controller
                         payment.CustomerId == customer.Id &&
                         payment.Status == PaymentStatus.Pending &&
                         payment.GatewayStatus == "CASH_PENDING"),
+                    HasRiskReviewPayment = _context.Payments.Any(payment =>
+                        payment.ServiceRequestId == s.ServiceRequestId &&
+                        payment.CustomerId == customer.Id &&
+                        payment.Status == PaymentStatus.Pending &&
+                        payment.GatewayStatus == "RISK_REVIEW"),
                     IsPhysicalDamage = s.IsPhysicalDamage,
                     RequiresPaidService = s.IsPhysicalDamage ||
                         !_context.Warranties.Any(warranty =>
@@ -360,7 +365,8 @@ public class CustomerController : Controller
                         .Where(payment =>
                             payment.ServiceRequestId == s.ServiceRequestId &&
                             payment.CustomerId == customer.Id &&
-                            payment.Status == PaymentStatus.Pending)
+                            payment.Status == PaymentStatus.Pending &&
+                            payment.GatewayStatus != "RISK_REVIEW")
                         .OrderByDescending(payment => payment.CreatedAt)
                         .Select(payment => payment.GatewayPageUrl)
                         .FirstOrDefault()
