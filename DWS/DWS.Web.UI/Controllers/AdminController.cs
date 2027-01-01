@@ -1186,7 +1186,9 @@ namespace DWS.Web.UI.Controllers
             // Changing physical-damage classification after an estimate or payment could invalidate the charge.
             if (model.IsPhysicalDamage != request.IsPhysicalDamage)
             {
-                var classificationIsLocked = request.ServiceCharge > 0m ||
+                var classificationIsLocked =
+                    request.Status is ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed ||
+                    request.ServiceCharge > 0m ||
                     request.FinalServiceCharge.HasValue ||
                     await _context.Payments.AnyAsync(payment =>
                         payment.ServiceRequestId == request.ServiceRequestId &&
@@ -1229,6 +1231,23 @@ namespace DWS.Web.UI.Controllers
             {
                 ModelState.AddModelError(nameof(model.AssignedStaffId),
                     "Assign an active service staff member before moving this request to Assigned.");
+                return View(model);
+            }
+
+            if (!staffControlsCurrentStatus &&
+                model.AssignedStaffId.HasValue &&
+                model.Status != ServiceRequestStatus.Assigned)
+            {
+                ModelState.AddModelError(nameof(model.Status),
+                    "Set the request status to Assigned when selecting a service staff member.");
+                return View(model);
+            }
+
+            if (model.Status == ServiceRequestStatus.Rejected &&
+                string.IsNullOrWhiteSpace(model.AdminRemarks))
+            {
+                ModelState.AddModelError(nameof(model.AdminRemarks),
+                    "A reason is required when rejecting a service request.");
                 return View(model);
             }
 
