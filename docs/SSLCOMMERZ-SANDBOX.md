@@ -46,6 +46,12 @@ If the dotnet ef command is unavailable, install the EF CLI tool:
 
     dotnet tool install --global dotnet-ef
 
+The latest migration also adds a filtered unique index on `Payments.ServiceRequestId`
+for rows with `Status = Pending`. This prevents simultaneous checkout/cash
+submissions from creating two pending attempts for the same service request.
+The migration stops if duplicate pending rows already exist; inspect and
+reconcile those rows before applying it.
+
 ## 3. Expose localhost using ngrok
 
 SSLCOMMERZ must be able to reach the success, fail, cancel and IPN endpoints. A normal localhost URL is not publicly reachable.
