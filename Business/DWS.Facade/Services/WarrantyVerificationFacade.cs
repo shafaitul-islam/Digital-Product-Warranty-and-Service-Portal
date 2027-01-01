@@ -22,10 +22,13 @@ public sealed class WarrantyVerificationFacade : IWarrantyVerificationFacade
         CancellationToken cancellationToken = default)
     {
         // Warranty tokens are GUID values stored in the 32-character N format.
-        if (!Guid.TryParseExact(token, "N", out _))
+        if (!Guid.TryParseExact(token, "N", out var parsedToken))
         {
             return null;
         }
+
+        // Normalize the token so uppercase and lowercase QR URL variants resolve identically.
+        var normalizedToken = parsedToken.ToString("N");
 
         var warranty = await _context.Warranties
             .AsNoTracking()
@@ -33,7 +36,7 @@ public sealed class WarrantyVerificationFacade : IWarrantyVerificationFacade
                 .ThenInclude(registration => registration.Product)
                     .ThenInclude(product => product.Brand)
             .FirstOrDefaultAsync(
-                item => item.QrCodeToken == token,
+                item => item.QrCodeToken == normalizedToken,
                 cancellationToken);
 
         if (warranty == null)
