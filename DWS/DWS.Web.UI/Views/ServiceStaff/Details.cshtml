@@ -108,6 +108,55 @@
 
         <section class="staff-panel staff-panel-spaced">
             <header class="staff-panel-header">
+                <div><h2>Service estimate</h2><p>Provide an approximate repair cost after inspecting the product</p></div>
+            </header>
+            <div class="staff-detail-body">
+                @if (Model.HasActiveWarranty && !Model.IsPhysicalDamage)
+                {
+                    <p class="staff-muted mb-0">This request is covered by an active warranty. No service charge is required.</p>
+                }
+                else
+                {
+                    <div class="staff-info-item">
+                        <span>Estimated service charge</span>
+                        <strong>৳@Model.ServiceCharge.ToString("N2")</strong>
+                    </div>
+                    @if (Model.ServiceCharge > 0m)
+                    {
+                        <div class="staff-info-item staff-info-spaced">
+                            <span>Paid so far</span>
+                            <strong>৳@Model.TotalPaid.ToString("N2")</strong>
+                        </div>
+                        <div class="staff-info-item staff-info-spaced">
+                            <span>Remaining against estimate</span>
+                            <strong>৳@Math.Max(0m, Model.RemainingAmount).ToString("N2")</strong>
+                        </div>
+                    }
+                    @if ((Model.Status == "Assigned" || Model.Status == "InProgress") &&
+                         !Model.FinalServiceCharge.HasValue)
+                    {
+                        <form asp-controller="ServiceStaff" asp-action="SetServiceCharge" method="post" class="mt-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="serviceRequestId" value="@Model.ServiceRequestId" />
+                            <label for="serviceCharge" class="form-label">Estimated service charge (BDT)</label>
+                            <input id="serviceCharge" name="serviceCharge" type="number"
+                                   min="10" max="500000" step="0.01"
+                                   value="@(Model.ServiceCharge > 0m ? Model.ServiceCharge.ToString("0.00") : string.Empty)"
+                                   required class="form-control" />
+                            <small class="staff-form-help">This is an estimate, not the final charge. The final amount may increase or decrease after repair assessment. The customer can pay in full or in part.</small>
+                            <button type="submit" class="staff-btn staff-btn-primary mt-3">Save estimate</button>
+                        </form>
+                    }
+                    else if (Model.Status == "Completed" && Model.ServiceCharge <= 0m)
+                    {
+                        <p class="staff-muted mt-2 mb-0">No estimate was recorded for this completed request.</p>
+                    }
+                }
+            </div>
+        </section>
+
+        <section class="staff-panel staff-panel-spaced">
+            <header class="staff-panel-header">
                 <div><h2>Request history</h2><p>Status and work updates recorded for this request</p></div>
             </header>
             <div class="staff-detail-body">
