@@ -518,7 +518,8 @@ public class PaymentController : Controller
 
         var payment = await _context.Payments.FirstOrDefaultAsync(item =>
             item.TransactionId == transactionId &&
-            item.Status == PaymentStatus.Pending);
+            item.Status == PaymentStatus.Pending &&
+            item.GatewayStatus != "RISK_REVIEW");
 
         if (payment == null)
         {
