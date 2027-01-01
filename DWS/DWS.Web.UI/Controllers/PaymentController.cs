@@ -446,16 +446,27 @@ public class PaymentController : Controller
                 : BadRequest("Payment validation failed.");
         }
 
-        var paymentStatus = string.Equals(
-            gatewayStatus, "CANCELLED", StringComparison.OrdinalIgnoreCase)
-            ? PaymentStatus.Cancelled
-            : PaymentStatus.Failed;
+        PaymentStatus paymentStatus;
+        if (string.Equals(gatewayStatus, "FAILED", StringComparison.OrdinalIgnoreCase))
+        {
+            paymentStatus = PaymentStatus.Failed;
+        }
+        else if (string.Equals(gatewayStatus, "CANCELLED", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(gatewayStatus, "EXPIRED", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(gatewayStatus, "UNATTEMPTED", StringComparison.OrdinalIgnoreCase))
+        {
+            paymentStatus = PaymentStatus.Cancelled;
+        }
+        else
+        {
+            _logger.LogWarning(
+                "Received an unsupported SSLCOMMERZ IPN status {GatewayStatus} for transaction {TransactionId}.",
+                gatewayStatus,
+                transactionId);
+            return BadRequest("Unsupported payment notification status.");
+        }
 
-        await MarkAttemptAsync(
-            transactionId,
-            paymentStatus,
-            string.IsNullOrWhiteSpace(gatewayStatus) ? "IPN_UNSUCCESSFUL" : gatewayStatus);
-
+        await MarkAttemptAsync(transactionId, paymentStatus, gatewayStatus);
         return Ok("Payment notification received.");
     }
 
