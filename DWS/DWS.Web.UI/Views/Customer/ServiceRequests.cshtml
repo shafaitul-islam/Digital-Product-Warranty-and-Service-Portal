@@ -91,7 +91,7 @@
                             <td>
                                 @if (request.ChargeToPay <= 0m)
                                 {
-                                    <span class="customer-muted">No estimated charge set yet (or no charge is due under warranty)</span>
+                                    <span class="customer-muted">@(request.RequiresPaidService ? "Waiting for service estimate" : "No charge required under warranty")</span>
                                 }
                                 else
                                 {
@@ -107,7 +107,7 @@
                             <td>
                                 @if (request.ChargeToPay <= 0m)
                                 {
-                                    <span class="customer-muted">No payment due yet</span>
+                                    <span class="customer-muted">@(request.RequiresPaidService ? "Waiting for service estimate" : "No payment required under warranty")</span>
                                 }
                                 else if (request.Status is not ("Assigned" or "InProgress" or "Completed"))
                                 {
