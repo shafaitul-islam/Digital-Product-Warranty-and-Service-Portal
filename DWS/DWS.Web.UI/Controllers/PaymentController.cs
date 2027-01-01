@@ -4,7 +4,9 @@ using DWS.DataAccess.Context;
 using DWS.Entities.Enums;
 using DWS.Entities.Models;
 using DWS.Framework.Constants;
+using DWS.Framework.Validation;
 using DWS.Web.UI.Models.ViewModels;
+using Microsoft.Data.SqlClient;
 using DWS.Web.UI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -138,6 +140,12 @@ public class PaymentController : Controller
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
+        if (!MoneyRules.HasAtMostTwoDecimalPlaces(model.PaymentAmount))
+        {
+            ModelState.AddModelError(nameof(model.PaymentAmount),
+                "Enter an amount with no more than two decimal places.");
+        }
+
         if (model.PaymentAmount <= 0m || model.PaymentAmount > remainingAmount)
         {
             ModelState.AddModelError(nameof(model.PaymentAmount),
@@ -179,7 +187,16 @@ public class PaymentController : Controller
         };
 
         _context.Payments.Add(payment);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception) when (IsPendingPaymentConflict(exception))
+        {
+            TempData["ErrorMessage"] =
+                "Another payment attempt was started for this request. Continue that payment from your Service Requests page.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
 
         try
         {
@@ -289,6 +306,12 @@ public class PaymentController : Controller
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
+        if (!MoneyRules.HasAtMostTwoDecimalPlaces(amount))
+        {
+            TempData["ErrorMessage"] = "Enter a cash amount with no more than two decimal places.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
+
         if (amount <= 0m || amount > remainingAmount)
         {
             TempData["ErrorMessage"] = $"Enter a cash amount up to the remaining balance of BDT {remainingAmount:N2}.";
@@ -318,7 +341,16 @@ public class PaymentController : Controller
             CreatedAt = DateTime.UtcNow
         });
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception) when (IsPendingPaymentConflict(exception))
+        {
+            TempData["ErrorMessage"] =
+                "Another payment attempt is already awaiting processing for this request.";
+            return RedirectToAction("ServiceRequests", "Customer");
+        }
         TempData["SuccessMessage"] = "Cash payment selected. The administrator will confirm it after receiving the cash.";
         return RedirectToAction("ServiceRequests", "Customer");
     }
@@ -371,11 +403,29 @@ public class PaymentController : Controller
         var transactionId = await ReadGatewayValueAsync("tran_id");
         var gatewayStatus = await ReadGatewayValueAsync("status");
 
-        if (string.Equals(gatewayStatus, "VALID", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(gatewayStatus, "VALID", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(gatewayStatus, "VALIDATED", StringComparison.OrdinalIgnoreCase))
         {
             var validationId = await ReadGatewayValueAsync("val_id");
             var paid = await ValidateAndCompletePaymentAsync(transactionId, validationId);
-            return paid ? Ok("Payment notification validated.") : BadRequest("Payment validation failed.");
+
+            if (paid)
+            {
+                return Ok("Payment notification validated.");
+            }
+
+            // A valid transaction with risk_level = 1 is intentionally held for Admin review.
+            // Acknowledge the IPN so the gateway does not keep retrying the same reviewed payment.
+            var requiresAdminReview = await _context.Payments
+                .AsNoTracking()
+                .AnyAsync(payment =>
+                    payment.TransactionId == transactionId &&
+                    payment.Status == PaymentStatus.Pending &&
+                    payment.GatewayStatus == "RISK_REVIEW");
+
+            return requiresAdminReview
+                ? Ok("Payment notification received. The transaction is awaiting administrator review.")
+                : BadRequest("Payment validation failed.");
         }
 
         var paymentStatus = string.Equals(
@@ -389,6 +439,15 @@ public class PaymentController : Controller
             string.IsNullOrWhiteSpace(gatewayStatus) ? "IPN_UNSUCCESSFUL" : gatewayStatus);
 
         return Ok("Payment notification received.");
+    }
+
+    private static bool IsPendingPaymentConflict(DbUpdateException exception)
+    {
+        return exception.InnerException is SqlException sqlException &&
+            (sqlException.Number is 2601 or 2627) &&
+            sqlException.Message.Contains(
+                "IX_Payments_ServiceRequestId_Pending",
+                StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task<ServiceRequest?> GetCustomerRequestAsync(
