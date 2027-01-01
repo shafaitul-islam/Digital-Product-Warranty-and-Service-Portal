@@ -57,9 +57,12 @@ public class PaymentController : Controller
             return NotFound();
         }
 
-        if (request.Status != ServiceRequestStatus.Completed)
+        if (request.Status is not (
+                ServiceRequestStatus.Assigned or
+                ServiceRequestStatus.InProgress or
+                ServiceRequestStatus.Completed))
         {
-            TempData["ErrorMessage"] = "Payment is available only after the service has been completed.";
+            TempData["ErrorMessage"] = "Payment is available after the request is assigned and the service staff submits an estimate.";
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
@@ -120,10 +123,13 @@ public class PaymentController : Controller
         var remainingAmount = chargeLimit - totalPaid;
         model.Amount = Math.Max(0m, remainingAmount);
 
-        if (request.Status != ServiceRequestStatus.Completed)
+        if (request.Status is not (
+                ServiceRequestStatus.Assigned or
+                ServiceRequestStatus.InProgress or
+                ServiceRequestStatus.Completed))
         {
             ModelState.AddModelError(string.Empty,
-                "Payment is available only after the service has been completed.");
+                "Payment is available after the request is assigned and the service staff submits an estimate.");
         }
 
         if (remainingAmount <= 0m)
@@ -273,9 +279,13 @@ public class PaymentController : Controller
         var totalPaid = await GetTotalPaidAsync(serviceRequestId);
         var remainingAmount = chargeLimit - totalPaid;
 
-        if (request.Status != ServiceRequestStatus.Completed || remainingAmount <= 0m)
+        if (request.Status is not (
+                ServiceRequestStatus.Assigned or
+                ServiceRequestStatus.InProgress or
+                ServiceRequestStatus.Completed) ||
+            remainingAmount <= 0m)
         {
-            TempData["ErrorMessage"] = "Cash payment is available only for the remaining balance after service completion.";
+            TempData["ErrorMessage"] = "Cash payment is available after the request is assigned and an estimate has been submitted.";
             return RedirectToAction("ServiceRequests", "Customer");
         }
 
@@ -442,7 +452,10 @@ public class PaymentController : Controller
             !string.Equals(validation.ValidationId, validationId, StringComparison.Ordinal) ||
             !string.Equals(validation.Currency, payment.Currency, StringComparison.OrdinalIgnoreCase) ||
             payment.CustomerId != payment.ServiceRequest.ProductRegistration.CustomerId ||
-            payment.ServiceRequest.Status != ServiceRequestStatus.Completed ||
+            payment.ServiceRequest.Status is not (
+                ServiceRequestStatus.Assigned or
+                ServiceRequestStatus.InProgress or
+                ServiceRequestStatus.Completed) ||
             !decimal.TryParse(
                 validation.Amount,
                 NumberStyles.Number,
