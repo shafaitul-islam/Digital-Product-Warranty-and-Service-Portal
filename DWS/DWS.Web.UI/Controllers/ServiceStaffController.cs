@@ -425,6 +425,18 @@ public class ServiceStaffController : Controller
             request.ServiceCharge = serviceCharge;
         }
 
+        _context.ServiceHistories.Add(new ServiceHistory
+        {
+            ServiceRequestId = request.ServiceRequestId,
+            PreviousStatus = request.Status,
+            NewStatus = request.Status,
+            UpdatedById = staff.Id,
+            Remarks = requiresPaidService
+                ? $"Service staff submitted an estimated charge of BDT {request.ServiceCharge:N2}. This is not the final charge."
+                : "Service staff confirmed that the request is covered by the active warranty.",
+            UpdatedAt = DateTime.UtcNow
+        });
+
         _context.Notifications.Add(new Notification
         {
             UserId = request.ProductRegistration.CustomerId,
