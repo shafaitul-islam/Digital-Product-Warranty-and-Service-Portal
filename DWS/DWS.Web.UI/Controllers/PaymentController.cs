@@ -364,9 +364,27 @@ public class PaymentController : Controller
         var validationId = await ReadGatewayValueAsync("val_id");
 
         var paid = await ValidateAndCompletePaymentAsync(transactionId, validationId);
-        TempData[paid ? "SuccessMessage" : "ErrorMessage"] = paid
-            ? "Payment verified successfully. Your service request is now marked as paid."
-            : "We could not verify this payment. Your request has not been marked as paid.";
+        var requiresAdminReview = !paid &&
+            await _context.Payments.AnyAsync(payment =>
+                payment.TransactionId == transactionId &&
+                payment.Status == PaymentStatus.Pending &&
+                payment.GatewayStatus == "RISK_REVIEW");
+
+        if (paid)
+        {
+            TempData["SuccessMessage"] =
+                "Payment verified successfully. Your service request payment balance has been updated.";
+        }
+        else if (requiresAdminReview)
+        {
+            TempData["SuccessMessage"] =
+                "Your payment was received by the gateway and is awaiting administrator risk review. It has not been marked as paid yet.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] =
+                "We could not verify this payment. Your request has not been marked as paid.";
+        }
 
         return RedirectToAction("ServiceRequests", "Customer");
     }
