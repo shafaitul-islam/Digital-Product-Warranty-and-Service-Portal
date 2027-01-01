@@ -149,6 +149,9 @@ public class UpdateServiceRequestViewModel
     // Stores the assigned staff id.
     public int? AssignedStaffId { get; set; }
 
+    // Shows the current staff member when assignment is locked.
+    public string AssignedStaffName { get; set; } = "Not Assigned";
+
     // Stores the staff members.
     public List<SelectListItem> StaffMembers { get; set; } = new();
 
@@ -156,9 +159,6 @@ public class UpdateServiceRequestViewModel
     // Stores the admin remarks.
     public string? AdminRemarks { get; set; }
 
-    [StringLength(2000)]
-    // Stores the staff notes.
-    public string? StaffNotes { get; set; }
 }
 
 // Defines the EditProductViewModel data model.
