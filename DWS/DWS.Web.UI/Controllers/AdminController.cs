@@ -1428,6 +1428,120 @@ namespace DWS.Web.UI.Controllers
             return RedirectToAction(nameof(Details), new { id = serviceRequestId });
         }
 
+        // Approves a gateway payment only after an administrator reviews a provider-validated risk flag.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveRiskPayment(int paymentId)
+        {
+            var payment = await _context.Payments
+                .Include(item => item.ServiceRequest)
+                    .ThenInclude(request => request.ProductRegistration)
+                .FirstOrDefaultAsync(item =>
+                    item.PaymentId == paymentId &&
+                    item.Status == PaymentStatus.Pending &&
+                    item.GatewayStatus == "RISK_REVIEW" &&
+                    item.ValidationId != null);
+
+            if (payment == null)
+            {
+                TempData["ErrorMessage"] = "This payment is no longer awaiting risk review.";
+                return RedirectToAction(nameof(ServiceRequests));
+            }
+
+            var request = payment.ServiceRequest;
+            var chargeLimit = request.FinalServiceCharge ?? request.ServiceCharge;
+            var alreadyPaid = await _context.Payments
+                .Where(item => item.ServiceRequestId == request.ServiceRequestId &&
+                               item.Status == PaymentStatus.Success)
+                .SumAsync(item => (decimal?)item.Amount) ?? 0m;
+
+            if (payment.CustomerId != request.ProductRegistration.CustomerId ||
+                request.Status is not (
+                    ServiceRequestStatus.Assigned or
+                    ServiceRequestStatus.InProgress or
+                    ServiceRequestStatus.Completed) ||
+                payment.Amount <= 0m ||
+                payment.Amount + alreadyPaid > chargeLimit)
+            {
+                TempData["ErrorMessage"] =
+                    "The payment no longer matches the active service request balance and cannot be approved.";
+                return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+            }
+
+            payment.Status = PaymentStatus.Success;
+            payment.GatewayStatus = "VALIDATED_MANUAL_REVIEW";
+            payment.PaidAt = DateTime.UtcNow;
+
+            _context.Notifications.Add(new Notification
+            {
+                UserId = payment.CustomerId,
+                Title = "Service payment approved",
+                Message = $"Your payment of BDT {payment.Amount:N2} for service request #{request.ServiceRequestId} was approved after administrator review.",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            _context.ServiceHistories.Add(new ServiceHistory
+            {
+                ServiceRequestId = request.ServiceRequestId,
+                PreviousStatus = request.Status,
+                NewStatus = request.Status,
+                UpdatedById = int.TryParse(
+                    _userManager.GetUserId(User), out var adminId) ? adminId : null,
+                Remarks = $"Administrator approved payment transaction {payment.TransactionId} after risk review.",
+                UpdatedAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Risk-reviewed payment approved and recorded.";
+            return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
+        }
+
+        // Rejects a gateway payment that an administrator does not approve after risk review.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectRiskPayment(int paymentId)
+        {
+            var payment = await _context.Payments
+                .Include(item => item.ServiceRequest)
+                    .ThenInclude(request => request.ProductRegistration)
+                .FirstOrDefaultAsync(item =>
+                    item.PaymentId == paymentId &&
+                    item.Status == PaymentStatus.Pending &&
+                    item.GatewayStatus == "RISK_REVIEW");
+
+            if (payment == null)
+            {
+                TempData["ErrorMessage"] = "This payment is no longer awaiting risk review.";
+                return RedirectToAction(nameof(ServiceRequests));
+            }
+
+            payment.Status = PaymentStatus.Failed;
+            payment.GatewayStatus = "RISK_REVIEW_REJECTED";
+
+            _context.Notifications.Add(new Notification
+            {
+                UserId = payment.CustomerId,
+                Title = "Service payment needs attention",
+                Message = $"Your payment attempt for service request #{payment.ServiceRequestId} was not approved after review. Please contact support or try another payment method.",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            _context.ServiceHistories.Add(new ServiceHistory
+            {
+                ServiceRequestId = payment.ServiceRequestId,
+                PreviousStatus = payment.ServiceRequest.Status,
+                NewStatus = payment.ServiceRequest.Status,
+                UpdatedById = int.TryParse(
+                    _userManager.GetUserId(User), out var adminId) ? adminId : null,
+                Remarks = $"Administrator rejected payment transaction {payment.TransactionId} after risk review.",
+                UpdatedAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Risk-reviewed payment rejected. The customer can retry payment.";
+            return RedirectToAction(nameof(Details), new { id = payment.ServiceRequestId });
+        }
+
         // Confirms cash received by an administrator for an active or completed request.
         [HttpPost]
         [ValidateAntiForgeryToken]
