@@ -490,6 +490,11 @@ namespace DWS.DataAccess.Migrations
 
                     b.HasIndex("ServiceRequestId");
 
+                    b.HasIndex("ServiceRequestId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Payments_ServiceRequestId_Pending")
+                        .HasFilter("[Status] = 1");
+
                     b.HasIndex("TransactionId")
                         .IsUnique();
 
