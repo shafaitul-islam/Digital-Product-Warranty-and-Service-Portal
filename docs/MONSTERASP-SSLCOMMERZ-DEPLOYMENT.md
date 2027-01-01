@@ -10,60 +10,61 @@ Sandbox credentials to collect real customer payments.
 
 ## 1. Confirm the hosted database schema
 
-The first MonsterASP database import for this site contained the original
-16 tables. The payment feature also needs:
+The hosted database was originally imported from an older DWS baseline. Keep the
+database backup/export and inspect the exact migration history before applying
+any schema changes.
 
-- `ServiceRequests.ServiceCharge`
-- The `Payments` table and its foreign keys/indexes
-- The `20261220160000_AddServicePayments` row in
-  `__EFMigrationsHistory`
-
-Before applying anything, open the database's **Run T-SQL** page and check:
+Run this query from MonsterASP **Run T-SQL**:
 
 ```sql
 SELECT MigrationId, ProductVersion
 FROM dbo.__EFMigrationsHistory
 ORDER BY MigrationId;
 
-SELECT OBJECT_ID(N'dbo.Payments', N'U') AS PaymentsTableObjectId;
-SELECT COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') AS ServiceChargeColumnLength;
+SELECT
+    OBJECT_ID(N'dbo.Payments', N'U') AS PaymentsTableObjectId,
+    COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') AS ServiceChargeLength,
+    COL_LENGTH(N'dbo.ServiceRequests', N'IsPhysicalDamage') AS IsPhysicalDamageLength,
+    COL_LENGTH(N'dbo.ServiceRequests', N'FinalServiceCharge') AS FinalServiceChargeLength;
 ```
 
-If the migration `20261220160000_AddServicePayments` is already recorded and
-the `Payments` table/column exist, skip this section.
+The current application expects all of the following:
 
-The hosted database's migration query showed this current baseline:
+- `dbo.Payments` table, with its customer/request foreign keys and indexes.
+- `ServiceRequests.ServiceCharge decimal(18,2) NOT NULL`.
+- `ServiceRequests.IsPhysicalDamage bit NOT NULL`.
+- `ServiceRequests.FinalServiceCharge decimal(18,2) NULL`.
 
-`20261111134538_InitialCreate` (EF Core ProductVersion `10.0.14`).
+The observed legacy hosted baseline was
+`20261111134538_InitialCreate` (EF Core ProductVersion `10.0.14`). The
+repository's checked-in migrations use `20261124121719_SeedCourses` as their
+baseline. Because those migration IDs differ, **do not run
+`dotnet ef database update` against this legacy hosted database until the
+baseline and existing schema have been reconciled**.
 
-The repository includes a guarded, transactional SQL script at
-`docs/sql/20261220160000_AddServicePayments_MonsterASP.sql`. It checks that
-the observed hosted baseline remains the latest migration before making
-changes. If the migration history differs, or the expected base tables/keys
-are not present, the script stops without changing the schema.
+For the known legacy baseline, the guarded SQL scripts in
+`docs/sql/` can bring the hosted schema forward. Run only missing migrations,
+in this exact order, and inspect each script's verification output before
+continuing:
 
-To apply it:
+1. `20261220160000_AddServicePayments_MonsterASP.sql` — expects the latest
+   migration to be `20261111134538_InitialCreate`; adds
+   `ServiceCharge` and the `Payments` table.
+2. `20261228170000_AddPhysicalDamageToServiceRequests_MonsterASP.sql` —
+   expects `20261220160000_AddServicePayments`; adds
+   `IsPhysicalDamage`.
+3. `20261228200000_AddFinalServiceCharge_MonsterASP.sql` — expects
+   `20261228170000_AddPhysicalDamageToServiceRequests`; adds
+   `FinalServiceCharge` and copies existing positive service charges into
+   it so older requests keep their current payable amount.
 
-1. Keep the original database export/backup. Do not delete it.
-2. Download the corrected SQL file from this branch.
-3. Open MonsterASP → **Databases** → the DWS database → **Import**.
-4. Upload the corrected SQL file and import that file only.
-5. Inspect the import detail log. On success, confirm the output shows
-   migration `20261220160000_AddServicePayments`, a non-null
-   `PaymentsTableObjectId`, and a `ServiceChargeColumnLength` of 9.
-6. Confirm the `Payments` table is listed in MonsterASP.
-
-The previous upload failed at the baseline check and reported zero rows
-imported, so it did not apply the payment schema. Leave that failed log for
-reference; do not re-run the old file.
-
-**Migration-history note:** this hosted database records `InitialCreate`,
-while the repository's current migration set contains `SeedCourses` as its
-baseline. The current web startup does not automatically call
-`Database.Migrate()`. Do not run EF migrations against this hosted database
-until the local and hosted migration baselines have been reconciled.
-
-
+Each script now checks the expected migration order and schema state and uses a
+transaction. If a script reports a different migration baseline, an existing
+column without its history row, or a mismatched column type, stop and inspect
+the database. Do not force an update by inserting migration-history rows
+manually. If the hosted database already has a later migration, skip the
+earlier script only after confirming that its schema and history row are both
+present.
 
 ## 2. Add the SSLCOMMERZ Sandbox environment variables
 
@@ -121,18 +122,31 @@ for a hosted site.
 
 ## 4. How the payment flow works
 
-1. Admin opens **Service Requests → Manage Request** and sets the service
-   charge for an individual request.
-2. A positive service charge must be between BDT 10.00 and BDT 500,000.00.
-3. The customer opens **Service Requests** and selects **Pay Now**.
-4. DWS creates a pending payment attempt and redirects the customer to the
-   SSLCOMMERZ Sandbox hosted checkout.
-5. SSLCOMMERZ calls the success/fail/cancel callback and may send an IPN.
-6. DWS calls the server-side transaction validation API and checks the
-   transaction ID, validation ID, amount, currency, payment status, and
-   request/customer relationship before marking the payment successful.
-7. Admin can assign/progress a chargeable request only after a successful
-   validated payment.
+1. Admin reviews the Pending request and assigns an active Service Staff
+   member. The request moves to **Assigned**.
+2. Service Staff inspects the product and submits an estimated service charge
+   from the staff portal. An active-warranty repair that is not physical damage
+   does not need a charge.
+3. For paid service, the customer opens **Service Requests** and pays the
+   estimate in full or in part using SSLCOMMERZ or cash.
+4. A positive estimate must be between BDT 10.00 and BDT 500,000.00. Service
+   Staff cannot move the request to **In Progress** until at least one full or
+   partial payment is verified. Warranty-covered service can proceed without
+   payment.
+5. SSLCOMMERZ calls the success/fail/cancel callback and may send an IPN. DWS
+   calls the server-side validation API and checks the transaction ID,
+   validation ID, amount, currency, payment status, and request/customer
+   relationship before marking the payment successful.
+6. Service Staff records the repair notes and moves the request from
+   **In Progress** to **Completed**.
+7. Admin reviews the actual repair and approves the final service charge. The
+   final amount can increase or decrease from the estimate, but cannot be
+   lower than the amount already paid.
+8. The customer pays any remaining balance. Cash payments are confirmed by
+   Admin only after the cash has actually been received.
+9. If SSLCOMMERZ returns `risk_level = 1`, the payment stays Pending. Admin
+   must check the transaction in the SSLCOMMERZ merchant panel before using
+   the risk-review approval or rejection controls in the request details page.
 
 The amount is reloaded from SQL Server; a value submitted by the browser is
 never trusted. Card details are entered on the hosted SSLCOMMERZ page and are
@@ -142,18 +156,22 @@ not stored by DWS.
 
 - [ ] HTTPS opens successfully at
       `https://dws-warranty-portal.tryasp.net`.
-- [ ] The hosted database has the `Payments` table and
-      `ServiceRequests.ServiceCharge` column.
+- [ ] The hosted database has the `Payments` table and all three
+      service-charge columns: `ServiceCharge`, `IsPhysicalDamage` and
+      `FinalServiceCharge`.
 - [ ] The four `SslCommerz__...` environment variables are present.
 - [ ] The website AppPool has been restarted.
 - [ ] The latest `DWS.Web.UI` build has been published.
-- [ ] Admin sets a test service charge (at least BDT 10.00) on a request.
-- [ ] The owning customer starts the payment and reaches the Sandbox checkout.
+- [ ] Admin assigns a Pending request to an active Service Staff member.
+- [ ] Service Staff submits a test estimate (at least BDT 10.00) for paid service.
+- [ ] The owning customer pays a full or partial amount and reaches the Sandbox checkout.
 - [ ] Use only the current test payment information in the official
       SSLCOMMERZ Sandbox documentation.
 - [ ] After the return/IPN, verify the payment row is `Success` only after
       server-side validation.
-- [ ] Confirm the customer sees `Paid` and Admin can assign the request.
+- [ ] Confirm paid requests cannot move to In Progress until a successful payment exists.
+- [ ] Service Staff completes the request; Admin approves the final charge; customer pays any remaining balance.
+- [ ] Verify a `risk_level = 1` payment remains Pending until Admin reviews and approves/rejects it.
 
 Official resources:
 
@@ -165,7 +183,7 @@ Official resources:
 | Symptom | Check |
 |---|---|
 | `Invalid object name 'Payments'` | Apply the EF migration in section 1. |
-| `Invalid column name 'ServiceCharge'` | Apply the EF migration in section 1. |
+| `Invalid column name 'ServiceCharge'`, `IsPhysicalDamage` or `FinalServiceCharge` | Inspect the migration history and apply the next guarded SQL migration in section 1. |
 | Sandbox credentials are not configured | Add `SslCommerz__StoreId` and `SslCommerz__StorePassword`. |
 | PublicBaseUrl error | Set `SslCommerz__PublicBaseUrl` to the exact public HTTPS URL. |
 | Session initiation fails | Confirm the Sandbox store is Active and the Store ID/Password pair matches. |
