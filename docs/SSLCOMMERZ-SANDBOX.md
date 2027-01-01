@@ -15,7 +15,8 @@ This integration is for the DWS ASP.NET Core MVC application and uses SSLCOMMERZ
 - After the repair is completed by Service Staff, Admin reviews the actual work and approves the final service charge. The final amount can be higher or lower than the estimate, but cannot be lower than the amount already paid.
 - The customer can then pay any remaining balance in full or in part.
 - A payment is marked successful only after the server calls the SSLCOMMERZ validation API and checks the transaction ID, amount, currency, customer/request relationship and validation status.
-- Failed and cancelled attempts remain in payment history. A risk_level = 1 transaction stays pending for Admin review; Admin must check the transaction in the SSLCOMMERZ merchant panel before approving or rejecting it. A customer can retry after the previous attempt is no longer pending.
+- Failed and cancelled attempts remain in payment history. Only one pending online/cash payment attempt is allowed for a service request at a time, including while a risk review is open.
+- A risk_level = 1 transaction stays pending for Admin review; Admin must check the transaction in the SSLCOMMERZ merchant panel before approving or rejecting it. The IPN endpoint acknowledges a flagged transaction after saving the review state so the gateway does not need to repeat the same notification.
 
 ## 1. Configure sandbox credentials
 
