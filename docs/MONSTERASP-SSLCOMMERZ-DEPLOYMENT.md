@@ -25,7 +25,13 @@ SELECT
     OBJECT_ID(N'dbo.Payments', N'U') AS PaymentsTableObjectId,
     COL_LENGTH(N'dbo.ServiceRequests', N'ServiceCharge') AS ServiceChargeLength,
     COL_LENGTH(N'dbo.ServiceRequests', N'IsPhysicalDamage') AS IsPhysicalDamageLength,
-    COL_LENGTH(N'dbo.ServiceRequests', N'FinalServiceCharge') AS FinalServiceChargeLength;
+    COL_LENGTH(N'dbo.ServiceRequests', N'FinalServiceCharge') AS FinalServiceChargeLength,
+    CASE WHEN EXISTS (
+        SELECT 1 FROM sys.indexes
+        WHERE object_id = OBJECT_ID(N'dbo.Payments')
+          AND name = N'IX_Payments_ServiceRequestId_Pending'
+          AND is_unique = 1 AND has_filter = 1
+    ) THEN 1 ELSE 0 END AS SinglePendingPaymentIndexPresent;
 ```
 
 The current application expects all of the following:
@@ -34,6 +40,7 @@ The current application expects all of the following:
 - `ServiceRequests.ServiceCharge decimal(18,2) NOT NULL`.
 - `ServiceRequests.IsPhysicalDamage bit NOT NULL`.
 - `ServiceRequests.FinalServiceCharge decimal(18,2) NULL`.
+- Unique filtered index `IX_Payments_ServiceRequestId_Pending`, which enforces at most one Pending payment attempt per request.
 
 The observed legacy hosted baseline was
 `20261111134538_InitialCreate` (EF Core ProductVersion `10.0.14`). The
@@ -57,14 +64,19 @@ continuing:
    `20261228170000_AddPhysicalDamageToServiceRequests`; adds
    `FinalServiceCharge` and copies existing positive service charges into
    it so older requests keep their current payable amount.
+4. `20270101000000_EnforceSinglePendingPaymentPerRequest_MonsterASP.sql` —
+   expects `20261228200000_AddFinalServiceCharge`; adds the unique filtered
+   index that prevents concurrent online/cash payment attempts from creating
+   more than one Pending payment for a request. It stops if duplicate Pending
+   rows already exist; review them manually rather than deleting payment history.
 
-Each script now checks the expected migration order and schema state and uses a
-transaction. If a script reports a different migration baseline, an existing
-column without its history row, or a mismatched column type, stop and inspect
-the database. Do not force an update by inserting migration-history rows
-manually. If the hosted database already has a later migration, skip the
-earlier script only after confirming that its schema and history row are both
-present.
+Each script checks the expected migration order and schema state and uses a
+transaction. If a script reports a different migration baseline, a missing
+history/schema object, duplicate Pending payments or a mismatched column type,
+stop and inspect the database. Do not force an update by inserting
+migration-history rows manually. If the hosted database already has a later
+migration, skip the earlier script only after confirming that its schema and
+history row are both present.
 
 ## 2. Add the SSLCOMMERZ Sandbox environment variables
 
@@ -156,9 +168,9 @@ not stored by DWS.
 
 - [ ] HTTPS opens successfully at
       `https://dws-warranty-portal.tryasp.net`.
-- [ ] The hosted database has the `Payments` table and all three
-      service-charge columns: `ServiceCharge`, `IsPhysicalDamage` and
-      `FinalServiceCharge`.
+- [ ] The hosted database has the `Payments` table, all three
+      service-charge columns (`ServiceCharge`, `IsPhysicalDamage`,
+      `FinalServiceCharge`) and the unique pending-payment index.
 - [ ] The four `SslCommerz__...` environment variables are present.
 - [ ] The website AppPool has been restarted.
 - [ ] The latest `DWS.Web.UI` build has been published.
@@ -172,6 +184,8 @@ not stored by DWS.
 - [ ] Confirm paid requests cannot move to In Progress until a successful payment exists.
 - [ ] Service Staff completes the request; Admin approves the final charge; customer pays any remaining balance.
 - [ ] Verify a `risk_level = 1` payment remains Pending until Admin reviews and approves/rejects it.
+- [ ] Start two payment attempts for the same request at nearly the same time. Confirm only one Pending row can be created.
+- [ ] Confirm an IPN status of `VALIDATED` is processed like `VALID`, and a risk-reviewed IPN is acknowledged without being marked Success.
 
 Official resources:
 
@@ -184,6 +198,8 @@ Official resources:
 |---|---|
 | `Invalid object name 'Payments'` | Apply the EF migration in section 1. |
 | `Invalid column name 'ServiceCharge'`, `IsPhysicalDamage` or `FinalServiceCharge` | Inspect the migration history and apply the next guarded SQL migration in section 1. |
+| Pending payment unique-index migration reports duplicate rows | Review each request with multiple Pending payments, reconcile with SSLCOMMERZ/cash records, close only confirmed terminal attempts, and rerun the script. Do not delete payment history. |
+| Only one payment can be started for a service request | Continue or resolve the existing Pending attempt first. The database enforces this rule to avoid duplicate checkout sessions. |
 | Sandbox credentials are not configured | Add `SslCommerz__StoreId` and `SslCommerz__StorePassword`. |
 | PublicBaseUrl error | Set `SslCommerz__PublicBaseUrl` to the exact public HTTPS URL. |
 | Session initiation fails | Confirm the Sandbox store is Active and the Store ID/Password pair matches. |
