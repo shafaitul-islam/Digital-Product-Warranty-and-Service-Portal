@@ -362,6 +362,13 @@ namespace DWS.Web.UI.Controllers
         public async Task<IActionResult> CreateProduct(
             CreateProductViewModel model)
         {
+            // Product prices are stored in decimal(18,2).
+            if (!MoneyRules.HasAtMostTwoDecimalPlaces(model.Price))
+            {
+                ModelState.AddModelError(nameof(model.Price),
+                    "Enter a product price with no more than two decimal places.");
+            }
+
             // Checks the form before saving the product.
             if (!ModelState.IsValid)
             {
@@ -1009,6 +1016,20 @@ namespace DWS.Web.UI.Controllers
                 return View(model);
             }
 
+            if (model.StartDate.Date < registration.PurchaseDate.Date)
+            {
+                ModelState.AddModelError(nameof(model.StartDate),
+                    "Warranty start date cannot be before the product purchase date.");
+                return View(model);
+            }
+
+            if (model.StartDate.Date > DateTime.UtcNow.Date)
+            {
+                ModelState.AddModelError(nameof(model.StartDate),
+                    "Warranty start date cannot be in the future.");
+                return View(model);
+            }
+
             var warrantyExists = await _context.Warranties.AnyAsync(item =>
                 item.ProductRegistrationId == model.ProductRegistrationId);
 
@@ -1650,6 +1671,13 @@ namespace DWS.Web.UI.Controllers
         // Handles the product update form.
         public async Task<IActionResult> EditProduct(EditProductViewModel model)
         {
+            // Product prices are stored in decimal(18,2).
+            if (!MoneyRules.HasAtMostTwoDecimalPlaces(model.Price))
+            {
+                ModelState.AddModelError(nameof(model.Price),
+                    "Enter a product price with no more than two decimal places.");
+            }
+
             if (!ModelState.IsValid)
             {
                 await PopulateProductOptionsAsync(model);
