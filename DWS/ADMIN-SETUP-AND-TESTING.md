@@ -8,10 +8,11 @@ For a **new, empty development database**:
 2. Execute the repository's current `DatabaseSetup.sql` script once.
 3. Confirm that `Payments`, `ServiceRequests` (including `IsPhysicalDamage`, `ServiceCharge` and `FinalServiceCharge`) and `__EFMigrationsHistory` exist before starting the web app.
 
-The current script creates the latest schema and records all four checked-in migrations:
+The current script creates the latest schema and records all five checked-in migrations:
 `20261124121719_SeedCourses`, `20261220160000_AddServicePayments`,
-`20261228170000_AddPhysicalDamageToServiceRequests` and
-`20261228200000_AddFinalServiceCharge`.
+`20261228170000_AddPhysicalDamageToServiceRequests`,
+`20261228200000_AddFinalServiceCharge` and
+`20270101000000_EnforceSinglePendingPaymentPerRequest`.
 
 For an existing local database, back it up first and apply pending migrations from the repository root:
 
