@@ -34,6 +34,24 @@ public sealed class WarrantyVerificationFacadeTests
     }
 
     [Fact]
+    public async Task VerifyAsync_AcceptsUppercaseToken()
+    {
+        var today = DateTime.UtcNow.Date;
+        await using var context = await CreateContextAsync(
+            isActive: true,
+            registrationStatus: RegistrationStatus.Approved,
+            startDate: today.AddDays(-1),
+            endDate: today.AddDays(30));
+
+        var result = await new WarrantyVerificationFacade(context)
+            .VerifyAsync(TestToken.ToUpperInvariant());
+
+        Assert.NotNull(result);
+        Assert.True(result.IsValid);
+        Assert.Equal("Valid", result.Status);
+    }
+
+    [Fact]
     public async Task VerifyAsync_ReturnsDisabled_WhenWarrantyIsInactive()
     {
         var today = DateTime.UtcNow.Date;
@@ -137,7 +155,7 @@ public sealed class WarrantyVerificationFacadeTests
         Assert.Null(result);
     }
 
-    private const string TestToken = "11111111111111111111111111111111";
+    private const string TestToken = "abcdefabcdefabcdefabcdefabcdefab";
 
     // Creates a small in-memory database for each test.
     private static async Task<ApplicationDbContext> CreateContextAsync(
