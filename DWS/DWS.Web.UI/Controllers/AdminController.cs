@@ -751,6 +751,21 @@ namespace DWS.Web.UI.Controllers
                 }
             }
 
+            if (user.IsActive && roles.Contains(UserRoles.ServiceStaff))
+            {
+                var hasOpenAssignments = await _context.ServiceRequests.AnyAsync(request =>
+                    request.AssignedStaffId == user.Id &&
+                    (request.Status == ServiceRequestStatus.Assigned ||
+                     request.Status == ServiceRequestStatus.InProgress));
+
+                if (hasOpenAssignments)
+                {
+                    TempData["ErrorMessage"] =
+                        "This service staff member has open requests. Reassign or complete those requests before deactivating the account.";
+                    return RedirectToAction(nameof(Users));
+                }
+            }
+
             user.IsActive = !user.IsActive;
             var updateResult = await _userManager.UpdateAsync(user);
             if (!updateResult.Succeeded)
@@ -1072,6 +1087,7 @@ namespace DWS.Web.UI.Controllers
         public async Task<IActionResult> UpdateServiceRequest(int id)
         {
             var request = await _context.ServiceRequests
+                .Include(item => item.AssignedStaff)
                 .FirstOrDefaultAsync(item => item.ServiceRequestId == id);
 
             if (request == null)
@@ -1085,9 +1101,11 @@ namespace DWS.Web.UI.Controllers
                 Status = request.Status,
                 IsPhysicalDamage = request.IsPhysicalDamage,
                 AssignedStaffId = request.AssignedStaffId,
+                AssignedStaffName = request.AssignedStaff != null
+                    ? request.AssignedStaff.FullName + " (" + request.AssignedStaff.Email + ")"
+                    : "Not Assigned",
                 AdminRemarks = request.AdminRemarks,
-                StaffNotes = request.StaffNotes,
-                StaffMembers = await GetStaffOptionsAsync()
+                StaffMembers = await GetStaffOptionsAsync(request.AssignedStaffId)
             };
 
             return View(model);
@@ -1099,7 +1117,7 @@ namespace DWS.Web.UI.Controllers
         // Saves the service request changes.
         public async Task<IActionResult> UpdateServiceRequest(UpdateServiceRequestViewModel model)
         {
-            model.StaffMembers = await GetStaffOptionsAsync();
+            model.StaffMembers = await GetStaffOptionsAsync(model.AssignedStaffId);
 
             if (!ModelState.IsValid ||
                 !Enum.IsDefined(typeof(ServiceRequestStatus), model.Status))
@@ -1108,6 +1126,7 @@ namespace DWS.Web.UI.Controllers
             }
 
             var request = await _context.ServiceRequests
+                .Include(item => item.AssignedStaff)
                 .FirstOrDefaultAsync(item =>
                     item.ServiceRequestId == model.ServiceRequestId);
 
@@ -1115,6 +1134,11 @@ namespace DWS.Web.UI.Controllers
             {
                 return NotFound();
             }
+
+            model.StaffMembers = await GetStaffOptionsAsync(request.AssignedStaffId);
+            model.AssignedStaffName = request.AssignedStaff != null
+                ? request.AssignedStaff.FullName + " (" + request.AssignedStaff.Email + ")"
+                : "Not Assigned";
 
             // In Progress and Completed are controlled by the assigned service staff.
             var staffControlsCurrentStatus = request.Status is
@@ -1131,6 +1155,50 @@ namespace DWS.Web.UI.Controllers
                 ModelState.AddModelError(nameof(model.Status),
                     "Admins can manage Pending and Assigned requests. Only the assigned service staff can move work to In Progress or Completed.");
                 return View(model);
+            }
+
+            // Do not change ownership after the service staff has started or completed the work.
+            if (staffControlsCurrentStatus &&
+                model.AssignedStaffId != request.AssignedStaffId)
+            {
+                ModelState.AddModelError(nameof(model.AssignedStaffId),
+                    "The assigned service staff cannot be changed after work has started.");
+                return View(model);
+            }
+
+            // Do not reject or cancel requests while payment attempts are pending or successful.
+            if (request.Status != model.Status &&
+                (model.Status is ServiceRequestStatus.Rejected or ServiceRequestStatus.Cancelled))
+            {
+                var hasFinancialActivity = await _context.Payments.AnyAsync(payment =>
+                    payment.ServiceRequestId == request.ServiceRequestId &&
+                    (payment.Status == PaymentStatus.Pending ||
+                     payment.Status == PaymentStatus.Success));
+
+                if (hasFinancialActivity)
+                {
+                    ModelState.AddModelError(nameof(model.Status),
+                        "This request has a pending or successful payment. Resolve the payment before rejecting or cancelling the request.");
+                    return View(model);
+                }
+            }
+
+            // Changing physical-damage classification after an estimate or payment could invalidate the charge.
+            if (model.IsPhysicalDamage != request.IsPhysicalDamage)
+            {
+                var classificationIsLocked = request.ServiceCharge > 0m ||
+                    request.FinalServiceCharge.HasValue ||
+                    await _context.Payments.AnyAsync(payment =>
+                        payment.ServiceRequestId == request.ServiceRequestId &&
+                        (payment.Status == PaymentStatus.Pending ||
+                         payment.Status == PaymentStatus.Success));
+
+                if (classificationIsLocked)
+                {
+                    ModelState.AddModelError(nameof(model.IsPhysicalDamage),
+                        "Physical-damage classification cannot be changed after an estimate or payment attempt has been recorded.");
+                    return View(model);
+                }
             }
 
             var today = DateTime.UtcNow.Date;
@@ -1175,7 +1243,6 @@ namespace DWS.Web.UI.Controllers
             request.IsPhysicalDamage = model.IsPhysicalDamage;
             request.Status = model.Status;
             request.AdminRemarks = model.AdminRemarks?.Trim();
-            request.StaffNotes = model.StaffNotes?.Trim();
 
             if (model.AssignedStaffId.HasValue)
             {
@@ -1293,8 +1360,36 @@ namespace DWS.Web.UI.Controllers
             }
 
             request.FinalServiceCharge = finalServiceCharge;
+
+            var registration = await _context.ProductRegistrations
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item =>
+                    item.ProductRegistrationId == request.ProductRegistrationId);
+
+            if (registration != null)
+            {
+                _context.ServiceHistories.Add(new ServiceHistory
+                {
+                    ServiceRequestId = request.ServiceRequestId,
+                    PreviousStatus = ServiceRequestStatus.Completed,
+                    NewStatus = ServiceRequestStatus.Completed,
+                    UpdatedById = int.TryParse(
+                        _userManager.GetUserId(User), out var adminId) ? adminId : null,
+                    Remarks = $"Admin approved the final service charge: BDT {finalServiceCharge:N2}.",
+                    UpdatedAt = DateTime.UtcNow
+                });
+
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = registration.CustomerId,
+                    Title = "Final service charge approved",
+                    Message = $"The final service charge for request #{request.ServiceRequestId} is BDT {finalServiceCharge:N2}. Any remaining balance can now be paid from your Service Requests page.",
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
             await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = "Final service charge approved. The customer can pay the remaining balance.";
+            TempData["SuccessMessage"] = "Final service charge approved. The customer has been notified.";
             return RedirectToAction(nameof(Details), new { id = serviceRequestId });
         }
 
@@ -1349,12 +1444,13 @@ namespace DWS.Web.UI.Controllers
         }
 
         // Loads service staff for the assignment list.
-        private async Task<List<SelectListItem>> GetStaffOptionsAsync()
+        private async Task<List<SelectListItem>> GetStaffOptionsAsync(
+            int? currentStaffId = null)
         {
             var staffMembers = await _userManager.GetUsersInRoleAsync(UserRoles.ServiceStaff);
 
             return staffMembers
-                .Where(staff => staff.IsActive)
+                .Where(staff => staff.IsActive || staff.Id == currentStaffId)
                 .OrderBy(staff => staff.FullName)
                 .Select(staff => new SelectListItem
                 {
