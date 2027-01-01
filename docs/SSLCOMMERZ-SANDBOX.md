@@ -7,13 +7,15 @@ This integration is for the DWS ASP.NET Core MVC application and uses SSLCOMMERZ
 
 ## Payment rule
 
-- The customer pays only for an individual service request.
-- Admin sets that request's service charge in **Admin > Service Requests > Manage Request**.
-- A charge of BDT 0 means no payment is required. A non-zero charge must be at least BDT 10.00 and no more than BDT 500,000.00, matching the documented SSLCOMMERZ transaction range.
-- A request with a positive charge cannot be assigned to a technician or moved to In Progress/Completed until a successful payment has been validated.
-- A customer can pay only for their own service request.
-- A payment is marked successful only after the server calls the SSLCOMMERZ validation API and checks the transaction ID, amount, currency and validation status.
-- Failed and cancelled attempts remain in payment history. A customer may start another attempt after the previous attempt is no longer pending.
+- The customer pays only for their own service request.
+- Admin reviews the request and assigns an active Service Staff member. The request moves to **Assigned** before the technician starts work.
+- Service Staff inspects the product and submits the estimated service charge from the staff portal. This is an estimate, not the final charge.
+- A charge of BDT 0 means no payment is required (for an eligible active-warranty repair). A non-zero estimate must be at least BDT 10.00 and no more than BDT 500,000.00.
+- For paid service, Service Staff cannot move the request to **In Progress** until the customer has made at least one verified full or partial payment against the estimate. Warranty-covered service can proceed without payment.
+- After the repair is completed by Service Staff, Admin reviews the actual work and approves the final service charge. The final amount can be higher or lower than the estimate, but cannot be lower than the amount already paid.
+- The customer can then pay any remaining balance in full or in part.
+- A payment is marked successful only after the server calls the SSLCOMMERZ validation API and checks the transaction ID, amount, currency, customer/request relationship and validation status.
+- Failed and cancelled attempts remain in payment history. A risk_level = 1 transaction stays pending for Admin review; Admin must check the transaction in the SSLCOMMERZ merchant panel before approving or rejecting it. A customer can retry after the previous attempt is no longer pending.
 
 ## 1. Configure sandbox credentials
 
@@ -37,7 +39,7 @@ The service-payment migration is included in this branch. Apply it with:
 
     dotnet ef database update --project DWS/DWS.DataAccess --startup-project DWS/DWS.Web.UI
 
-This adds the ServiceCharge column to ServiceRequests and creates the Payments table. Do not create another migration for the same changes.
+This applies all pending migrations in the local DWS database, including the service estimate, Payments table, physical-damage flag and final-charge column. Do not create another migration for these existing changes. For a brand-new empty database, use the current root DatabaseSetup.sql script instead.
 
 If the dotnet ef command is unavailable, install the EF CLI tool:
 
@@ -70,15 +72,16 @@ The callback URLs are also sent with every payment-session request.
 
 ## 4. Test the complete flow
 
-1. Sign in as Admin.
-2. Open a service request and select **Manage Request**.
-3. Enter a service charge greater than zero. Keep the request status as Pending and save.
-4. Sign in as the Customer who owns that request.
-5. Open **Service Requests** and select **Pay Now** for that specific request.
-6. Enter billing address, city, post code and mobile number.
-7. Complete the payment on the SSLCOMMERZ sandbox hosted page using the test payment information currently published in the official SSLCOMMERZ sandbox documentation.
-8. Return to DWS. The Payment row should be Success only after server-side validation succeeds.
-9. Admin can now assign the request to an active Service Staff member.
+1. Sign in as Admin, open a Pending service request, assign an active Service Staff member and set the status to **Assigned**.
+2. Sign in as that Service Staff member and open the assigned request.
+3. Inspect the product and submit an estimated service charge. For an active-warranty repair that is not physical damage, no estimate/payment is required.
+4. Sign in as the owning Customer and open **Service Requests**. For a paid service, use **Pay Partial / Full Online** and enter the billing address, city, post code and mobile number.
+5. Complete the payment on the SSLCOMMERZ sandbox hosted page using the test payment information currently published in the official SSLCOMMERZ sandbox documentation.
+6. Return to DWS and confirm the Payment row is Success only after server-side validation. A paid request should now allow Service Staff to move it to **In Progress**.
+7. As Service Staff, add work notes and move the request from In Progress to **Completed**.
+8. As Admin, open the completed request and approve the final service charge. The final amount cannot be lower than the amount already paid.
+9. As Customer, pay any remaining balance in full or in part. Confirm cash payments from Admin only after cash has actually been received.
+10. For any flagged risk_level = 1 transaction, verify the Admin risk-review controls and do not approve it without checking the transaction in the SSLCOMMERZ merchant panel.
 
 Official documentation:
 - https://developer.sslcommerz.com/doc/v4/
