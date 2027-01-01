@@ -179,6 +179,9 @@ CREATE TABLE [ServiceRequests] (
     [IssueDescription] nvarchar(2000) NOT NULL,
     [RequestDate] datetime2 NOT NULL,
     [Status] int NOT NULL DEFAULT 1,
+    [IsPhysicalDamage] bit NOT NULL DEFAULT CAST(0 AS bit),
+    [ServiceCharge] decimal(18,2) NOT NULL DEFAULT 0,
+    [FinalServiceCharge] decimal(18,2) NULL,
     [CustomerNotes] nvarchar(1000) NULL,
     [AssignedStaffId] int NULL,
     [AssignedById] int NULL,
@@ -190,6 +193,28 @@ CREATE TABLE [ServiceRequests] (
     CONSTRAINT [FK_ServiceRequests_AspNetUsers_AssignedById] FOREIGN KEY ([AssignedById]) REFERENCES [AspNetUsers] ([Id]),
     CONSTRAINT [FK_ServiceRequests_AspNetUsers_AssignedStaffId] FOREIGN KEY ([AssignedStaffId]) REFERENCES [AspNetUsers] ([Id]),
     CONSTRAINT [FK_ServiceRequests_ProductRegistrations_ProductRegistrationId] FOREIGN KEY ([ProductRegistrationId]) REFERENCES [ProductRegistrations] ([ProductRegistrationId])
+);
+
+-- Stores each online or cash payment attempt for a service request.
+CREATE TABLE [Payments] (
+    [PaymentId] int NOT NULL IDENTITY,
+    [ServiceRequestId] int NOT NULL,
+    [CustomerId] int NOT NULL,
+    [Amount] decimal(18,2) NOT NULL,
+    [Currency] nvarchar(3) NOT NULL,
+    [TransactionId] nvarchar(30) NOT NULL,
+    [SessionKey] nvarchar(100) NULL,
+    [GatewayPageUrl] nvarchar(500) NULL,
+    [ValidationId] nvarchar(100) NULL,
+    [BankTransactionId] nvarchar(100) NULL,
+    [CardType] nvarchar(100) NULL,
+    [GatewayStatus] nvarchar(30) NULL,
+    [Status] int NOT NULL DEFAULT 1,
+    [CreatedAt] datetime2 NOT NULL,
+    [PaidAt] datetime2 NULL,
+    CONSTRAINT [PK_Payments] PRIMARY KEY ([PaymentId]),
+    CONSTRAINT [FK_Payments_AspNetUsers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_Payments_ServiceRequests_ServiceRequestId] FOREIGN KEY ([ServiceRequestId]) REFERENCES [ServiceRequests] ([ServiceRequestId]) ON DELETE NO ACTION
 );
 
 -- Stores warranty dates and QR code details for approved products.
@@ -292,6 +317,18 @@ CREATE INDEX [IX_ServiceHistories_UpdatedById] ON [ServiceHistories] ([UpdatedBy
 
 -- Adds an index to make data searches faster.
 
+CREATE INDEX [IX_Payments_CustomerId] ON [Payments] ([CustomerId]);
+
+-- Adds an index to make data searches faster.
+
+CREATE INDEX [IX_Payments_ServiceRequestId] ON [Payments] ([ServiceRequestId]);
+
+-- Prevents duplicate transaction IDs.
+
+CREATE UNIQUE INDEX [IX_Payments_TransactionId] ON [Payments] ([TransactionId]);
+
+-- Adds an index to make data searches faster.
+
 CREATE INDEX [IX_ServiceRequests_AssignedById] ON [ServiceRequests] ([AssignedById]);
 
 -- Adds an index to make data searches faster.
@@ -310,9 +347,13 @@ CREATE UNIQUE INDEX [IX_Warranties_ProductRegistrationId] ON [Warranties] ([Prod
 
 CREATE UNIQUE INDEX [IX_Warranties_QrCodeToken] ON [Warranties] ([QrCodeToken]);
 
--- Saves the current database migration version.
+-- Records every EF Core migration represented by this complete database setup.
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20261124121719_SeedCourses', N'10.0.14');
+VALUES
+    (N'20261124121719_SeedCourses', N'10.0.14'),
+    (N'20261220160000_AddServicePayments', N'10.0.16'),
+    (N'20261228170000_AddPhysicalDamageToServiceRequests', N'10.0.16'),
+    (N'20261228200000_AddFinalServiceCharge', N'10.0.16');
 
 COMMIT;
 GO
