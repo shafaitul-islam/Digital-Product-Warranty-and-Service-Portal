@@ -475,7 +475,11 @@ public class PaymentController : Controller
         // SSLCOMMERZ instructs merchants to hold transactions with risk_level = 1 for review.
         if (validation.RiskLevel == "1")
         {
+            // Keep the attempt pending until an administrator reviews the provider transaction.
             payment.GatewayStatus = "RISK_REVIEW";
+            payment.ValidationId = validation.ValidationId;
+            payment.BankTransactionId = validation.BankTransactionId;
+            payment.CardType = validation.CardType;
             await _context.SaveChangesAsync();
             _logger.LogWarning(
                 "Transaction {TransactionId} requires manual risk review.",
