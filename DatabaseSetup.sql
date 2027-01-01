@@ -351,7 +351,7 @@ CREATE UNIQUE INDEX [IX_Warranties_QrCodeToken] ON [Warranties] ([QrCodeToken]);
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES
     (N'20261124121719_SeedCourses', N'10.0.14'),
-    (N'20261220160000_AddServicePayments', N'10.0.16'),
+    (N'20261220160000_AddServicePayments', N'10.0.14'),
     (N'20261228170000_AddPhysicalDamageToServiceRequests', N'10.0.16'),
     (N'20261228200000_AddFinalServiceCharge', N'10.0.16');
 
