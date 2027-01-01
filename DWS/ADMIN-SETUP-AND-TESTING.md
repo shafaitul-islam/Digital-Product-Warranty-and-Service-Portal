@@ -2,16 +2,25 @@
 
 ## Database setup
 
-For a new development database:
+For a **new, empty development database**:
 
-1. In SQL Server Management Studio, create a database named `DigitalProductWarrantyPortalDb`.
-2. Open the repository's `DatabaseSetup.sql` file.
-3. Select `DigitalProductWarrantyPortalDb` as the active database and execute the script.
-4. Confirm that the application tables and `__EFMigrationsHistory` exist before starting the web app.
+1. In SQL Server Management Studio, create `DigitalProductWarrantyPortalDb`.
+2. Execute the repository's current `DatabaseSetup.sql` script once.
+3. Confirm that `Payments`, `ServiceRequests` (including `IsPhysicalDamage`, `ServiceCharge` and `FinalServiceCharge`) and `__EFMigrationsHistory` exist before starting the web app.
 
-The SQL script records migration `20261124121719_SeedCourses`, which is the migration included in the DataAccess project.
+The current script creates the latest schema and records all four checked-in migrations:
+`20261124121719_SeedCourses`, `20261220160000_AddServicePayments`,
+`20261228170000_AddPhysicalDamageToServiceRequests` and
+`20261228200000_AddFinalServiceCharge`.
 
-**Do not run the setup script again on an existing DWS database.** A database created by an older version of the script may contain migration ID `20261111134538_InitialCreate`. Back up the database and compare its schema with the checked-in migration before running any EF Core migration commands. Do not replace migration IDs or rerun the setup script without confirming that the database schema matches the migration.
+For an existing local database, back it up first and apply pending migrations from the repository root:
+
+```powershell
+dotnet restore .\DWS\DWS.slnx
+dotnet ef database update --project .\DWS\DWS.DataAccess --startup-project .\DWS\DWS.Web.UI
+```
+
+**Do not run `DatabaseSetup.sql` against an existing DWS database.** Some deployed databases were created from the earlier `20261111134538_InitialCreate` baseline, while the checked-in migration set uses `SeedCourses`. Compare the schema and `__EFMigrationsHistory` before applying EF migrations to such a database. Do not replace migration IDs or manually mark a migration as applied unless its complete schema is already present.
 
 For local development, the website and API read the connection string from their respective `appsettings.Development.json` files. For deployment, use the `ConnectionStrings__DefaultConnection` environment variable or a protected secret store.
 
@@ -82,7 +91,7 @@ Run these checks against the local development instance and record the actual re
 5. Remove the Admin role from a test administrator. The old role cookie must no longer authorize Admin requests.
 6. Create, edit and delete a test Product. A Product with registrations must not be deletable.
 7. Create, edit and deactivate a Brand and Category.
-8. Create a Service Staff account. Assign it to a Service Request and update the status. Verify the ServiceHistory row and user notifications.
+8. Create and activate a Service Staff account. As Admin, assign it to a Pending request and set the status to Assigned. As Service Staff, inspect the product and submit an estimate. For paid service, verify the customer can pay in full or in part and that the request cannot move to In Progress until a successful payment is recorded. Complete the request as Service Staff, then approve the final charge as Admin. Verify the status/estimate/approval history and customer notifications.
 9. Approve and reject pending Product Registrations. Verify the reviewer/date/remarks and notification rows.
 10. Issue a Warranty only for an approved registration. Verify duplicate issuance is prevented, the end date is calculated, and activation changes work.
 11. Open Admin > Warranty Management. Scan a QR code and confirm the correct product and warranty details are displayed.
@@ -90,6 +99,8 @@ Run these checks against the local development instance and record the actual re
 13. Search users and products, edit the signed-in profile, change the password, open Notifications, view Reports/Settings, and download the CSV report.
 14. Verify every POST action rejects a request without a valid anti-forgery token.
 15. Verify that public warranty verification returns HTTP 429 when the rate limit is exceeded.
+16. Simulate a gateway payment with `risk_level = 1`. Confirm the payment stays Pending, the Customer sees an administrator-review message, and Admin can approve or reject it only after reviewing the provider transaction reference.
+17. Confirm Admin cannot change an assigned technician after work has started, change physical-damage classification after an estimate/payment, deactivate staff with open requests, or reject/cancel a request while a payment is pending/successful.
 
 ## Release gate
 
