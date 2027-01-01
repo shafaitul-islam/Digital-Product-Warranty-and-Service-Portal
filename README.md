@@ -34,7 +34,7 @@ For a **new, empty development database**:
 1. Create a database named `DigitalProductWarrantyPortalDb` in SQL Server Management Studio.
 2. Execute the repository's current `DatabaseSetup.sql` script once.
 
-The script creates the current DWS schema, including service payments, physical-damage classification and final service charges. It also records all four checked-in EF Core migrations in `__EFMigrationsHistory`. The application creates the Admin, Customer and Service Staff roles at startup.
+The script creates the current DWS schema, including service payments, physical-damage classification, final service charges and the filtered unique index that allows only one pending payment per service request. It records all five checked-in EF Core migrations in `__EFMigrationsHistory`. The application creates the Admin, Customer and Service Staff roles at startup.
 
 For an existing database that was originally created from an earlier DWS schema, back it up first and use EF Core migrations from the repository root:
 
