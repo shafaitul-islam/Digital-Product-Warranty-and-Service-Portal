@@ -30,6 +30,11 @@ public class ServiceStaffRequestDetailsViewModel
     public DateTime? WarrantyStartDate { get; set; }
     public DateTime? WarrantyEndDate { get; set; }
     public bool HasActiveWarranty { get; set; }
+    public bool IsPhysicalDamage { get; set; }
+    public decimal ServiceCharge { get; set; }
+    public decimal? FinalServiceCharge { get; set; }
+    public decimal TotalPaid { get; set; }
+    public decimal RemainingAmount { get; set;}
 
     public List<ServiceStaffHistoryItemViewModel> History { get; set; } = new();
 }
