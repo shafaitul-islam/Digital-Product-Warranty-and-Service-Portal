@@ -1116,6 +1116,23 @@ namespace DWS.Web.UI.Controllers
                 return NotFound();
             }
 
+            // In Progress and Completed are controlled by the assigned service staff.
+            var staffControlsCurrentStatus = request.Status is
+                ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed;
+            var adminCanSetStatus = model.Status is
+                ServiceRequestStatus.Pending or
+                ServiceRequestStatus.Assigned or
+                ServiceRequestStatus.Rejected or
+                ServiceRequestStatus.Cancelled;
+
+            if ((staffControlsCurrentStatus && model.Status != request.Status) ||
+                (!staffControlsCurrentStatus && !adminCanSetStatus))
+            {
+                ModelState.AddModelError(nameof(model.Status),
+                    "Admins can manage Pending and Assigned requests. Only the assigned service staff can move work to In Progress or Completed.");
+                return View(model);
+            }
+
             var today = DateTime.UtcNow.Date;
             var hasActiveWarranty = await _context.Warranties.AnyAsync(warranty =>
                 warranty.ProductRegistrationId == request.ProductRegistrationId &&
@@ -1139,13 +1156,11 @@ namespace DWS.Web.UI.Controllers
                 }
             }
 
-            if ((model.Status is ServiceRequestStatus.Assigned
-                or ServiceRequestStatus.InProgress
-                or ServiceRequestStatus.Completed)
-                && !model.AssignedStaffId.HasValue)
+            if (model.Status == ServiceRequestStatus.Assigned &&
+                !model.AssignedStaffId.HasValue)
             {
                 ModelState.AddModelError(nameof(model.AssignedStaffId),
-                    "Assign an active service staff member before moving this request to Assigned, In Progress or Completed.");
+                    "Assign an active service staff member before moving this request to Assigned.");
                 return View(model);
             }
 
@@ -1179,10 +1194,6 @@ namespace DWS.Web.UI.Controllers
                 request.AssignedById = null;
                 request.AssignedAt = null;
             }
-
-            request.CompletedAt = model.Status == ServiceRequestStatus.Completed
-                ? request.CompletedAt ?? DateTime.UtcNow
-                : null;
 
             var assignmentChanged = previousStaffId != request.AssignedStaffId;
             if (previousStatus != request.Status || assignmentChanged)
@@ -1232,66 +1243,6 @@ namespace DWS.Web.UI.Controllers
 
             TempData["SuccessMessage"] = "Service request updated successfully.";
             return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
-        }
-
-        // Sets an estimated service charge after the service has been completed.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SetServiceCharge(int serviceRequestId, decimal serviceCharge)
-        {
-            var request = await _context.ServiceRequests
-                .FirstOrDefaultAsync(item => item.ServiceRequestId == serviceRequestId);
-
-            if (request == null) return NotFound();
-
-            if (request.Status != ServiceRequestStatus.Completed || request.FinalServiceCharge.HasValue)
-            {
-                TempData["ErrorMessage"] = "An estimate can be set only for a completed request before the final charge is approved.";
-                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
-            }
-
-            var hasPendingPayment = await _context.Payments.AnyAsync(payment =>
-                payment.ServiceRequestId == serviceRequestId && payment.Status == PaymentStatus.Pending);
-            if (hasPendingPayment)
-            {
-                TempData["ErrorMessage"] = "Wait until the pending payment is completed or cancelled before changing the estimate.";
-                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
-            }
-
-            var today = DateTime.UtcNow.Date;
-            var hasActiveWarranty = await _context.Warranties.AnyAsync(warranty =>
-                warranty.ProductRegistrationId == request.ProductRegistrationId &&
-                warranty.IsActive && warranty.StartDate <= today && warranty.EndDate >= today);
-            var requiresPaidService = !hasActiveWarranty || request.IsPhysicalDamage;
-
-            if (!requiresPaidService)
-            {
-                request.ServiceCharge = 0m;
-            }
-            else if (serviceCharge < 10m || serviceCharge > 500000m)
-            {
-                TempData["ErrorMessage"] = "Enter an estimated charge between BDT 10.00 and BDT 500,000.00.";
-                return RedirectToAction(nameof(Details), new { id = serviceRequestId });
-            }
-            else
-            {
-                var alreadyPaid = await _context.Payments
-                    .Where(payment => payment.ServiceRequestId == serviceRequestId &&
-                                      payment.Status == PaymentStatus.Success)
-                    .SumAsync(payment => (decimal?)payment.Amount) ?? 0m;
-                if (serviceCharge < alreadyPaid)
-                {
-                    TempData["ErrorMessage"] = "The estimate cannot be lower than the amount already paid.";
-                    return RedirectToAction(nameof(Details), new { id = serviceRequestId });
-                }
-                request.ServiceCharge = serviceCharge;
-            }
-
-            await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = requiresPaidService
-                ? "Estimated service charge saved. This is not the final amount."
-                : "This request is covered by warranty. No service charge is required.";
-            return RedirectToAction(nameof(Details), new { id = serviceRequestId });
         }
 
         // Approves the final service charge after reviewing the actual repair condition.
@@ -1361,10 +1312,13 @@ namespace DWS.Web.UI.Controllers
                                item.Status == PaymentStatus.Success)
                 .SumAsync(item => (decimal?)item.Amount) ?? 0m;
 
-            if (payment.ServiceRequest.Status != ServiceRequestStatus.Completed ||
+            if (payment.ServiceRequest.Status is not (
+                    ServiceRequestStatus.Assigned or
+                    ServiceRequestStatus.InProgress or
+                    ServiceRequestStatus.Completed) ||
                 payment.Amount <= 0m || alreadyPaid + payment.Amount > chargeLimit)
             {
-                TempData["ErrorMessage"] = "The service must be completed and the cash amount must not exceed the remaining charge.";
+                TempData["ErrorMessage"] = "The request must be active or completed, and the cash amount must not exceed the remaining charge.";
                 return RedirectToAction(nameof(Details), new { id = payment.ServiceRequestId });
             }
 
