@@ -41,22 +41,30 @@
                 </div>
                 <div class="mb-3">
                     <label asp-for="AssignedStaffId" class="form-label">Assigned service staff</label>
-                    <select asp-for="AssignedStaffId" asp-items="Model.StaffMembers" class="form-select">
-                        <option value="">Not assigned</option>
-                    </select>
+                    @if (Model.Status is DWS.Entities.Enums.ServiceRequestStatus.InProgress
+                        or DWS.Entities.Enums.ServiceRequestStatus.Completed)
+                    {
+                        <input type="hidden" asp-for="AssignedStaffId" />
+                        <div class="form-control bg-light">
+                            @(string.IsNullOrWhiteSpace(Model.AssignedStaffName) ? "Assigned staff" : Model.AssignedStaffName)
+                        </div>
+                        <div class="form-text">Staff assignment is locked after work starts.</div>
+                    }
+                    else
+                    {
+                        <select asp-for="AssignedStaffId" asp-items="Model.StaffMembers" class="form-select">
+                            <option value="">Not assigned</option>
+                        </select>
+                        <div class="form-text">Only active users with the Service Staff role are listed.</div>
+                    }
                     <span asp-validation-for="AssignedStaffId" class="text-danger"></span>
-                    <div class="form-text">Only active users with the Service Staff role are listed.</div>
                 </div>
                 <div class="mb-3">
                     <label asp-for="AdminRemarks" class="form-label">Admin remarks</label>
                     <textarea asp-for="AdminRemarks" rows="3" class="form-control"></textarea>
                     <span asp-validation-for="AdminRemarks" class="text-danger"></span>
                 </div>
-                <div class="mb-4">
-                    <label asp-for="StaffNotes" class="form-label">Staff notes</label>
-                    <textarea asp-for="StaffNotes" rows="3" class="form-control"></textarea>
-                    <span asp-validation-for="StaffNotes" class="text-danger"></span>
-                </div>
+
                 <div class="d-flex justify-content-end gap-2">
                     <a asp-action="Details" asp-route-id="@Model.ServiceRequestId" class="btn btn-outline-secondary">Cancel</a>
                     <button type="submit" class="btn btn-primary">Save Changes</button>
