@@ -21,7 +21,22 @@
                 </div>
                 <div class="mb-3">
                     <label asp-for="Status" class="form-label">Request status</label>
-                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<DWS.Entities.Enums.ServiceRequestStatus>()" class="form-select"></select>
+                    @if (Model.Status is DWS.Entities.Enums.ServiceRequestStatus.InProgress
+                        or DWS.Entities.Enums.ServiceRequestStatus.Completed)
+                    {
+                        <input type="hidden" asp-for="Status" />
+                        <div class="form-control bg-light">@Model.Status</div>
+                        <div class="form-text">The assigned service staff controls In Progress and Completed status.</div>
+                    }
+                    else
+                    {
+                        <select asp-for="Status" class="form-select">
+                            <option value="Pending">Pending</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    }
                     <span asp-validation-for="Status" class="text-danger"></span>
                 </div>
                 <div class="mb-3">
