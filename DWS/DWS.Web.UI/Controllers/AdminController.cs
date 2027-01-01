@@ -242,7 +242,8 @@ namespace DWS.Web.UI.Controllers
                     payment.Status,
                     payment.PaidAt,
                     payment.TransactionId,
-                    payment.GatewayStatus
+                    payment.GatewayStatus,
+                    payment.BankTransactionId
                 })
                 .FirstOrDefaultAsync();
 
@@ -276,15 +277,21 @@ namespace DWS.Web.UI.Controllers
                 RemainingCharge = Math.Max(0m, effectiveCharge - totalPaid),
                 CashPaymentPending = latestPayment?.Status == PaymentStatus.Pending &&
                     latestPayment?.GatewayStatus == "CASH_PENDING",
+                RiskPaymentPending = latestPayment?.Status == PaymentStatus.Pending &&
+                    latestPayment?.GatewayStatus == "RISK_REVIEW",
+                PaymentGatewayStatus = latestPayment?.GatewayStatus,
+                PaymentBankTransactionId = latestPayment?.BankTransactionId,
                 PaymentStatus = effectiveCharge <= 0m
                     ? "Not required"
-                    : totalPaid >= effectiveCharge
-                        ? "Paid"
-                        : latestPayment?.GatewayStatus == "CASH_PENDING"
-                            ? "Cash pending confirmation"
-                            : totalPaid > 0m
-                                ? "Partially paid"
-                                : latestPayment?.Status.ToString() ?? "Unpaid",
+                    : latestPayment?.GatewayStatus == "RISK_REVIEW"
+                        ? "Requires admin review"
+                        : totalPaid >= effectiveCharge
+                            ? "Paid"
+                            : latestPayment?.GatewayStatus == "CASH_PENDING"
+                                ? "Cash pending confirmation"
+                                : totalPaid > 0m
+                                    ? "Partially paid"
+                                    : latestPayment?.Status.ToString() ?? "Unpaid",
                 PaymentId = latestPayment?.PaymentId,
                 PaidAt = latestPayment?.PaidAt,
                 PaymentTransactionId = latestPayment?.TransactionId,
