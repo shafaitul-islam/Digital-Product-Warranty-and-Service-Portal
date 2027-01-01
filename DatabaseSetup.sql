@@ -323,6 +323,11 @@ CREATE INDEX [IX_Payments_CustomerId] ON [Payments] ([CustomerId]);
 
 CREATE INDEX [IX_Payments_ServiceRequestId] ON [Payments] ([ServiceRequestId]);
 
+-- Allows only one pending payment attempt for each service request.
+CREATE UNIQUE INDEX [IX_Payments_ServiceRequestId_Pending]
+    ON [Payments] ([ServiceRequestId])
+    WHERE [Status] = 1;
+
 -- Prevents duplicate transaction IDs.
 
 CREATE UNIQUE INDEX [IX_Payments_TransactionId] ON [Payments] ([TransactionId]);
@@ -353,7 +358,8 @@ VALUES
     (N'20261124121719_SeedCourses', N'10.0.14'),
     (N'20261220160000_AddServicePayments', N'10.0.14'),
     (N'20261228170000_AddPhysicalDamageToServiceRequests', N'10.0.16'),
-    (N'20261228200000_AddFinalServiceCharge', N'10.0.16');
+    (N'20261228200000_AddFinalServiceCharge', N'10.0.16'),
+    (N'20270101000000_EnforceSinglePendingPaymentPerRequest', N'10.0.16');
 
 COMMIT;
 GO
