@@ -128,6 +128,10 @@
                                 {
                                     <span class="customer-status customer-status-assigned">Cash awaiting admin confirmation</span>
                                 }
+                                else if (request.HasRiskReviewPayment)
+                                {
+                                    <span class="customer-status customer-status-assigned">Online payment awaiting administrator review</span>
+                                }
                                 else if (request.HasPendingPayment)
                                 {
                                     <span class="customer-status customer-status-assigned">Payment pending</span>
