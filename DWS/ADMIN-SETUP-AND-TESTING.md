@@ -38,11 +38,11 @@ cd DWS\DWS.Web.UI
 dotnet user-secrets init
 dotnet user-secrets set "AdminBootstrap:Email" "your-admin-email@example.com"
 dotnet user-secrets set "AdminBootstrap:FullName" "DWS Administrator"
-dotnet user-secrets set "AdminBootstrap:Password" "Use-A-Unique-Strong-Password"
+dotnet user-secrets set "AdminBootstrap:Password" "Use-A-Unique-Strong-Password-27"
 dotnet run
 ```
 
-Use a unique password that meets the configured Identity password policy. Do not commit secrets to Git, put them in appsettings.json, or paste them into issue/PR comments.
+Use a unique password with at least 8 characters, including uppercase and lowercase letters and a number. Do not commit secrets to Git, put them in appsettings.json, or paste them into issue/PR comments.
 
 After the first successful startup and administrator creation, remove the bootstrap values:
 
