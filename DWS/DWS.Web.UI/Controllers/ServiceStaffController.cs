@@ -232,9 +232,11 @@ public class ServiceStaffController : Controller
             warranty.StartDate <= today &&
             warranty.EndDate >= today);
         var requiresPaidService = !hasActiveWarranty || request.IsPhysicalDamage;
+        var movingWorkForward = request.Status != model.Status &&
+            (model.Status is ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed);
 
         // Paid repairs need an estimate and at least one verified customer payment before work starts.
-        if ((model.Status is ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed) &&
+        if (movingWorkForward &&
             requiresPaidService &&
             request.ServiceCharge <= 0m)
         {
@@ -243,7 +245,7 @@ public class ServiceStaffController : Controller
             return RedirectToAction(nameof(Details), new { id = request.ServiceRequestId });
         }
 
-        if ((model.Status is ServiceRequestStatus.InProgress or ServiceRequestStatus.Completed) &&
+        if (movingWorkForward &&
             request.ServiceCharge > 0m &&
             !await _context.Payments.AnyAsync(payment =>
                 payment.ServiceRequestId == request.ServiceRequestId &&
