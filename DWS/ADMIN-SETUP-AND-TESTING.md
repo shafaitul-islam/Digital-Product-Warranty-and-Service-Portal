@@ -102,6 +102,7 @@ Run these checks against the local development instance and record the actual re
 15. Verify that public warranty verification returns HTTP 429 when the rate limit is exceeded.
 16. Simulate a gateway payment with `risk_level = 1`. Confirm the payment stays Pending, the Customer sees an administrator-review message, and Admin can approve or reject it only after reviewing the provider transaction reference.
 17. Confirm Admin cannot change an assigned technician after work has started, change physical-damage classification after an estimate/payment, deactivate staff with open requests, or reject/cancel a request while a payment is pending/successful.
+18. Start two online/cash payment submissions for the same service request at nearly the same time. Confirm the filtered unique index allows only one Pending payment row and the other submission gets a friendly message.
 
 ## Release gate
 
